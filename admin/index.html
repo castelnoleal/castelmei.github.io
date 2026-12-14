@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CastelMei Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090f;--panel:#12111b;--panel2:#1a1926;--line:#2b2939;--text:#eeedf5;--muted:#a3a1b6;--dim:#76738a;--cyan:#7fe3ff;--core:#e9fbff;--ok:#8ff0c0;--warn:#ffcf7a;--bad:#ff9a8e;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:400 15px/1.5 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+h1{font-size:20px}h2{font-size:18px}
+h3{font-size:15px}
+a{color:var(--cyan)}
+button,.btn{font:700 14px Manrope,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{border-color:#ffffff40}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--core);color:#0a0a14;border-color:var(--core)}
+.primary:hover{box-shadow:0 0 0 3px #7fe3ff40}
+.danger{color:var(--bad);border-color:#5a2f2c;background:#1e1111}
+.ghost{background:transparent}
+.sm{min-height:32px;padding:0 12px;font-size:13px}
+.icon{width:34px;min-height:34px;padding:0;border-radius:50%}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input,select,textarea{width:100%;font:500 15px Manrope,sans-serif;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--cyan)}
+label{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+label>input,label>select,label>textarea{margin-top:6px}
+.check{display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px}
+.check input{width:18px;height:18px;margin:0}
+.hint{font-size:13px;color:var(--dim);margin-top:4px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;width:min(520px,100%)}
+.card h1{margin-bottom:6px}
+.card>p{color:var(--muted);margin-bottom:20px}
+.stack{display:grid;gap:14px}
+.steps{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 14px 32px;color:var(--muted);font-size:13px}
+.steps li{margin-bottom:4px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+/* app */
+header.top{position:sticky;top:0;z-index:20;background:#09090fee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo svg{width:14px;height:20px;fill:none;stroke:var(--cyan);stroke-width:2.2}
+.tabs{display:flex;gap:4px;margin-left:16px}
+.tabs button{border:0;background:none;color:var(--muted);border-radius:8px}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--text)}
+.top-in .grow{flex:1}
+.who{font-size:13px;color:var(--dim)}
+@media(max-width:760px){.top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px}.tabs{order:3;width:100%;margin:0;overflow-x:auto}.who{display:none}}
+main{padding:24px 0 120px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.bar .grow{flex:1}
+.bar input[type=search]{max-width:260px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.row.off{opacity:.55}
+.row img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--bg)}
+.row .t b{display:block}
+.row .t span{font-size:13px;color:var(--dim)}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){.row{grid-template-columns:52px 1fr}.row img{width:52px;height:40px}.row .acts{grid-column:1/-1;justify-content:flex-start}}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+.tag.hid{color:var(--warn);border-color:#5a4a2a}
+.tag.new{color:var(--cyan);border-color:#2b4c5c}
+.empty{color:var(--dim);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+section.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+section.panel h2{margin-bottom:4px}
+section.panel>p{color:var(--dim);font-size:14px;margin-bottom:16px}
+/* editor dialog */
+dialog{border:0;background:transparent;color:var(--text);margin:auto;max-width:none;max-height:none;padding:0}
+dialog::backdrop{background:#04040acc;backdrop-filter:blur(4px)}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(760px,96vw);max-height:92dvh;display:flex;flex-direction:column}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dlg-b{padding:20px;overflow:auto;display:grid;gap:14px}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line)}
+.imgs{display:flex;flex-wrap:wrap;gap:10px}
+.im{position:relative;width:120px}
+.im img{width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.im .ctl{display:flex;gap:4px;margin-top:4px}
+.im .ctl button{min-height:28px;padding:0 8px;font-size:12px}
+.im .first{position:absolute;top:6px;left:6px;font-size:11px;font-weight:700;background:var(--core);color:#0a0a14;border-radius:999px;padding:1px 7px}
+.drop{width:120px;height:90px;border:1px dashed #ffffff40;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--cyan);color:var(--text)}
+/* publish bar */
+.pub{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#12111bf2;backdrop-filter:blur(10px);border-top:1px solid var(--line);transform:translateY(100%);transition:transform .3s}
+.pub.show{transform:none}
+.pub-in{display:flex;align-items:center;gap:12px;min-height:66px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.pub-in p{flex:1;color:var(--muted);font-size:14px;min-width:200px}
+.pub-in p b{color:var(--text)}
+.toast{position:fixed;top:76px;left:50%;transform:translate(-50%,-10px);opacity:0;z-index:60;background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:all .25s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:#2f5d4a;color:var(--ok)}.toast.bad{border-color:#5a2f2c;color:var(--bad)}
+.confirm .dlg{width:min(420px,94vw)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #0a0a1440;border-top-color:#0a0a14;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginView">
+  <form class="card stack" id="loginForm">
+    <div><h1>CastelMei Admin</h1><p>Add products and showcase designs. Changes are saved to your website's GitHub repository.</p></div>
+    <label>Repository<input id="repo" value="castelnoleal/castelmei.github.io" autocomplete="off" spellcheck="false" required></label>
+    <label>Branch<input id="branch" value="main" autocomplete="off" required></label>
+    <label>GitHub access token<input id="token" type="password" autocomplete="off" spellcheck="false" required placeholder="github_pat_…"></label>
+    <ol class="steps">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › New fine-grained token</a>.</li>
+      <li>Repository access: <b>Only select repositories</b> › castelmei.github.io.</li>
+      <li>Permissions › Repository › <b>Contents: Read and write</b>. Nothing else.</li>
+      <li>Generate, copy and paste it here.</li>
+    </ol>
+    <label class="check"><input type="checkbox" id="remember"> Stay signed in on this device</label>
+    <p class="hint">Without this, you're signed out when you close the tab. Only tick it on your own device.</p>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="primary" id="loginBtn">Sign in</button>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="appView" hidden>
+  <header class="top"><div class="wrap top-in">
+    <div class="logo"><svg viewBox="0 0 24 32"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg><h1>Admin</h1></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="products" aria-selected="true">Products</button>
+      <button role="tab" data-tab="designs" aria-selected="false">Designs</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    </nav>
+    <span class="grow"></span>
+    <span class="who" id="who"></span>
+    <a class="btn sm ghost" href="../" target="_blank" rel="noopener">View site</a>
+    <button class="sm ghost" id="logout">Sign out</button>
+  </div></header>
+
+  <main class="wrap">
+    <!-- products -->
+    <div id="tab-products">
+      <div class="bar">
+        <h2>Products</h2><span class="grow"></span>
+        <select id="pCat" aria-label="Filter by category" style="max-width:180px"></select>
+        <input type="search" id="pSearch" placeholder="Search" aria-label="Search products">
+        <button class="primary" id="addProduct">Add product</button>
+      </div>
+      <div class="list" id="pList"></div>
+    </div>
+    <!-- designs -->
+    <div id="tab-designs" hidden>
+      <div class="bar"><h2>Design showcase</h2><span class="grow"></span><button class="primary" id="addDesign">Add design</button></div>
+      <p class="hint" style="margin:-6px 0 14px">Designs appear in the showcase and rotate through the rift on the home page, in this order.</p>
+      <div class="list" id="dList"></div>
+    </div>
+    <!-- settings -->
+    <div id="tab-settings" hidden>
+      <section class="panel"><h2>Links</h2><p>Every order button opens the Facebook page below.</p>
+        <div class="grid2">
+          <label>Facebook page (orders)<input data-s="facebook"></label>
+          <label>Messenger link<input data-s="messenger"></label>
+          <label>DeviantArt<input data-s="deviantart"></label>
+          <label>Partner site (Meta Insider OCG)<input data-s="partner"></label>
+        </div>
+      </section>
+      <section class="panel"><h2>Announcement bar</h2><p>Shown at the very top of the site. Leave empty to hide it.</p>
+        <label>Text<input data-s="announcement" placeholder="e.g. Holiday orders close Dec 20. Message us early."></label>
+      </section>
+      <section class="panel"><h2>Order policies</h2><p>These numbers appear throughout the custom order, quote and FAQ sections.</p>
+        <div class="grid3">
+          <label>Quote reply time<input data-pol="quoteReply"></label>
+          <label>Standard production<input data-pol="production"></label>
+          <label>Rush production<input data-pol="rush"></label>
+          <label>Downpayment<input data-pol="downpayment"></label>
+          <label>Free revisions<input data-pol="revisions"></label>
+          <label>Bulk pricing from<input data-pol="bulkFrom"></label>
+        </div>
+      </section>
+      <section class="panel"><h2>Categories</h2><p>One per line, in the order they appear as filters.</p>
+        <textarea id="cats"></textarea>
+      </section>
+      <section class="panel"><h2>Backup</h2><p>Download the full catalog as a file you can keep or restore later.</p>
+        <div class="bar"><button id="exportBtn">Download backup</button><label class="btn" for="importFile">Restore from backup</label><input type="file" id="importFile" accept="application/json,.json" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="pub" id="pub"><div class="wrap pub-in">
+    <p id="pubText"><b>Unpublished changes.</b> Your edits are only on this device until you publish.</p>
+    <button class="ghost" id="discard">Discard</button>
+    <button class="primary" id="publish">Publish to website</button>
+  </div></div>
+</div>
+
+<!-- product editor -->
+<dialog id="pDlg"><form class="dlg" id="pForm" method="dialog">
+  <div class="dlg-h"><h2 id="pTitle">Product</h2><button type="button" class="icon ghost" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-b">
+    <label>Name<input name="name" required maxlength="80"></label>
+    <div class="grid3">
+      <label>Category<select name="category" required></select></label>
+      <label>Price (₱)<input name="price" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label>Status<select name="status"><option>In stock</option><option>Made to order</option><option>Custom</option><option>Sold out</option></select></label>
+    </div>
+    <p class="hint" style="margin-top:-8px">Leave price empty or 0 to show "Quote on request". Custom items show "From" before the price.</p>
+    <label>Short summary (shown on the card)<input name="summary" maxlength="140"></label>
+    <label>Extra description (shown in details)<textarea name="description" rows="3"></textarea></label>
+    <label>Specifications (one per line)<textarea name="specs" rows="5"></textarea></label>
+    <div><label>Images</label><p class="hint">First image is the main one. Large photos are resized automatically.</p>
+      <div class="imgs" id="pImgs" style="margin-top:10px"></div></div>
+    <label class="check"><input type="checkbox" name="hidden"> Hide from the website</label>
+  </div>
+  <div class="dlg-f"><button type="button" data-close>Cancel</button><button class="primary" value="save">Save product</button></div>
+</form></dialog>
+
+<!-- design editor -->
+<dialog id="dDlg"><form class="dlg" id="dForm" method="dialog">
+  <div class="dlg-h"><h2 id="dTitle">Design</h2><button type="button" class="icon ghost" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-b">
+    <label>Title<input name="title" required maxlength="60"></label>
+    <label>Label (e.g. Playmat, Sleeves, Commission)<input name="note" maxlength="40"></label>
+    <div><label>Image</label><p class="hint">Wide images look best (about 16:9).</p><div class="imgs" id="dImgs" style="margin-top:10px"></div></div>
+    <label class="check"><input type="checkbox" name="hidden"> Hide from the website</label>
+  </div>
+  <div class="dlg-f"><button type="button" data-close>Cancel</button><button class="primary" value="save">Save design</button></div>
+</form></dialog>
+
+<!-- confirm -->
+<dialog class="confirm" id="cDlg"><div class="dlg">
+  <div class="dlg-h"><h2 id="cTitle">Are you sure?</h2></div>
+  <div class="dlg-b"><p id="cText"></p></div>
+  <div class="dlg-f"><button id="cNo">Cancel</button><button class="danger" id="cYes">Delete</button></div>
+</div></dialog>
+
+<input type="file" id="filePick" accept="image/*" multiple hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KEY = "castelmei-admin";            // prefixed so nothing else on castelmei.com (e.g. MeiNote) is touched
+const PATH = "data/catalog.json", API = "https://api.github.com";
+let auth = null, cat = null, baseSha = null, saved = "", pending = new Map(), dirty = false;
+
+/* ---------- storage (own keys only) ---------- */
+const store = {
+  get() { try { return JSON.parse(sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || "null"); } catch (e) { return null; } },
+  set(v, remember) { try { (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(v)); } catch (e) {} },
+  clear() { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} }
+};
+
+/* ---------- toast + confirm ---------- */
+let tt; function toast(m, kind = "") { const t = $("#toast"); t.textContent = m; t.className = "toast show " + kind; clearTimeout(tt); tt = setTimeout(() => t.className = "toast", 4200); }
+function ask(title, text, yes = "Delete") { return new Promise(res => { const d = $("#cDlg"); $("#cTitle").textContent = title; $("#cText").textContent = text; $("#cYes").textContent = yes; $("#cYes").onclick = () => { d.close(); res(true); }; $("#cNo").onclick = () => { d.close(); res(false); }; d.oncancel = () => res(false); d.showModal(); }); }
+
+/* ---------- GitHub API ---------- */
+async function gh(path, opt = {}) {
+  const r = await fetch(API + path, { ...opt, headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + auth.token, "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+  if (!r.ok) { let m = r.status + ""; try { m = (await r.json()).message || m; } catch (e) {} const err = new Error(m); err.status = r.status; throw err; }
+  return r.status === 204 ? null : r.json();
+}
+const b64ToText = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
+const blobToB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.onerror = rej; f.readAsDataURL(blob); });
+
+async function loadCatalog() {
+  const f = await gh(`/repos/${auth.repo}/contents/${PATH}?ref=${encodeURIComponent(auth.branch)}&t=${Date.now()}`);
+  baseSha = f.sha; cat = JSON.parse(b64ToText(f.content));
+  cat.settings = cat.settings || {}; cat.settings.policies = cat.settings.policies || {};
+  cat.categories = cat.categories || []; cat.products = cat.products || []; cat.designs = cat.designs || [];
+  saved = JSON.stringify(cat); pending.clear(); setDirty(false); renderAll();
+}
+
+/* ---------- login ---------- */
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault(); const btn = $("#loginBtn"); $("#loginErr").textContent = ""; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Signing in';
+  auth = { repo: $("#repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""), branch: $("#branch").value.trim(), token: $("#token").value.trim() };
+  try { await start(); store.set(auth, $("#remember").checked); $("#token").value = ""; }
+  catch (err) { auth = null; $("#loginErr").textContent = err.status === 401 ? "That token isn't valid. Check you copied all of it." : err.status === 404 ? "Repository or branch not found, or the token can't access it." : err.message; }
+  btn.disabled = false; btn.textContent = "Sign in";
+};
+async function start() {
+  const repo = await gh(`/repos/${auth.repo}`);
+  if (repo.permissions && !repo.permissions.push) throw new Error("This token can read the repository but can't save changes. Give it Contents: Read and write.");
+  await loadCatalog();
+  $("#who").textContent = auth.repo; $("#loginView").hidden = true; $("#appView").hidden = false;
+}
+$("#logout").onclick = async () => { if (dirty && !(await ask("Sign out?", "You have unpublished changes. They'll be lost.", "Sign out"))) return; store.clear(); location.reload(); };
+
+/* ---------- tabs ---------- */
+$$(".tabs button").forEach(b => b.onclick = () => { $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); ["products", "designs", "settings"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab); });
+
+/* ---------- dirty tracking ---------- */
+function setDirty(v) { dirty = v; $("#pub").classList.toggle("show", v); }
+function changed() { setDirty(JSON.stringify(cat) !== saved || pending.size > 0); }
+addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+$("#discard").onclick = async () => { if (await ask("Discard changes?", "All edits since your last publish will be undone.", "Discard")) { cat = JSON.parse(saved); pending.forEach(p => URL.revokeObjectURL(p.url)); pending.clear(); setDirty(false); renderAll(); } };
+
+/* image src: pending uploads show from memory, others from the live site */
+const srcOf = p => !p ? "" : pending.has(p) ? pending.get(p).url : "../" + p;
+const slug = s => String(s).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 40) || "item";
+const uid = (base, list) => { let id = slug(base), n = 2; while (list.some(x => x.id === id)) id = slug(base) + "-" + n++; return id; };
+
+/* ---------- render ---------- */
+function renderAll() { renderCatFilter(); renderProducts(); renderDesigns(); renderSettings(); }
+function renderCatFilter() { const v = $("#pCat").value; $("#pCat").innerHTML = `<option value="">All categories</option>` + cat.categories.map(c => `<option>${esc(c)}</option>`).join(""); $("#pCat").value = cat.categories.includes(v) ? v : ""; }
+function moveBtns(kind, i, n) { return `<button class="icon sm" data-act="up" data-kind="${kind}" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="icon sm" data-act="down" data-kind="${kind}" data-i="${i}" ${i === n - 1 ? "disabled" : ""} aria-label="Move down">↓</button>`; }
+function renderProducts() {
+  const c = $("#pCat").value, q = $("#pSearch").value.trim().toLowerCase(), all = cat.products;
+  const rows = all.map((p, i) => ({ p, i })).filter(({ p }) => (!c || p.category === c) && (!q || p.name.toLowerCase().includes(q)));
+  $("#pList").innerHTML = rows.length ? rows.map(({ p, i }) => {
+    const im = (p.images || [])[0] || {}; const isNew = (p.images || []).some(x => pending.has(x.src));
+    return `<div class="row ${p.hidden ? "off" : ""}"><img src="${esc(srcOf(im.thumb || im.src))}" alt=""><div class="t"><b>${esc(p.name)}${p.hidden ? '<span class="tag hid">Hidden</span>' : ""}${isNew ? '<span class="tag new">New images</span>' : ""}</b><span>${esc(p.category)} · ${Number(p.price) ? "₱" + Number(p.price).toLocaleString("en-PH") : "Quote"} · ${esc(p.status || "")}</span></div>
+    <div class="acts">${(!c && !q) ? moveBtns("p", i, all.length) : ""}<button class="sm" data-act="edit" data-kind="p" data-i="${i}">Edit</button><button class="sm" data-act="dup" data-kind="p" data-i="${i}">Duplicate</button><button class="sm" data-act="toggle" data-kind="p" data-i="${i}">${p.hidden ? "Show" : "Hide"}</button><button class="sm danger" data-act="del" data-kind="p" data-i="${i}">Delete</button></div></div>`;
+  }).join("") : `<div class="empty">${all.length ? "No products match." : "No products yet. Add your first one."}</div>`;
+}
+function renderDesigns() {
+  const all = cat.designs;
+  $("#dList").innerHTML = all.length ? all.map((d, i) => `<div class="row ${d.hidden ? "off" : ""}"><img src="${esc(srcOf(d.thumb || d.image))}" alt=""><div class="t"><b>${esc(d.title)}${d.hidden ? '<span class="tag hid">Hidden</span>' : ""}${pending.has(d.image) ? '<span class="tag new">New image</span>' : ""}</b><span>${esc(d.note || "")}</span></div>
+    <div class="acts">${moveBtns("d", i, all.length)}<button class="sm" data-act="edit" data-kind="d" data-i="${i}">Edit</button><button class="sm" data-act="toggle" data-kind="d" data-i="${i}">${d.hidden ? "Show" : "Hide"}</button><button class="sm danger" data-act="del" data-kind="d" data-i="${i}">Delete</button></div></div>`).join("") : `<div class="empty">No designs yet. Add your first one.</div>`;
+}
+function renderSettings() {
+  $$("[data-s]").forEach(el => el.value = cat.settings[el.dataset.s] || "");
+  $$("[data-pol]").forEach(el => el.value = cat.settings.policies[el.dataset.pol] || "");
+  $("#cats").value = cat.categories.join("\n");
+}
+$("#pCat").onchange = renderProducts; $("#pSearch").oninput = renderProducts;
+
+/* list actions */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const list = b.dataset.kind === "p" ? cat.products : cat.designs, i = +b.dataset.i, item = list[i];
+  switch (b.dataset.act) {
+    case "up": case "down": { const j = b.dataset.act === "up" ? i - 1 : i + 1; [list[i], list[j]] = [list[j], list[i]]; break; }
+    case "toggle": item.hidden = !item.hidden; break;
+    case "dup": { const c = JSON.parse(JSON.stringify(item)); c.name += " (copy)"; c.id = uid(c.name, list); c.hidden = true; list.splice(i + 1, 0, c); toast("Duplicated. The copy is hidden until you show it."); break; }
+    case "del": if (!(await ask("Delete " + (item.name || item.title) + "?", "It disappears from the website after you publish. Image files stay in the repository."))) return; list.splice(i, 1); break;
+    case "edit": return b.dataset.kind === "p" ? editProduct(i) : editDesign(i);
+  }
+  b.dataset.kind === "p" ? renderProducts() : renderDesigns(); changed();
+});
+
+/* ---------- images: resize in the browser, stage until publish ---------- */
+async function processImage(file, base) {
+  if (!file.type.startsWith("image/")) throw new Error(file.name + " isn't an image.");
+  const bmp = await createImageBitmap(file);
+  const make = async max => {
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+    const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+    let blob = await new Promise(r => c.toBlob(r, "image/webp", .84));
+    if (!blob || blob.type !== "image/webp") blob = await new Promise(r => c.toBlob(r, "image/jpeg", .86));   // Safari fallback
+    return blob;
+  };
+  const big = await make(1800), small = await make(640);
+  const ext = big.type === "image/webp" ? "webp" : "jpg", stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const src = `img/uploads/${slug(base)}-${stamp}.${ext}`, thumb = `img/uploads/${slug(base)}-${stamp}-s.${ext}`;
+  pending.set(src, { blob: big, url: URL.createObjectURL(big) }); pending.set(thumb, { blob: small, url: URL.createObjectURL(small) });
+  return { src, thumb };
+}
+function pickFiles(multiple) { return new Promise(res => { const f = $("#filePick"); f.multiple = multiple; f.value = ""; f.onchange = () => res([...f.files]); f.click(); }); }
+function dropZone(el, onFiles) {
+  el.ondragover = e => { e.preventDefault(); el.classList.add("over"); };
+  el.ondragleave = () => el.classList.remove("over");
+  el.ondrop = e => { e.preventDefault(); el.classList.remove("over"); onFiles([...e.dataTransfer.files]); };
+}
+function dropPendingIfUnused() {
+  const used = new Set(); cat.products.forEach(p => (p.images || []).forEach(x => { used.add(x.src); used.add(x.thumb); })); cat.designs.forEach(d => { used.add(d.image); used.add(d.thumb); });
+  for (const [k, v] of pending) if (!used.has(k)) { URL.revokeObjectURL(v.url); pending.delete(k); }
+}
+
+/* ---------- product editor ---------- */
+let editImgs = [];
+function renderEditImgs() {
+  $("#pImgs").innerHTML = editImgs.map((im, i) => `<div class="im">${i === 0 ? '<span class="first">Main</span>' : ""}<img src="${esc(srcOf(im.thumb || im.src))}" alt=""><div class="ctl"><button type="button" data-im="left" data-i="${i}" ${i ? "" : "disabled"} aria-label="Move left">←</button><button type="button" data-im="right" data-i="${i}" ${i < editImgs.length - 1 ? "" : "disabled"} aria-label="Move right">→</button><button type="button" class="danger" data-im="rm" data-i="${i}">Remove</button></div></div>`).join("") + `<div class="drop" id="pDrop" role="button" tabindex="0">Add images<br><small>or drop here</small></div>`;
+  const add = async files => { for (const f of files) { try { editImgs.push(await processImage(f, $("#pForm").name.value || "product")); } catch (err) { toast(err.message, "bad"); } } renderEditImgs(); };
+  const d = $("#pDrop"); d.onclick = async () => add(await pickFiles(true)); d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.click(); } }; dropZone(d, add);
+}
+$("#pImgs").addEventListener("click", e => { const b = e.target.closest("[data-im]"); if (!b) return; const i = +b.dataset.i; if (b.dataset.im === "rm") editImgs.splice(i, 1); else { const j = b.dataset.im === "left" ? i - 1 : i + 1; [editImgs[i], editImgs[j]] = [editImgs[j], editImgs[i]]; } renderEditImgs(); });
+let editIndex = -1;
+function editProduct(i) {
+  editIndex = i; const p = i >= 0 ? cat.products[i] : { category: cat.categories[0] || "Playmats", status: "In stock", specs: [], images: [] };
+  const f = $("#pForm"); $("#pTitle").textContent = i >= 0 ? "Edit product" : "Add product";
+  f.category.innerHTML = cat.categories.map(c => `<option>${esc(c)}</option>`).join("") || "<option>Playmats</option>";
+  f.name.value = p.name || ""; f.category.value = p.category; f.price.value = p.price || ""; f.status.value = p.status || "In stock";
+  f.summary.value = p.summary || ""; f.description.value = p.description || ""; f.specs.value = (p.specs || []).join("\n"); f.hidden.checked = !!p.hidden;
+  editImgs = JSON.parse(JSON.stringify(p.images || [])); renderEditImgs(); $("#pDlg").showModal(); f.name.focus();
+}
+$("#addProduct").onclick = () => editProduct(-1);
+$("#pForm").onsubmit = e => {
+  e.preventDefault(); const f = e.target;
+  if (!editImgs.length) { toast("Add at least one image.", "bad"); return; }
+  const old = editIndex >= 0 ? cat.products[editIndex] : {};
+  const p = { ...old, name: f.name.value.trim(), category: f.category.value, price: Number(f.price.value) || 0, status: f.status.value, summary: f.summary.value.trim(), description: f.description.value.trim(), specs: f.specs.value.split("\n").map(s => s.trim()).filter(Boolean), images: editImgs, hidden: f.hidden.checked };
+  if (!p.description) delete p.description; if (!p.hidden) delete p.hidden;
+  if (editIndex >= 0) cat.products[editIndex] = p; else { p.id = uid(p.name, cat.products); cat.products.unshift(p); }
+  $("#pDlg").close(); dropPendingIfUnused(); renderProducts(); changed(); toast(editIndex >= 0 ? "Product updated. Publish to put it live." : "Product added at the top. Publish to put it live.", "ok");
+};
+
+/* ---------- design editor ---------- */
+let dEditIndex = -1, dImg = null;
+function renderDImg() {
+  $("#dImgs").innerHTML = (dImg ? `<div class="im"><img src="${esc(srcOf(dImg.thumb || dImg.src))}" alt=""><div class="ctl"><button type="button" class="danger" id="dRm">Remove</button></div></div>` : "") + `<div class="drop" id="dDrop" role="button" tabindex="0">${dImg ? "Replace" : "Add image"}<br><small>or drop here</small></div>`;
+  const add = async files => { if (!files[0]) return; try { dImg = await processImage(files[0], $("#dForm").title.value || "design"); } catch (err) { toast(err.message, "bad"); } renderDImg(); };
+  const d = $("#dDrop"); d.onclick = async () => add(await pickFiles(false)); d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.click(); } }; dropZone(d, add);
+  const rm = $("#dRm"); if (rm) rm.onclick = () => { dImg = null; renderDImg(); };
+}
+function editDesign(i) {
+  dEditIndex = i; const d = i >= 0 ? cat.designs[i] : {};
+  const f = $("#dForm"); $("#dTitle").textContent = i >= 0 ? "Edit design" : "Add design";
+  f.title.value = d.title || ""; f.note.value = d.note || ""; f.hidden.checked = !!d.hidden;
+  dImg = d.image ? { src: d.image, thumb: d.thumb } : null; renderDImg(); $("#dDlg").showModal(); f.title.focus();
+}
+$("#addDesign").onclick = () => editDesign(-1);
+$("#dForm").onsubmit = e => {
+  e.preventDefault(); const f = e.target;
+  if (!dImg) { toast("Add an image for this design.", "bad"); return; }
+  const old = dEditIndex >= 0 ? cat.designs[dEditIndex] : {};
+  const d = { ...old, title: f.title.value.trim(), note: f.note.value.trim(), image: dImg.src, thumb: dImg.thumb || dImg.src, hidden: f.hidden.checked };
+  if (!d.hidden) delete d.hidden;
+  if (dEditIndex >= 0) cat.designs[dEditIndex] = d; else { d.id = uid("d-" + d.title, cat.designs); cat.designs.unshift(d); }
+  $("#dDlg").close(); dropPendingIfUnused(); renderDesigns(); changed(); toast("Design saved. Publish to put it live.", "ok");
+};
+$$("dialog [data-close]").forEach(b => b.onclick = () => { b.closest("dialog").close(); dropPendingIfUnused(); });
+
+/* ---------- settings ---------- */
+$$("[data-s]").forEach(el => el.oninput = () => { cat.settings[el.dataset.s] = el.value.trim(); changed(); });
+$$("[data-pol]").forEach(el => el.oninput = () => { cat.settings.policies[el.dataset.pol] = el.value.trim(); changed(); });
+$("#cats").oninput = () => { cat.categories = [...new Set($("#cats").value.split("\n").map(s => s.trim()).filter(Boolean))]; renderCatFilter(); changed(); };
+$("#exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(cat, null, 2)], { type: "application/json" })); a.download = "castelmei-catalog-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+$("#importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.products) || !Array.isArray(d.designs)) throw 0; if (!(await ask("Restore this backup?", `It has ${d.products.length} products and ${d.designs.length} designs, and replaces what's here. Nothing goes live until you publish.`, "Restore"))) return; cat = d; cat.settings = cat.settings || {}; cat.settings.policies = cat.settings.policies || {}; cat.categories = cat.categories || []; renderAll(); changed(); toast("Backup loaded. Publish to put it live.", "ok"); }
+  catch (err) { toast("That file isn't a CastelMei backup.", "bad"); }
+};
+
+/* ---------- publish: one commit with images + catalog (Git Data API) ---------- */
+$("#publish").onclick = async () => {
+  const btn = $("#publish"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Publishing';
+  try {
+    const ref = await gh(`/repos/${auth.repo}/git/ref/heads/${encodeURIComponent(auth.branch)}`);
+    const head = ref.object.sha;
+    // Someone else changed the catalog since you loaded it? Stop rather than overwrite their work.
+    const live = await gh(`/repos/${auth.repo}/contents/${PATH}?ref=${head}`);
+    if (live.sha !== baseSha) { toast("The catalog was changed elsewhere since you signed in. Download a backup, then reload.", "bad"); throw Object.assign(new Error("conflict"), { quiet: true }); }
+    const commit = await gh(`/repos/${auth.repo}/git/commits/${head}`);
+    dropPendingIfUnused();
+    const tree = [];
+    for (const [path, { blob }] of pending) {
+      const b = await gh(`/repos/${auth.repo}/git/blobs`, { method: "POST", body: JSON.stringify({ content: await blobToB64(blob), encoding: "base64" }) });
+      tree.push({ path, mode: "100644", type: "blob", sha: b.sha });
+    }
+    const json = JSON.stringify(cat, null, 2) + "\n";
+    const jb = await gh(`/repos/${auth.repo}/git/blobs`, { method: "POST", body: JSON.stringify({ content: json, encoding: "utf-8" }) });
+    tree.push({ path: PATH, mode: "100644", type: "blob", sha: jb.sha });
+    const t = await gh(`/repos/${auth.repo}/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+    const n = pending.size / 2;
+    const c = await gh(`/repos/${auth.repo}/git/commits`, { method: "POST", body: JSON.stringify({ message: `Update catalog from admin${n ? ` (+${n} image${n > 1 ? "s" : ""})` : ""}`, tree: t.sha, parents: [head] }) });
+    await gh(`/repos/${auth.repo}/git/refs/heads/${encodeURIComponent(auth.branch)}`, { method: "PATCH", body: JSON.stringify({ sha: c.sha }) });
+    baseSha = jb.sha; saved = JSON.stringify(cat);
+    for (const [k, v] of pending) URL.revokeObjectURL(v.url);
+    pending.clear(); setDirty(false); renderAll();
+    toast("Published. The website updates in about a minute.", "ok");
+  } catch (err) {
+    if (!err.quiet) toast(err.status === 403 || err.status === 404 ? "Publishing was refused. The token needs Contents: Read and write." : err.status === 422 ? "GitHub rejected the update. Wait a moment and publish again." : "Couldn't publish: " + err.message, "bad");
+  }
+  btn.disabled = false; btn.textContent = "Publish to website";
+};
+
+/* ---------- resume session ---------- */
+const s = store.get();
+if (s && s.token) { auth = s; $("#repo").value = s.repo; $("#branch").value = s.branch; start().catch(() => { store.clear(); auth = null; $("#loginErr").textContent = "Your saved sign-in expired. Paste a token to continue."; }); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+name: Mirror MeiNote into /meinote
+
+# Keeps castelmei.com/meinote/ in step with the castelnoleal/meinote repository.
+# Reads meinote only; never pushes to it. MeiNote's own workflows are not copied.
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'     # every 30 minutes
+  workflow_dispatch:            # run now: Actions > Mirror MeiNote > Run workflow
+  repository_dispatch:
+    types: [meinote-updated]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meinote-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: castelnoleal/meinote
+          path: _meinote_src
+          persist-credentials: false
+      - name: Mirror
+        run: |
+          bash .github/scripts/sync-meinote.sh _meinote_src
+          rm -rf _meinote_src
+      - name: Commit if changed
+        run: |
+          git config user.name "castelmei-bot"
+          git config user.email "castelmei-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "MeiNote unchanged."; exit 0; fi
+          git commit -m "Mirror MeiNote ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

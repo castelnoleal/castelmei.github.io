@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeiNote Portal</title>
+<!-- =====================================================================
+     MeiNote Portal — login gate that opens each agent's MeiNote.
+     Everyone runs the same file. An agent creates an account (EID +
+     password) and picks their SCHEDULE; logging in opens that schedule's
+     MeiNote. Works offline as a local file.
+
+     ANNOUNCEMENTS (optional, needs your server):
+       Set the announcement server URL in the admin panel (or ANNOUNCE
+       default below). The portal polls it and pops a notification on
+       every logged-in user. Your server must answer:
+         GET  <url>  ->  {"announcements":[
+                            {"id":"unique","message":"text",
+                             "schedule":"all|openers|midshift|closers|pink",
+                             "time":"2026-..."}, ... ]}
+       To post from the admin panel it must also accept:
+         POST <url>  with that same JSON object (one announcement).
+     ===================================================================== -->
+<style>
+:root{--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e2e8f0;--line2:#cbd5e1;--soft:#f1f5f9;--blue:#1d4ed8;--blue2:#2563eb;--bluedk:#1e3a8a;--red:#dc2626;--green:#15803d}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#0f172a,#1e3a8a)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;font-weight:600}
+[hidden]{display:none!important}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{background:#fff;border-radius:22px;max-width:420px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden}
+.card.admwide{max-width:960px}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+@media(max-width:760px){.adm-grid{grid-template-columns:1fr;gap:0}}
+.annrow{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.annrow .m{flex:1;min-width:0;font-size:13px;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.annrow .mt{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.annrow .btn,.acrow .btn{width:auto;flex:0 0 auto;margin-top:0}
+.acrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.settings{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 12px}
+.settings>summary{cursor:pointer;list-style:none;padding:11px 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.settings>summary::-webkit-details-marker{display:none}
+.settings>summary::before{content:"\2699  "}
+.settings[open]{padding-bottom:12px}
+/* account cards (admin dashboard) */
+.acc{border:1px solid var(--line);border-radius:12px;background:var(--soft,#f8fafc);padding:10px 12px;margin-bottom:8px}
+.acc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acc-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px #fff}
+.acc-eid{font-weight:700;font-size:13px}
+.acc-nick{color:var(--muted);font-size:12px}
+.acc-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#7c3aed;border:1px solid #ddd6fe;background:#f5f3ff;border-radius:6px;padding:1px 6px}
+.acc-role.super{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.acc-badge{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.acc-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.acc-a .acd{flex:1;min-width:130px;padding:6px}
+.acc-ver{font-size:12px;color:var(--muted);flex:1}
+.btn.mini{width:auto;padding:5px 10px;font-size:12px;margin:0}
+.btn.mini.danger{color:var(--red)}
+.btn.mini.on{background:#dcfce7;color:#15803d;border-color:#86efac}
+#clThreadTitle span{font-weight:700}
+.top{background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;padding:22px 24px}
+.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.14em}
+.top h1 b{color:#93c5fd}
+.top p{margin:4px 0 0;color:#bfdbfe;font-size:12.5px}
+.body{padding:20px 24px 24px}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;background:none;color:var(--ink2);padding:8px;border-radius:9px}
+.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--ink)}
+input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+.btn{width:100%;background:var(--blue);color:#fff;padding:11px;margin-top:16px}
+.btn:hover{background:var(--bluedk)}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line2)}
+.btn.sec:hover{background:var(--line)}
+.btn.grn{background:var(--green)}
+.msg{font-size:13px;min-height:18px;margin-top:10px}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.link{display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--muted);cursor:pointer;background:none;width:100%}
+.link:hover{color:var(--blue)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.adm textarea{width:100%;min-height:64px;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--ink2)}
+.chk input{width:16px;height:16px}
+.rowbtns{display:flex;gap:8px;margin-top:16px}
+.rowbtns .btn{margin-top:0}
+/* mei fullscreen */
+#screen-mei{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#0f172a}
+.meibar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;flex:0 0 auto}
+.meibar b{font-weight:600;letter-spacing:.08em}
+.meibar .who{font-size:12px;color:#bfdbfe}
+.meibar .sp{flex:1}
+.meibar button{background:rgba(255,255,255,.14);color:#fff;padding:6px 12px;font-size:13px}
+.meibar button:hover{background:rgba(255,255,255,.26)}
+#meiFrame{flex:1;border:0;width:100%;background:#fff}
+/* announcement toasts (over everything) */
+#toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100% - 24px));pointer-events:none}
+.toast{pointer-events:auto;background:#fff;color:var(--ink);border-left:5px solid var(--blue);border-radius:14px;box-shadow:0 18px 45px rgba(0,0,0,.35);padding:12px 34px 12px 14px;position:relative;animation:tin .25s ease}
+.toast b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin-bottom:3px}
+.toast .x{position:absolute;top:6px;right:9px;background:none;border:0;color:#94a3b8;font-size:17px;cursor:pointer}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+/* messages (hidden chat) */
+#chatLogPanel,#fbPanel{position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.fbitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--soft)}
+.fbitem.done{opacity:.55}
+.fbitem .fbh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.fbcat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:#e0edff;color:var(--blue2)}
+.fbcat.fix{background:#fee2e2;color:#b91c1c}.fbcat.feature{background:#dcfce7;color:#15803d}.fbcat.reco{background:#fef3c7;color:#92400e}
+.fbitem .fbtxt{font-size:14px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.fbitem .fbmeta{font-size:11px;color:var(--muted)}
+.fbitem .fba{display:flex;gap:6px;margin-top:8px}
+/* Messages: a medium floating window (not a full-screen overlay), with a people list on the side for quick switching */
+#chatPanel{position:fixed;inset:auto 16px 16px auto;z-index:2147483600;background:none;display:block;padding:0}
+#chatPanel .chatcard{width:min(760px,94vw);height:min(560px,82vh)}
+.chat2{flex-direction:row}
+.chatside{display:flex;flex-direction:column;width:208px;flex:0 0 208px;border-right:1px solid var(--line);min-height:0}
+.chatside .chatconvos{max-height:none;flex:1;border-bottom:0}
+.chatmain{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+#chatThreadWrap:not([hidden]) + #chatEmpty{display:none}
+@media(max-width:600px){ #chatPanel{inset:8px} #chatPanel .chatcard{width:auto;height:auto} .chat2{flex-direction:column} .chatside{width:auto;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line)} .chatside .chatconvos{max-height:30vh} }
+.chatcard{background:#fff;border-radius:18px;width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.chathead{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;padding:12px 16px}
+.chathead b{font-size:15px;flex:1;letter-spacing:.04em}
+.chathead .x{background:rgba(255,255,255,.18);color:#fff;border-radius:9px;padding:3px 11px;font-size:17px;line-height:1}
+.chatbody{display:flex;flex-direction:column;min-height:0;flex:1}
+.chatnew{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.chatnew input{flex:1}
+.chatnew button,.chatsend button{flex:0 0 auto;width:auto;margin:0}
+.chatconvos{max-height:130px;overflow:auto;padding:6px 10px;border-bottom:1px solid var(--line)}
+.convo{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-weight:600;font-size:13px}
+.convo.on{background:#e0edff;border-color:var(--blue2)}
+.convo .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+.chatmsgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#f8fafc;min-height:140px}
+.bub{max-width:78%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word;white-space:pre-wrap}
+.bub i{display:block;font-size:10px;opacity:.6;font-style:normal;margin-top:3px}
+.bub.me{align-self:flex-end;background:var(--blue2);color:#fff;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.chatsend{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.chatsend input{flex:1}
+.logmsg{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.logmsg b{color:var(--ink)}.logmsg i{font-style:normal;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<script id="portal-cfg" type="application/json">__PORTAL_CFG__</script>
+
+<div class="wrap" id="wrap">
+
+  <!-- ===== AUTH ===== -->
+  <div class="card" id="screen-auth">
+    <div class="top"><h1><b>Mei</b>Note</h1><p>Sign in to open your MeiNote</p></div>
+    <div class="body">
+      <div class="tabs"><button id="tabLogin" class="on">Log in</button><button id="tabReg">Create account</button></div>
+
+      <div id="paneLogin">
+        <label for="liEid">EID</label><input id="liEid" autocomplete="username" placeholder="Your EID">
+        <label for="liPw">Password</label><input id="liPw" type="password" autocomplete="current-password">
+        <button class="btn" id="btnLogin">Log in</button>
+        <p class="msg" id="liMsg"></p>
+        <button class="link" id="toAdmin">Admin access</button>
+        <div id="buildTag" style="text-align:center;margin-top:10px;opacity:.55;font-size:10px;letter-spacing:.03em"></div>
+      </div>
+
+      <div id="paneReg" hidden>
+        <label for="rgEid">EID (your username)</label><input id="rgEid" placeholder="Your EID"><div class="hint">Use your EID. This is your username.</div>
+        <label for="rgSched">Your schedule</label>
+        <select id="rgSched">
+          <option value="openers">Openers · 09:00 – 18:30</option>
+          <option value="midshift">Midshift · 10:00 – 19:30</option>
+          <option value="closers">Closers · 11:30 – 21:00</option>
+        </select>
+        <div class="hint">This is set once. It decides which MeiNote opens for you.</div>
+        <label for="rgPw">Create a password</label><input id="rgPw" type="password" autocomplete="new-password">
+        <label for="rgPw2">Repeat password</label><input id="rgPw2" type="password" autocomplete="new-password">
+        <button class="btn" id="btnReg">Create account</button>
+        <p class="msg" id="rgMsg"></p>
+      </div>
+
+      <div id="paneAdmin" hidden>
+        <label for="adKey">Admin key</label><input id="adKey" type="password" placeholder="Secret admin key">
+        <button class="btn" id="btnAdmin">Log in as admin</button>
+        <p class="msg" id="adMsg"></p>
+        <button class="link" id="backFromAdmin">← Back to agent login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN PANEL ===== -->
+  <div class="card adm admwide" id="screen-adminpanel" hidden>
+    <div class="top"><h1><b>Mei</b>Note · Admin</h1><p>Announcements &amp; settings</p></div>
+    <div class="body"><div class="adm-grid">
+
+      <div>
+        <label for="apSendTxt">Send an announcement to all MeiNote users</label>
+        <textarea id="apSendTxt" placeholder="Type the announcement…"></textarea>
+        <div class="adm-grid">
+          <div><label for="apSendSched">Who sees it</label>
+            <select id="apSendSched"><option value="all">Everyone</option><option value="openers">Openers only</option><option value="midshift">Midshift only</option><option value="closers">Closers only</option></select></div>
+          <div><label for="apSendDur">Show for</label>
+            <select id="apSendDur"><option value="20">20 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option><option value="1800">30 minutes</option><option value="0">Until I remove it</option></select></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="apSendClose" checked> Agents can close it</label>
+        <button class="btn" id="apSend">Send announcement now</button>
+        <p class="msg" id="apSendMsg"></p>
+        <label style="margin-top:12px">Current announcements <span id="apAnnCount" style="color:var(--muted);font-weight:500"></span></label>
+        <div id="apAnnList" style="max-height:30vh;overflow:auto"></div>
+      </div>
+
+      <div>
+        <div class="rowbtns"><button class="btn" id="apAccounts">Accounts &amp; access</button><button class="btn sec" id="apChatLog">Message log</button><button class="btn sec" id="apFeedback">Feedback <span id="apFbCount" style="color:var(--muted);font-weight:500"></span></button></div>
+        <div class="rowbtns"><button class="btn sec" id="apMei" hidden>← Back to MeiNote</button><button class="btn sec" id="apLogout">Log out</button></div>
+        <details class="settings">
+          <summary>Settings</summary>
+          <label for="apToken">Passcode — entered once, lets this computer send announcements and save changes (it stays here, never handed out)</label><input id="apToken" type="password" placeholder="Your passcode">
+          <label for="apReg" class="chk"><input type="checkbox" id="apReg"> Allow agents to create new accounts</label>
+          <label for="apKey">Change admin key (optional)</label><input id="apKey" type="password" placeholder="Leave blank to keep current">
+          <label for="apRaw">Update source</label><input id="apRaw" placeholder="https://…">
+          <label for="apChatToken">Chat passcode — turns on agent-to-agent messaging (one time)</label><input id="apChatToken" type="password" placeholder="Chat passcode">
+          <button class="btn sec" id="apChatEnable">Enable messaging for everyone</button>
+          <div class="rowbtns"><button class="btn sec" id="apSave">Save on this computer</button><button class="btn grn" id="apExport">Export portal ▾</button></div>
+          <p class="msg" id="apMsg"></p>
+        </details>
+      </div>
+
+    </div></div>
+  </div>
+
+  <!-- ===== ACCOUNTS & ACCESS ===== -->
+  <div class="card adm admwide" id="screen-accounts" hidden>
+    <div class="top"><h1><b>Mei</b>Note · Accounts</h1><p>Who can access, their version, password resets</p></div>
+    <div class="body"><div class="adm-grid">
+      <div>
+        <label>Registered / authorized EIDs <span id="acCount" style="color:var(--muted);font-weight:500"></span></label>
+        <input id="acSearch" placeholder="Search EID or nickname…" style="margin-bottom:8px">
+        <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="acChatOnly"> Show only accounts with chat active</label>
+        <div id="acList" style="max-height:52vh;overflow:auto"></div>
+      </div>
+      <div>
+        <div id="acAdminCtrls">
+          <label class="chk"><input type="checkbox" id="acMode"> Only allow the EIDs listed (otherwise anyone can sign up)</label>
+          <label for="acNewEid" style="margin-top:12px">Add an EID</label>
+          <input id="acNewEid" placeholder="EID">
+          <label for="acNewDesign">Version for this EID</label>
+          <select id="acNewDesign"></select>
+          <button class="btn sec" id="acAdd">Add to list</button>
+        </div>
+        <div class="rowbtns"><button class="btn grn" id="acSave">Save</button><button class="btn sec" id="acBack">← Back</button></div>
+        <p class="msg" id="acMsg"></p>
+        <p class="hint" id="acHint">Reset sends that agent to “create a new password” next login. Changes reach agents on their own within seconds.</p>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<!-- ===== MEINOTE FULLSCREEN (agent) ===== -->
+<div id="screen-mei" hidden>
+  <div class="meibar"><b id="meiTitle">MEINOTE</b><span class="who" id="meiWho"></span><span class="sp"></span><button id="meiAdmin" hidden style="margin-right:8px">⚙ Admin</button><button id="meiLogout">Log out</button></div>
+  <iframe id="meiFrame" title="MeiNote" allow="display-capture; clipboard-write; clipboard-read"></iframe>
+</div>
+
+<div id="toasts"></div>
+
+<!-- ===== MESSAGES (agent, hidden — opened only by searching "chat" in MeiNote) ===== -->
+<div id="chatPanel" hidden>
+  <div class="chatcard">
+    <div class="chathead"><b>Messages</b><button type="button" class="x" id="chatClose" aria-label="Close">&times;</button></div>
+    <div class="chatbody chat2">
+      <div class="chatside">
+        <div class="chatnew"><input id="chatNewEid" placeholder="EID to message…" inputmode="numeric"><button class="btn" id="chatStart">Start</button></div>
+        <div class="chatconvos" id="chatConvos"></div>
+      </div>
+      <div class="chatmain">
+        <div id="chatThreadWrap" hidden style="display:flex;flex-direction:column;min-height:0;flex:1">
+          <div style="padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)" id="chatWith"></div>
+          <div class="chatmsgs" id="chatMsgs"></div>
+          <div class="chatsend"><input id="chatInput" placeholder="Type a message…"><button class="btn" id="chatSendBtn">Send</button></div>
+          <p class="msg err" id="chatMsg" style="padding:0 14px;min-height:0"></p>
+        </div>
+        <div id="chatEmpty" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;padding:24px;text-align:center">Pick a conversation on the left, or start one with an EID.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MESSAGE LOG (admin only) ===== -->
+<div id="chatLogPanel" hidden>
+  <div class="chatcard">
+    <div class="chathead"><b>Message log</b><button type="button" class="x" id="clClose" aria-label="Close">&times;</button></div>
+    <div class="chatbody">
+      <div class="chatconvos" id="clList" style="max-height:38vh"></div>
+      <div id="clThread" hidden style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div style="padding:8px 14px;font-weight:600;border-bottom:1px solid var(--line)" id="clThreadTitle"></div>
+        <div class="chatmsgs" id="clMsgs" style="background:#fff"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FEEDBACK (admin only) ===== -->
+<div id="fbPanel" hidden>
+  <div class="chatcard">
+    <div class="chathead"><b>Feedback from agents</b><button type="button" class="x" id="fbClose" aria-label="Close">&times;</button></div>
+    <div class="chatbody">
+      <div id="fbList" style="padding:10px 14px;overflow:auto;max-height:80vh"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NICKNAME ===== -->
+<div id="nickModal" hidden style="position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="chatcard" style="max-width:380px">
+    <div class="chathead"><b>Your nickname</b><button type="button" class="x" id="nickClose" aria-label="Close">&times;</button></div>
+    <div style="padding:16px">
+      <label for="nickInput" style="color:var(--muted)">We’ll greet you with this when you log in</label>
+      <input id="nickInput" placeholder="Nickname">
+      <button class="btn" id="nickSave" style="margin-top:12px">Save</button>
+    </div>
+  </div>
+</div>
+
+<script id="portal-mei" type="application/json">__PORTAL_MEI__</script>
+
+<script>
+(function(){
+"use strict";
+var CFG = JSON.parse(document.getElementById("portal-cfg").textContent);
+var MEI = JSON.parse(document.getElementById("portal-mei").textContent);
+var LS_USERS="meinote.portal.users", LS_SESS="meinote.portal.session", LS_CFG="meinote.portal.localcfg", LS_SEEN="meinote.portal.seen";
+var SCHED={openers:"OPENERS · 09:00–18:30",midshift:"MIDSHIFT · 10:00–19:30",closers:"CLOSERS · 11:30–21:00"};
+// A skin (colour/flower) is independent of the schedule. This drives the real shift label + countdown,
+// injected into whichever skin the agent is given, so any skin works on any schedule.
+var SCHEDINFO={
+ openers:{name:"Openers", start:"09:00", end:"18:30", legacy:"index_openers.html"},
+ midshift:{name:"Midshift", start:"10:00", end:"19:30", legacy:"index_midshift.html"},
+ closers:{name:"Closers", start:"11:30", end:"21:00", legacy:"index_closers.html"}
+};
+function schedOf(user){ var s=(user&&user.schedule)||"openers"; return SCHEDINFO[s]?s:"openers"; }
+// Rewrite the skin's built-in MEINOTE config so it shows the agent's actual schedule, not the skin's baked midshift.
+function applySchedule(html,user){
+  var S=SCHEDINFO[schedOf(user)]; if(!S) return html;
+  return html
+    .replace(/shift:\s*"[^"]*"/, 'shift: "'+S.name+'"')
+    .replace(/shiftStart:\s*"[^"]*"/, 'shiftStart: "'+S.start+'"')
+    .replace(/shiftEnd:\s*"[^"]*"/, 'shiftEnd: "'+S.end+'"')
+    .replace(/legacyPage:\s*"[^"]*"/, 'legacyPage: "'+S.legacy+'"');
+}
+
+try{ var lc=JSON.parse(localStorage.getItem(LS_CFG)); if(lc){ for(var k in lc) if(lc[k]!=null) CFG[k]=lc[k]; } }catch(e){}
+
+function $(id){return document.getElementById(id);}
+function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function hex(buf){return [].map.call(new Uint8Array(buf),function(x){return x.toString(16).padStart(2,"0");}).join("");}
+function djb2(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16);}
+async function sha(s){ if(window.crypto&&crypto.subtle){try{return "s:"+hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));}catch(e){}} return "j:"+djb2(s); }
+async function sha256hex(s){ return hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))); }
+function randSalt(){ return hex(crypto.getRandomValues(new Uint8Array(12)).buffer); }
+function lsraw(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSetRaw(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+function b64enc(str){var u=new TextEncoder().encode(str),s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
+function b64dec(b){var s=atob((b||"").replace(/\s+/g,"")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder("utf-8").decode(u);}
+
+/* ---------- screens ---------- */
+var SCREENS=["screen-auth","screen-adminpanel","screen-accounts"];
+function show(id){ SCREENS.forEach(function(s){ $(s).hidden=s!==id; }); $("wrap").hidden=false; $("screen-mei").hidden=true; }
+
+/* ---------- announcement notifications ---------- */
+var pollTimer=null, chatTimer=null, hbTimer=null, mySchedule=null, annToasts={};
+function ping(){ try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.35,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.5);o.start();o.stop(a.currentTime+.52);}catch(e){} }
+function beepTwice(){ try{ var a=new (window.AudioContext||window.webkitAudioContext)(); [0,0.26].forEach(function(off){ var o=a.createOscillator(),g=a.createGain(); o.connect(g); g.connect(a.destination); o.type="sine"; o.frequency.value=880; var t0=a.currentTime+off; g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.4,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+.17); o.start(t0); o.stop(t0+.19); }); }catch(e){} }
+function annDismissed(){ try{return JSON.parse(localStorage.getItem("meinote.portal.anndismiss"))||{};}catch(e){return {};} }
+function markDismissed(id){ var d=annDismissed(); d[id]=1; try{localStorage.setItem("meinote.portal.anndismiss",JSON.stringify(d));}catch(e){} }
+function removeAnn(id){ var r=annToasts[id]; if(r){ if(r.timer)clearTimeout(r.timer); if(r.el&&r.el.parentNode)r.el.remove(); delete annToasts[id]; } }
+function annSeen(){ try{return JSON.parse(localStorage.getItem("meinote.portal.annseen"))||{};}catch(e){return {};} }
+function saveSeen(s){ try{localStorage.setItem("meinote.portal.annseen",JSON.stringify(s));}catch(e){} }
+function showAnn(a, firstSeen){
+  beepTwice(); try{ if(window.Notification&&Notification.permission==="granted") new Notification("MeiNote announcement",{body:a.message}); }catch(e){}
+  var t=document.createElement("div"); t.className="toast";
+  var b=document.createElement("b"); b.textContent="Announcement"; t.appendChild(b);
+  t.appendChild(document.createTextNode(a.message));
+  if(a.closable){ var x=document.createElement("button"); x.className="x"; x.setAttribute("aria-label","Dismiss"); x.innerHTML="&times;"; x.onclick=function(){ markDismissed(a.id); removeAnn(a.id); }; t.appendChild(x); }
+  $("toasts").appendChild(t);
+  var rec={el:t,timer:null};
+  if(a.duration>0){ rec.timer=setTimeout(function(){ removeAnn(a.id); }, Math.max(1000,((firstSeen||Date.now())+a.duration*1000)-Date.now())); }
+  annToasts[a.id]=rec;
+}
+function poll(){
+  if(!CFG.announceRaw) return;
+  fetch(CFG.announceRaw+(CFG.announceRaw.indexOf("?")<0?"?_=":"&_=")+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!d.announcements) return;
+    var now=Date.now(), dismissed=annDismissed(), seen=annSeen(), active={}, live={}, changed=false;
+    d.announcements.forEach(function(a){
+      if(!a||!a.id||!a.message) return;
+      live[a.id]=1;
+      var sch=a.schedule||"all"; if(sch!=="all"&&sch!==mySchedule) return;
+      if(a.closable && dismissed[a.id]) return;                          // this agent closed it
+      if(!seen[a.id]){ seen[a.id]=now; changed=true; }                   // first time THIS device sees it
+      if(a.duration>0 && (now-seen[a.id])>a.duration*1000) return;       // expired — timed from first view here, so a wrong device clock can't hide it
+      active[a.id]=1; if(!annToasts[a.id]) showAnn(a, seen[a.id]);
+    });
+    Object.keys(seen).forEach(function(id){ if(!live[id]){ delete seen[id]; changed=true; } });        // admin deleted it -> forget bookkeeping
+    if(changed) saveSeen(seen);
+    var dchg=false; Object.keys(dismissed).forEach(function(id){ if(!live[id]){ delete dismissed[id]; dchg=true; } });
+    if(dchg) try{localStorage.setItem("meinote.portal.anndismiss",JSON.stringify(dismissed));}catch(e){}
+    Object.keys(annToasts).forEach(function(id){ if(!active[id]) removeAnn(id); });   // removed / expired / dismissed
+  }).catch(function(){});
+}
+function startAnnounce(schedule){
+  mySchedule=schedule;
+  try{ if(window.Notification&&Notification.permission==="default") Notification.requestPermission(); }catch(e){}
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;} if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
+  poll(); pollTimer=setInterval(function(){ poll(); reconcile(); if(curShift && Date.now()-lastUpdCheck>90000){ lastUpdCheck=Date.now(); checkUpdate(curShift,curUser); } }, 4000);
+  pollChat(); chatTimer=setInterval(pollChat, 2000);   // messages feel near-instant
+  if(hbTimer){clearInterval(hbTimer);} hbTimer=setInterval(function(){ if(CHAT.token && curUser) publishDirectory(curUser); }, 300000);   // chat-presence heartbeat for the admin dashboard
+}
+function stopAnnounce(){ if(pollTimer){clearInterval(pollTimer);pollTimer=null;} if(chatTimer){clearInterval(chatTimer);chatTimer=null;} if(hbTimer){clearInterval(hbTimer);hbTimer=null;} Object.keys(annToasts).forEach(removeAnn); mySchedule=null; }
+
+/* ---------- auth tabs ---------- */
+function tab(which){
+  $("tabLogin").classList.toggle("on",which==="login");
+  $("tabReg").classList.toggle("on",which==="reg");
+  $("paneLogin").hidden=which!=="login"; $("paneReg").hidden=which!=="reg"; $("paneAdmin").hidden=true;
+  $("tabReg").style.display = CFG.allowRegister ? "" : "none";
+}
+$("tabLogin").onclick=function(){tab("login");};
+$("tabReg").onclick=function(){tab("reg");};
+$("toAdmin").onclick=function(){ $("paneLogin").hidden=true; $("paneReg").hidden=true; $("paneAdmin").hidden=false; $("adKey").focus(); };
+$("backFromAdmin").onclick=function(){tab("login");};
+
+/* ---------- access control (admin-managed list in the repo) ---------- */
+/* Exclusive designs come from the server manifest (versions.json) so a NEW design
+   you publish shows up and plays for agents without anyone re-downloading the portal.
+   The pink one is seeded here only as an offline fallback. */
+var VERSIONS={ pink:{label:"Midshift 💗 (pink)", file:"index_openers_ilovechrissandra_offline.html", bar:"MIDSHIFT 💗"} };
+var DESIGNS={standard:"Standard (by schedule)", pink:"Midshift 💗 (pink)"};
+function rebuildDesigns(){
+  DESIGNS={standard:"Standard (by schedule)"};
+  Object.keys(VERSIONS).forEach(function(k){ var v=VERSIONS[k]||{}; DESIGNS[k]=v.label||k; });  // skins are pure colour/flower; the schedule label is separate (SCHED/SCHEDINFO)
+}
+function lsVersions(){ try{ var j=JSON.parse(localStorage.getItem("meinote.portal.versions")); return j&&j.designs; }catch(e){ return null; } }
+async function loadVersions(){
+  var cached=lsVersions(); if(cached) VERSIONS=cached;
+  if(CFG.versionsRaw){
+    try{
+      var r=await fetch(CFG.versionsRaw+(CFG.versionsRaw.indexOf("?")<0?"?_=":"&_=")+Date.now(),{cache:"no-store"});
+      if(r.ok){ var j=await r.json(); if(j&&j.designs){ VERSIONS=j.designs; try{localStorage.setItem("meinote.portal.versions",JSON.stringify(j));}catch(e){} } }
+    }catch(e){}
+  }
+  rebuildDesigns(); return VERSIONS;
+}
+function fileFor(shift){ if(CFG.files&&CFG.files[shift]) return CFG.files[shift]; if(VERSIONS[shift]&&VERSIONS[shift].file) return VERSIONS[shift].file; return null; }
+var accessCache=null;
+async function loadAccess(){
+  if(!CFG.accessRaw) return null;
+  try{
+    var r=await fetch(CFG.accessRaw+(CFG.accessRaw.indexOf("?")<0?"?_=":"&_=")+Date.now(),{cache:"no-store"});
+    if(r.ok){ var j=await r.json(); j.users=j.users||{};
+      // Stale-CDN guard: raw.githubusercontent can serve a pre-save copy for a few minutes.
+      // Never let an older copy clobber a newer one we already hold (e.g. a just-saved restore).
+      if(accessCache && Number(accessCache.ts||0) > Number(j.ts||0)) return accessCache;
+      accessCache=j; try{localStorage.setItem("meinote.portal.access",JSON.stringify(j));}catch(e){} return j; }
+    if(r.status===404) return null;                 // no list yet -> open
+    return accessCache || safeLocalAccess();
+  }catch(e){ return accessCache || safeLocalAccess(); }
+}
+function safeLocalAccess(){ try{ return JSON.parse(localStorage.getItem("meinote.portal.access")); }catch(e){ return null; } }
+
+/* ---------- register (EID + schedule + password) ---------- */
+$("btnReg").onclick=async function(){
+  var eid=$("rgEid").value.trim(), sched=$("rgSched").value, pw=$("rgPw").value, pw2=$("rgPw2").value, m=$("rgMsg"); m.className="msg";
+  if(!eid){ m.className="msg err"; m.textContent="Enter your EID."; return; }
+  if(!pw){ m.className="msg err"; m.textContent="Enter a password."; return; }
+  if(pw!==pw2){ m.className="msg err"; m.textContent="Passwords don't match."; return; }
+  var users=jget(LS_USERS,{}), key=eid.toLowerCase();
+  if(users[key]){ m.className="msg err"; m.textContent="That EID already has an account here — log in instead."; return; }
+  m.className="msg"; m.textContent="Checking…";
+  var acc=await loadAccess(), rec=acc&&acc.users[key];
+  if(acc && acc.mode==="allowlist" && !rec){ m.className="msg err"; m.textContent="Your EID isn't authorized yet. Ask your admin to add it."; return; }
+  if(!acc && !CFG.allowRegister){ m.className="msg err"; m.textContent="New sign-ups are turned off."; return; }
+  var design=(rec&&rec.design)||"standard", pwepoch=(rec&&rec.pwepoch)||0, salt=randSalt();
+  users[key]={eid:eid, nick:"", schedule:sched, design:design, pwepoch:pwepoch, salt:salt, hash:await sha(salt+"|"+pw), created:Date.now()}; jset(LS_USERS,users);
+  jset(LS_SESS,{eid:eid}); m.textContent=""; enterMei(users[key]);
+};
+
+/* ---------- login ---------- */
+$("btnLogin").onclick=async function(){
+  var eid=$("liEid").value.trim(), pw=$("liPw").value, m=$("liMsg"); m.className="msg";
+  var key=eid.toLowerCase(), users=jget(LS_USERS,{}), u=users[key];
+  if(!u){ m.className="msg err"; m.textContent="No account for that EID on this computer. Create one first."; return; }
+  var acc=await loadAccess();
+  if(acc){
+    if(isRevoked(acc,key,u)){ delete users[key]; jset(LS_USERS,users); m.className="msg err"; m.textContent="Your access was removed. Create a new account to sign back in."; $("rgEid").value=eid; tab("reg"); return; }
+    var rec=acc.users[key];
+    if(acc.mode==="allowlist" && !rec){ delete users[key]; jset(LS_USERS,users); m.className="msg err"; m.textContent="Your access was removed. Contact your admin."; return; }
+    if(rec){
+      if((rec.pwepoch||0) > (u.pwepoch||0)){ delete users[key]; jset(LS_USERS,users); m.className="msg err"; m.textContent="Your admin reset your password — create a new one."; $("rgEid").value=eid; tab("reg"); return; }
+      if(rec.design && rec.design!==u.design){ u.design=rec.design; users[key]=u; jset(LS_USERS,users); }
+    }
+  }
+  if(await sha(u.salt+"|"+pw)!==u.hash){ m.className="msg err"; m.textContent="Wrong password."; return; }
+  jset(LS_SESS,{eid:u.eid}); enterMei(u);
+};
+$("liPw").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnLogin").click();});
+
+/* ---------- admin login ---------- */
+$("btnAdmin").onclick=async function(){
+  var key=$("adKey").value, m=$("adMsg"); m.className="msg";
+  if(!window.crypto||!crypto.subtle){ m.className="msg err"; m.textContent="Admin login needs a standard browser."; return; }
+  if(await sha256hex("admin|"+key)===CFG.adminKeyHash){ jset(LS_SESS,{admin:true}); enterAdmin(); }
+  else{ m.className="msg err"; m.textContent="Wrong admin key."; }
+};
+$("adKey").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnAdmin").click();});
+
+/* ---------- open the agent's MeiNote ---------- */
+var curBlob=null, curShift=null, curUser=null;
+function decodeEmbedded(shift){ var b64=MEI[shift]; if(!b64)return null; var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return new TextDecoder("utf-8").decode(u); }
+function openMei(shift,user,html){
+  curShift=shift; curUser=user;
+  var sch=schedOf(user), label=SCHED[sch]||sch;                       // the real schedule label, independent of the skin
+  html=applySchedule(html,user);                                      // make the skin show this schedule's name + countdown
+  $("meiTitle").textContent="MEINOTE "+label.split(" ")[0];
+  $("meiWho").innerHTML=esc(user.eid)+" · "+(user.nick?esc(user.nick)+" · ":"")+esc(label)+' <span style="opacity:.6">✎</span>';
+  $("meiWho").style.cursor="pointer"; $("meiWho").title="Set your nickname";
+  $("wrap").hidden=true; $("screen-adminpanel").hidden=true; $("screen-accounts").hidden=true; $("screen-mei").hidden=false;
+  updMeiAdmin();
+  // Write the page into a SAME-ORIGIN iframe (inherits the file:// secure context) instead of a blob:
+  // URL (opaque origin, NOT secure) — otherwise navigator.mediaDevices is undefined and Quick Screenshot fails.
+  var fr=$("meiFrame");
+  try{ fr.removeAttribute("src"); var d=fr.contentWindow.document; d.open(); d.write(html); d.close(); }
+  catch(e){ if(curBlob){try{URL.revokeObjectURL(curBlob);}catch(_){}} curBlob=URL.createObjectURL(new Blob([html],{type:"text/html"})); fr.src=curBlob; }
+  setTimeout(signalChat, 400);
+}
+$("meiWho").onclick=function(){ if(!curUser)return; $("nickInput").value=curUser.nick||""; $("nickModal").hidden=false; $("nickInput").focus(); };
+/* ---- offline cache of the latest pulled copy (IndexedDB) ---- */
+function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open("meinotePortal",1);r.onupgradeneeded=function(){r.result.createObjectStore("content");};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res){var t=db.transaction("content").objectStore("content").get(k);t.onsuccess=function(){res(t.result||null);};t.onerror=function(){res(null);};});}).catch(function(){return null;});}
+function idbSet(k,v){return idb().then(function(db){return new Promise(function(res){var t=db.transaction("content","readwrite").objectStore("content").put(v,k);t.onsuccess=function(){res(true);};t.onerror=function(){res(false);};});}).catch(function(){return false;});}
+async function getContent(shift){
+  var c=await idbGet(shift); if(c&&c.html) return c.html;          // newest cached copy (auto-updates on its own)
+  var emb=decodeEmbedded(shift); if(emb) return emb;               // built-in offline copy
+  var url=rawURL(shift);                                           // a newly published design: pull it now (needs to be online once)
+  if(url){ try{ var r=await fetch(url,{cache:"no-store"}); if(r.ok){ var t=await r.text(); if(t.indexOf("MEINOTE")>=0){ await idbSet(shift,{html:t,hash:await sha256hex(t),ts:Date.now()}); return t; } } }catch(e){} }
+  return null;
+}
+function shiftOf(user){ return (user.design && user.design!=="standard") ? user.design : (user.schedule||"openers"); }
+async function enterMei(user){
+  var shift=shiftOf(user);
+  var html=await getContent(shift);
+  if(!html){ alert("Your schedule isn't included in this file."); return; }
+  openMei(shift,user,html);
+  CHAT.eid=user.eid; chatPrimed=false; chatToasted={}; chatSeenRead=loadChatSeen();   // ready messaging for this agent
+  myRole=isSuper(user.eid)?"super":myRole;                                            // super-admin role doesn't depend on access.json existing
+  loadChatToken().then(function(){ signalChat(); }); pollChat();
+  greetUser(user);
+  maybePromptNick(user);                     // ask once (after the account exists) to attach a nickname to this EID
+  publishDirectory(user);                   // so the admin can see this account
+  startAnnounce(shift);                     // also ticks reconcile() every 4s
+  checkUpdate(shift,user);                  // pull the latest MeiNote in the background
+  lastUpdCheck=Date.now();
+  reconcile();                              // apply any access/version change right away
+}
+function greetUser(user){
+  var h=new Date().getHours(), part=h<12?"Good morning":(h<18?"Good afternoon":"Good evening");
+  var name=(user.nick&&user.nick.trim())||user.eid;
+  var t=document.createElement("div"); t.className="toast"; t.style.borderLeftColor="#15803d";
+  var b=document.createElement("b"); b.style.color="#15803d"; b.textContent=part+", "+name; t.appendChild(b);
+  t.appendChild(document.createTextNode("Welcome back — have a productive shift."));
+  $("toasts").appendChild(t); setTimeout(function(){ if(t.parentNode)t.remove(); }, 9000);
+}
+/* tell the MeiNote page whether messaging is on + unread count (drives its chat bubble) */
+function chatUnreadCount(){ var n=0; Object.keys(chatInbox||{}).forEach(function(th){ if((chatInbox[th].ts||0)>(chatSeenRead[th]||0)) n++; }); return n; }
+function bubbleHidden(){ return lsraw("meinote.portal.chatbubblehidden")==="1"; }
+function signalChat(){ try{ updMeiAdmin(); var w=$("meiFrame").contentWindow; if(!w)return; w.postMessage({type:"meinote-chat-available", on:!!CHAT.token, hidden:bubbleHidden(), role:myRole},"*"); w.postMessage({type:"meinote-chat-unread", n:chatUnreadCount()},"*"); }catch(e){} }
+/* account directory in the chat repo, so the admin can see every account created */
+async function publishDirectory(user){
+  if(!CFG.chatRaw) return;
+  var tok=await loadChatToken(); if(!tok) return;
+  var path="accounts/"+(await chatHash("acct:"+user.eid.toLowerCase()))+".json";
+  await chatPutRetry(path, function(o){ o.eid=user.eid; o.nick=(user.nick||o.nick||""); o.schedule=(user.schedule||o.schedule); o.design=(user.design||o.design||"standard"); if(!o.created)o.created=Date.now(); o.last=Date.now(); o.chat=true; }, "account");
+}
+function nickPromptedKey(eid){ return "meinote.portal.nickprompted."+String(eid).toLowerCase(); }
+function maybePromptNick(user){
+  if(user.nick) return;
+  if(lsraw(nickPromptedKey(user.eid))) return;          // only ask once per account
+  lsSetRaw(nickPromptedKey(user.eid),"1");
+  setTimeout(function(){ $("nickInput").value=""; $("nickModal").hidden=false; try{$("nickInput").focus();}catch(e){} }, 800);
+}
+function setNickname(nick){
+  var s=jget(LS_SESS,null); if(!s||!s.eid) return;
+  var users=jget(LS_USERS,{}), key=s.eid.toLowerCase(), u=users[key]; if(!u) return;
+  u.nick=(nick||"").trim(); users[key]=u; jset(LS_USERS,users); curUser=u;
+  if(curShift){ var _l=SCHED[schedOf(u)]||schedOf(u); $("meiWho").innerHTML=esc(u.eid)+" · "+(u.nick?esc(u.nick)+" · ":"")+esc(_l)+' <span style="opacity:.6">✎</span>'; }
+  publishDirectory(u);
+}
+/* keep each agent in step with the admin's access list, automatically */
+var reconciling=false;
+// A deleted account is revoked with a timestamp: it logs out the session that existed before the delete,
+// but a freshly re-created account (created after that time) is allowed back in — so a delete done "by mistake"
+// is recoverable. Legacy revoked entries (value 1/true) also clear once the person re-creates their account.
+function isRevoked(acc,key,u){ var rt=acc&&acc.revoked&&acc.revoked[key]; if(!rt) return false; var th=(typeof rt==="number"&&rt>1)?rt:1; return (Number(u&&u.created)||0) < th; }
+async function reconcile(){
+  if(reconciling) return; reconciling=true;
+  try{
+    var s=jget(LS_SESS,null); if(!s||!s.eid){ return; }
+    var key=s.eid.toLowerCase(), acc=await loadAccess(); if(!acc){ return; }
+    var users=jget(LS_USERS,{}), u=users[key]; if(!u){ return; }
+    if(isRevoked(acc,key,u)){ delete users[key]; jset(LS_USERS,users); logout("Your access was removed by the admin. You can create a new account if needed."); return; }
+    var nr=isSuper(u.eid)?"super":((acc.admins&&acc.admins[key])?"mini":null);
+    if(nr!==myRole){ myRole=nr; signalChat(); }                                   // tell MeiNote to show/hide the admin shortcut
+    var rec=acc.users[key];
+    if(acc.mode==="allowlist" && !rec){ delete users[key]; jset(LS_USERS,users); logout("Your access was removed by the admin."); return; }
+    if(rec){
+      if((rec.pwepoch||0) > (u.pwepoch||0)){ delete users[key]; jset(LS_USERS,users); $("rgEid").value=u.eid; logout("Your admin reset your password — create a new one."); tab("reg"); return; }
+      if(rec.design && rec.design!==u.design){                      // admin changed this EID's version -> switch live
+        u.design=rec.design; users[key]=u; jset(LS_USERS,users);
+        await loadVersions();                                       // make sure a just-published design resolves
+        var ns=shiftOf(u), html=await getContent(ns);
+        if(html){ openMei(ns,u,html); startAnnounce(ns); toastMsg("Your MeiNote version was updated by the admin."); }
+      }
+    }
+  }catch(e){}finally{ reconciling=false; }
+}
+function toastMsg(text){
+  var t=document.createElement("div"); t.className="toast"; t.style.borderLeftColor="#15803d";
+  t.innerHTML='<button class="x" aria-label="Dismiss">&times;</button><b style="color:#15803d">Updated</b>';
+  t.appendChild(document.createTextNode(text)); t.querySelector(".x").onclick=function(){t.remove();};
+  $("toasts").appendChild(t); setTimeout(function(){ if(t.parentNode)t.remove(); },20000);
+}
+function liveTick(){ if(!$("screen-mei").hidden){ poll(); reconcile(); pollChat();
+  if(pendingUpdate) doApplyUpdate();                                               // returned to the tab -> apply any pending MeiNote update
+  if(curShift && Date.now()-lastUpdCheck>30000){ lastUpdCheck=Date.now(); checkUpdate(curShift,curUser); } } }
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) liveTick(); });
+window.addEventListener("focus",liveTick);
+function rawURL(shift){ if(!CFG.rawBase)return null; var f=fileFor(shift); if(!f)return null; return CFG.rawBase+f+(CFG.rawBase.indexOf("?")<0?"?_=":"&_=")+Date.now(); }
+var lastUpdCheck=0, pendingUpdate=null, pendingTimer=null, updChecking=false;
+async function checkUpdate(shift,user){
+  var url=rawURL(shift); if(!url || updChecking) return; updChecking=true;
+  try{
+    var r=await fetch(url,{cache:"no-store"}); if(!r.ok) return;
+    var txt=await r.text(); if(txt.indexOf("MEINOTE")<0) return;          // sanity: it is a MeiNote page
+    var h=await sha256hex(txt), c=await idbGet(shift);
+    if(!c || c.hash!==h){
+      await idbSet(shift,{html:txt,hash:h,ts:Date.now()});                // newest copy cached -> used automatically next open
+      if(curShift===shift && c){ pendingUpdate={shift:shift,user:user,html:txt}; applyPending(); }   // live copy is older -> apply on its own
+    }
+  }catch(e){}finally{ updChecking=false; }
+}
+/* auto-apply a freshly pulled MeiNote without anyone re-downloading the portal */
+function doApplyUpdate(){ if(!pendingUpdate) return; var p=pendingUpdate; pendingUpdate=null; if(pendingTimer){clearInterval(pendingTimer);pendingTimer=null;} if(curShift===p.shift){ openMei(p.shift,p.user,p.html); toastMsg("MeiNote updated to the latest version."); } }
+function applyPending(){
+  if(!pendingUpdate) return;
+  if(document.hidden){ doApplyUpdate(); return; }                         // they're away -> swap silently now
+  if(pendingTimer) return;                                                // a countdown is already showing
+  var secs=10;
+  var t=document.createElement("div"); t.className="toast"; t.style.borderLeftColor="#15803d";
+  var b=document.createElement("b"); b.style.color="#15803d"; b.textContent="MeiNote updated"; t.appendChild(b);
+  var line=document.createElement("div"); t.appendChild(line);
+  var row=document.createElement("div"); row.style.cssText="margin-top:8px;display:flex;gap:8px";
+  var now=document.createElement("button"); now.textContent="Refresh now"; now.style.cssText="background:#15803d;color:#fff;padding:6px 12px;border-radius:9px;font-size:13px;border:0;font-weight:600;cursor:pointer";
+  var later=document.createElement("button"); later.textContent="Keep editing"; later.style.cssText="background:#e2e8f0;color:#0f172a;padding:6px 12px;border-radius:9px;font-size:13px;border:0;font-weight:600;cursor:pointer";
+  row.appendChild(now); row.appendChild(later); t.appendChild(row); $("toasts").appendChild(t);
+  function cleanup(){ if(pendingTimer){clearInterval(pendingTimer);pendingTimer=null;} if(t.parentNode)t.remove(); }
+  function tick(){ if(secs<=0){ cleanup(); doApplyUpdate(); return; } line.textContent="A newer version is ready — refreshing in "+secs+"s…"; secs--; }
+  pendingTimer=setInterval(tick,1000); tick();
+  now.onclick=function(){ cleanup(); doApplyUpdate(); };
+  later.onclick=function(){ cleanup(); };                                 // stays pending; applies when they next switch back
+}
+$("meiLogout").onclick=function(){ logout(); };
+$("meiAdmin").onclick=function(){ openAdminFromAgent(); };
+function updMeiAdmin(){ var b=$("meiAdmin"); if(b) b.hidden=!(myRole==="super"||myRole==="mini"); }
+
+function buildAudience(){
+  var sel=$("apSendSched"), cur=sel.value;
+  var base='<option value="all">Everyone</option><option value="openers">Openers only</option><option value="midshift">Midshift only</option><option value="closers">Closers only</option>';
+  base+=Object.keys(VERSIONS).map(function(k){ return '<option value="'+esc(k)+'">'+esc((VERSIONS[k].label||k))+' only</option>'; }).join('');
+  sel.innerHTML=base; sel.value=cur||"all";
+}
+function enterAdmin(){
+  $("apSendTxt").value=""; $("apSendMsg").textContent="";
+  $("apToken").value=lsraw("meinote.portal.ghtoken")||""; $("apRaw").value=CFG.rawBase||""; $("apReg").checked=!!CFG.allowRegister; $("apKey").value=""; $("apChatToken").value=lsraw("meinote.portal.chattoken")||""; $("apMsg").textContent="";
+  $("apMei").hidden=!adminFromAgent;
+  show("screen-adminpanel"); loadAnnList(); refreshFbCount();
+  loadVersions().then(buildAudience);
+}
+function logout(msg){
+  localStorage.removeItem(LS_SESS); stopAnnounce();
+  CHAT.eid=null; closeChat();
+  try{ $("meiFrame").src="about:blank"; }catch(e){}
+  if(curBlob){ try{URL.revokeObjectURL(curBlob);}catch(e){} curBlob=null; }
+  $("liPw").value=""; $("adKey").value=""; tab("login"); show("screen-auth");
+  if(msg){ var m=$("liMsg"); m.className="msg err"; m.textContent=msg; }
+}
+$("apLogout").onclick=logout;
+/* super-admin / mini-admin opening the dashboard from inside MeiNote (no separate admin login) */
+function backToMei(){ adminFromAgent=false; $("apMei").hidden=true; $("screen-adminpanel").hidden=true; $("screen-accounts").hidden=true; $("wrap").hidden=true; if(curUser){ $("screen-mei").hidden=false; } else { show("screen-auth"); } }
+function openAdminFromAgent(){ adminFromAgent=true;
+  if(myRole==="super"){ enterAdmin(); }
+  else if(myRole==="mini"){ openAccounts("mini"); }
+}
+$("apMei").onclick=backToMei;
+
+/* ---------- admin: announcements (announce.json on the server) ---------- */
+function ghAuth(){ var t=lsraw("meinote.portal.ghtoken"); return t?{Authorization:"Bearer "+t, Accept:"application/vnd.github+json"}:null; }
+async function getAnnouncements(auth){
+  var g=await fetch(CFG.announceApi+"?ref="+encodeURIComponent(CFG.announceBranch),{headers:auth,cache:"no-store"});
+  if(g.ok){ var j=await g.json(); var data={announcements:[]}; try{data=JSON.parse(b64dec(j.content));}catch(e){} return {sha:j.sha, list:data.announcements||[]}; }
+  if(g.status===404) return {sha:null, list:[]};
+  return {error:g.status};
+}
+function putAnnouncements(auth, sha, list){
+  var body={message:"MeiNote announcements", content:b64enc(JSON.stringify({announcements:list})), branch:CFG.announceBranch}; if(sha) body.sha=sha;
+  return fetch(CFG.announceApi,{method:"PUT",headers:auth,body:JSON.stringify(body)});
+}
+$("apSend").onclick=async function(){
+  var msg=$("apSendTxt").value.trim(), sched=$("apSendSched").value, dur=parseInt($("apSendDur").value,10)||0, closable=$("apSendClose").checked, out=$("apSendMsg");
+  if(!msg) return;
+  if($("apToken").value.trim()) lsSetRaw("meinote.portal.ghtoken",$("apToken").value.trim());
+  var auth=ghAuth(); if(!auth){ out.className="msg err"; out.textContent="Enter your passcode first (in Settings)."; return; }
+  out.className="msg"; out.textContent="Sending…";
+  try{
+    var cur=await getAnnouncements(auth);
+    if(cur.error){ out.className="msg err"; out.textContent=(cur.error===401||cur.error===403)?"Wrong passcode (HTTP "+cur.error+").":"Server error "+cur.error+"."; return; }
+    cur.list.push({id:"a"+Date.now(), message:msg, schedule:sched, duration:dur, closable:closable, time:Date.now()});
+    if(cur.list.length>60) cur.list=cur.list.slice(-60);
+    var put=await putAnnouncements(auth, cur.sha, cur.list);
+    if(put.ok){ out.className="msg ok"; out.textContent="Sent to "+(sched==="all"?"everyone":sched)+" — reaches agents within a few seconds."; $("apSendTxt").value=""; renderAnnList(cur.list); }
+    else{ out.className="msg err"; out.textContent="The server refused (HTTP "+put.status+") — your passcode may not have permission."; }
+  }catch(e){ out.className="msg err"; out.textContent="Couldn't reach the server."; }
+};
+async function loadAnnList(){
+  var box=$("apAnnList"); if(!box) return; box.innerHTML='<p class="hint">Loading…</p>';
+  try{ var r=await fetch(CFG.announceRaw+"?_="+Date.now(),{cache:"no-store"}); renderAnnList(r.ok?((await r.json()).announcements||[]):[]); }
+  catch(e){ box.innerHTML='<p class="hint">Couldn’t load the list.</p>'; }
+}
+function annDurText(a){ if(!a.duration) return "until removed"; return a.duration>=60?(Math.round(a.duration/60)+" min"):(a.duration+"s"); }
+function renderAnnList(list){
+  var box=$("apAnnList"); $("apAnnCount").textContent="("+list.length+")";
+  if(!list.length){ box.innerHTML='<p class="hint">None right now.</p>'; return; }
+  box.innerHTML=list.slice().reverse().map(function(a){
+    return '<div class="annrow"><div class="m">'+esc(a.message)+'<span class="mt">'+esc((a.schedule==="all"||!a.schedule)?"everyone":a.schedule)+' · '+annDurText(a)+' · '+(a.closable?"closable":"forced")+'</span></div>'
+      +'<button type="button" data-del="'+esc(a.id)+'" class="btn sec" style="padding:5px 9px;font-size:12px;color:var(--red);flex:0 0 auto">Remove</button></div>';
+  }).join('');
+  [].forEach.call(box.querySelectorAll('[data-del]'),function(b){ b.onclick=function(){ deleteAnnouncement(b.dataset.del); }; });
+}
+async function deleteAnnouncement(id){
+  var out=$("apSendMsg"), auth=ghAuth(); if(!auth){ out.className="msg err"; out.textContent="Enter your passcode first."; return; }
+  out.className="msg"; out.textContent="Removing…";
+  try{
+    var cur=await getAnnouncements(auth); if(cur.error){ out.className="msg err"; out.textContent="Server error "+cur.error+"."; return; }
+    cur.list=cur.list.filter(function(a){ return a.id!==id; });
+    var put=await putAnnouncements(auth, cur.sha, cur.list);
+    if(put.ok){ out.className="msg ok"; out.textContent="Removed."; renderAnnList(cur.list); }
+    else{ out.className="msg err"; out.textContent="The server refused (HTTP "+put.status+")."; }
+  }catch(e){ out.className="msg err"; out.textContent="Couldn't reach the server."; }
+}
+
+/* ---------- admin: save / export settings ---------- */
+function applyAdminFields(cb){
+  CFG.rawBase=$("apRaw").value.trim(); CFG.allowRegister=$("apReg").checked;
+  lsSetRaw("meinote.portal.ghtoken",$("apToken").value.trim());   // token stays local, never in CFG/export
+  var nk=$("apKey").value.trim();
+  (nk?sha256hex("admin|"+nk):Promise.resolve(CFG.adminKeyHash)).then(function(h){ CFG.adminKeyHash=h; cb&&cb(); });
+}
+$("apSave").onclick=function(){ applyAdminFields(function(){
+  jset(LS_CFG,{rawBase:CFG.rawBase,allowRegister:CFG.allowRegister,adminKeyHash:CFG.adminKeyHash});
+  var m=$("apMsg"); m.className="msg ok"; m.textContent="Saved on this computer. Export to hand the settings to agents.";
+});};
+$("apExport").onclick=function(){ applyAdminFields(function(){
+  document.getElementById("portal-cfg").textContent=JSON.stringify(CFG);
+  tab("login"); show("screen-auth");
+  var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="MeiNote_Portal.html"; document.body.appendChild(a); a.click(); a.remove();
+  enterAdmin(); var m=$("apMsg"); m.className="msg ok"; m.textContent="Exported. Send MeiNote_Portal.html to your agents.";
+});};
+
+/* ---------- accounts & access (admin) ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+var accWork=null, accDir={}, accDelDirs=[], acReadonly=false, adminFromAgent=false, myRole=null;
+function designOptions(sel){ return Object.keys(DESIGNS).map(function(k){ return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(DESIGNS[k])+'</option>'; }).join(''); }
+var nickMap={};
+async function loadDirectory(){
+  var out={}; await loadChatToken(); var auth=chatAuth(); if(!auth||!CFG.chatApi) return out;
+  try{
+    var r=await tfetch(CFG.chatApi+"accounts?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:auth,cache:"no-store"},10000);
+    if(!r.ok) return out;
+    var files=(await r.json()).filter(function(f){ return /\.json$/.test(f.name); });
+    var reads=await Promise.all(files.map(function(f){ return chatRawJson("accounts/"+f.name).then(function(d){ return {f:f,d:d}; }); }));   // parallel, not one-by-one
+    reads.forEach(function(x){ var d=x.d; if(d&&d.eid){ var k=d.eid.toLowerCase(); out[k]={eid:d.eid, nick:d.nick||"", schedule:d.schedule||"", design:d.design||"standard", created:d.created, last:d.last, chat:!!d.chat, _file:x.f.name}; nickMap[k]=d.nick||""; } });
+  }catch(e){}
+  return out;
+}
+function nickOf(eid){ if(!eid) return ""; var n=nickMap[String(eid).toLowerCase()]; return n?(n+" ("+eid+")"):String(eid); }
+function chatDeleteFile(fname){ var auth=chatAuth(); if(!auth) return Promise.resolve();
+  return fetch(CFG.chatApi+"accounts/"+fname+"?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:auth,cache:"no-store"}).then(function(g){
+    if(!g.ok) return; return g.json().then(function(j){ return fetch(CFG.chatApi+"accounts/"+fname,{method:"DELETE",headers:auth,body:JSON.stringify({message:"remove account",sha:j.sha,branch:(CFG.chatBranch||"main")})}); }); }).catch(function(){});
+}
+$("apAccounts").onclick=function(){ openAccounts(); };
+function applyAccReadonly(){
+  $("acAdminCtrls").hidden=acReadonly; $("acSave").hidden=acReadonly;
+  $("acHint").textContent=acReadonly?"You can view the team and start a chat with anyone.":"Reset sends that agent to “create a new password” next login. Changes reach agents on their own within seconds.";
+  var top=document.querySelector("#screen-accounts .top h1"); if(top) top.innerHTML=acReadonly?"<b>Mei</b>Note · Team":"<b>Mei</b>Note · Accounts";
+}
+async function openAccounts(mode){
+  acReadonly = (mode==="mini");
+  $("acMsg").className="msg"; $("acMsg").textContent="Loading…";
+  show("screen-accounts"); applyAccReadonly();
+  var res=await Promise.all([loadVersions(), loadAccess(), loadDirectory()]);   // run concurrently — much faster
+  var acc=res[1]; accDir=res[2]||{};
+  accWork={mode:(acc&&acc.mode)||"open",
+    users:acc&&acc.users?JSON.parse(JSON.stringify(acc.users)):{},
+    revoked:(acc&&acc.revoked)?JSON.parse(JSON.stringify(acc.revoked)):{},
+    admins:(acc&&acc.admins)?JSON.parse(JSON.stringify(acc.admins)):{}};
+  accDelDirs=[];
+  Object.keys(accDir).forEach(function(k){
+    if(!accWork.users[k]) accWork.users[k]={eid:accDir[k].eid, design:accDir[k].design||"standard", pwepoch:0};
+    accWork.users[k].nick=accDir[k].nick; accWork.users[k]._dir=true;
+  });
+  $("acMode").checked=accWork.mode==="allowlist"; $("acNewDesign").innerHTML=designOptions("standard"); $("acMsg").textContent="";
+  renderAcc();
+}
+function relTime(ts){ if(!ts) return "—"; var s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return "just now"; var m=Math.floor(s/60); if(m<60) return m+"m ago"; var h=Math.floor(m/60); if(h<24) return h+"h ago"; return Math.floor(h/24)+"d ago"; }
+function chatStatus(k){
+  var d=accDir[k];
+  if(!d || !d.chat) return {on:false, active:false, dot:"#cbd5e1", label:"chat not activated"};
+  var last=d.last||0;
+  if((Date.now()-last) < 6*60000) return {on:true, active:true, dot:"#16a34a", label:"active on chat now"};
+  return {on:true, active:false, dot:"#f59e0b", label:"chat on · last seen "+relTime(last)};
+}
+var BUILD="2026.12.14-a";    // bump each release; shown on the login screen so you can confirm the self-update landed
+try{ var _bt=document.getElementById("buildTag"); if(_bt) _bt.textContent="build "+BUILD; }catch(e){}
+var APP_SUPERS=["439055"];   // built into the app code so it works even on an older shell whose CFG predates superAdmins
+function isSuper(eid){ var e=String(eid); return (APP_SUPERS.indexOf(e)>=0) || (CFG.superAdmins && CFG.superAdmins.indexOf(e)>=0); }
+function renderAcc(){
+  var all=Object.keys(accWork.users).sort(), box=$("acList");
+  var q=($("acSearch").value||"").trim().toLowerCase();
+  var chatOnly=$("acChatOnly")&&$("acChatOnly").checked;
+  var keys=all.filter(function(k){ var u=accWork.users[k];
+    if(q && !(k.indexOf(q)>=0 || (u.nick&&u.nick.toLowerCase().indexOf(q)>=0))) return false;
+    if(chatOnly && !chatStatus(k).on) return false;
+    return true; });
+  var chatOnN=all.filter(function(k){ return chatStatus(k).on; }).length;
+  var activeN=all.filter(function(k){ return chatStatus(k).active; }).length;
+  $("acCount").textContent="("+all.length+" "+(all.length===1?"account":"accounts")+" · "+chatOnN+" on chat · "+activeN+" active now)";
+  if(!all.length){ box.innerHTML='<p class="hint">No accounts yet. Agents show up here once they sign in — or add an EID below.</p>'; return; }
+  if(!keys.length){ box.innerHTML='<p class="hint">'+(chatOnly?"No accounts with chat active match.":"No EID or nickname matches that search.")+'</p>'; return; }
+  box.innerHTML=keys.map(function(k){ var u=accWork.users[k], st=chatStatus(k);
+    var revd = accWork.revoked && accWork.revoked[k];
+    var role = isSuper(u.eid)?'<span class="acc-role super">Admin</span>':((accWork.admins&&accWork.admins[k])?'<span class="acc-role">Team admin</span>':'');
+    var head='<div class="acc-h"><i class="acc-dot" title="'+esc(revd?"blocked — restore to let them back in":st.label)+'" style="background:'+(revd?'#ef4444':st.dot)+'"></i>'
+      +'<span class="acc-eid">'+esc(u.eid||k)+'</span>'
+      +(u.nick?'<span class="acc-nick">'+esc(u.nick)+'</span>':'')
+      +role+'<span class="acc-badge"'+(revd?' style="color:var(--red);font-weight:700"':'')+'>'+(revd?"blocked":esc(st.on?(st.active?"chat on":"idle"):"no chat"))+'</span></div>';
+    var acts;
+    if(acReadonly){
+      acts='<div class="acc-a"><span class="acc-ver">'+esc(DESIGNS[u.design]||u.design||"Standard")+'</span>'
+        +'<button type="button" data-msg="'+esc(k)+'" class="btn sec mini">Message</button></div>';
+    } else {
+      acts='<div class="acc-a">'
+        +(revd?'<button type="button" data-restore="'+esc(k)+'" class="btn sec mini on">Restore access</button>':'')
+        +'<select data-eid="'+esc(k)+'" class="acd">'+designOptions(u.design||"standard")+'</select>'
+        +'<button type="button" data-chats="'+esc(k)+'" class="btn sec mini">Chats</button>'
+        +'<button type="button" data-reset="'+esc(k)+'" class="btn sec mini">Reset password</button>'
+        +'<button type="button" data-admin="'+esc(k)+'" class="btn sec mini'+((accWork.admins&&accWork.admins[k])?' on':'')+'">'+((accWork.admins&&accWork.admins[k])?"Remove admin":"Make team admin")+'</button>'
+        +'<button type="button" data-rm="'+esc(k)+'" class="btn sec mini danger">Delete</button></div>';
+    }
+    return '<div class="acc"'+(revd?' style="background:#fef2f2"':'')+'>'+head+acts+'</div>';
+  }).join('');
+  // blocked accounts no longer in the roster (deleted and never re-created)
+  if(!acReadonly){
+    var gone=Object.keys(accWork.revoked||{}).filter(function(k){ return !accWork.users[k]; });
+    if(gone.length){
+      var bh='<div style="margin-top:12px"><div class="hint" style="font-weight:700;color:var(--muted)">Blocked (deleted) — restore to let them sign back in</div>';
+      bh+=gone.map(function(k){ return '<div class="acc" style="background:#fef2f2"><div class="acc-h"><span class="acc-eid">'+esc(k)+'</span>'+(nickMap[k]?'<span class="acc-nick">'+esc(nickMap[k])+'</span>':'')+'<span class="acc-badge" style="color:var(--red);font-weight:700">blocked</span></div><div class="acc-a"><button type="button" data-restore="'+esc(k)+'" class="btn sec mini on">Restore access</button></div></div>'; }).join('');
+      bh+='</div>'; box.insertAdjacentHTML("beforeend",bh);
+    }
+  }
+  // handlers — attached after every card AND the blocked list are in the DOM
+  [].forEach.call(box.querySelectorAll('.acd'),function(s){ s.onchange=function(){ accWork.users[s.dataset.eid].design=s.value; }; });
+  [].forEach.call(box.querySelectorAll('[data-msg]'),function(b){ b.onclick=function(){ var e=accWork.users[b.dataset.msg].eid; backToMei(); openChat(e); startThread(e); }; });
+  [].forEach.call(box.querySelectorAll('[data-chats]'),function(b){ b.onclick=function(){ openChatLog(accWork.users[b.dataset.chats].eid); }; });
+  [].forEach.call(box.querySelectorAll('[data-reset]'),function(b){ b.onclick=function(){ var k=b.dataset.reset; accWork.users[k].pwepoch=(accWork.users[k].pwepoch||0)+1; b.textContent="Reset ✓"; b.disabled=true; }; });
+  [].forEach.call(box.querySelectorAll('[data-admin]'),function(b){ b.onclick=function(){ var k=b.dataset.admin; accWork.admins=accWork.admins||{}; if(accWork.admins[k]) delete accWork.admins[k]; else accWork.admins[k]=1; renderAcc(); }; });
+  [].forEach.call(box.querySelectorAll('[data-rm]'),function(b){ b.onclick=function(){ var k=b.dataset.rm;
+      if(accDir[k]&&accDir[k]._file) accDelDirs.push(accDir[k]._file);
+      accWork.revoked=accWork.revoked||{}; accWork.revoked[k]=Date.now();         // logs out the current session; a re-created account is allowed back
+      delete accWork.users[k]; renderAcc(); }; });
+  [].forEach.call(box.querySelectorAll('[data-restore]'),function(b){ b.onclick=function(){ delete accWork.revoked[b.dataset.restore]; b.textContent="Restored ✓ — Save to apply"; b.disabled=true; }; });
+}
+$("acAdd").onclick=function(){
+  var eid=$("acNewEid").value.trim(); if(!eid) return; var k=eid.toLowerCase();
+  if(!accWork.users[k]) accWork.users[k]={eid:eid, design:$("acNewDesign").value, pwepoch:0};
+  else accWork.users[k].design=$("acNewDesign").value;
+  $("acNewEid").value=""; renderAcc();
+};
+$("acSearch").addEventListener("input",renderAcc);
+$("acChatOnly").addEventListener("change",renderAcc);
+$("acMode").onchange=function(){ accWork.mode=$("acMode").checked?"allowlist":"open"; };
+$("acBack").onclick=function(){ if(adminFromAgent) backToMei(); else enterAdmin(); };
+function cleanAccess(a){
+  var o={mode:a.mode, users:{}, revoked:a.revoked||{}, admins:a.admins||{}, ts:Date.now()};
+  Object.keys(a.users).forEach(function(k){ var u=a.users[k]; o.users[k]={eid:u.eid, design:u.design||"standard", pwepoch:u.pwepoch||0}; });
+  return o;
+}
+$("acSave").onclick=async function(){
+  var out=$("acMsg"); out.className="msg"; out.textContent="Saving…";
+  var clean=cleanAccess(accWork);
+  if(await writeAccess(clean,out)){
+    accessCache=clean; try{localStorage.setItem("meinote.portal.access",JSON.stringify(clean));}catch(e){}
+    for(var i=0;i<accDelDirs.length;i++){ await chatDeleteFile(accDelDirs[i]); } accDelDirs=[];
+    out.className="msg ok"; out.textContent="Saved. Agents pick this up within a few seconds.";
+  }
+};
+async function writeAccess(acc,out){
+  var token=lsraw("meinote.portal.ghtoken");
+  if(!token){ out.className="msg err"; out.textContent="Enter your passcode in Settings first."; return false; }
+  var auth={Authorization:"Bearer "+token, Accept:"application/vnd.github+json"};
+  try{
+    var sha=null, g=await fetch(CFG.accessApi+"?ref="+encodeURIComponent(CFG.announceBranch),{headers:auth,cache:"no-store"});
+    if(g.ok){ var j=await g.json(); sha=j.sha; } else if(g.status===401||g.status===403){ out.className="msg err"; out.textContent="Wrong passcode (HTTP "+g.status+")."; return false; }
+    var body={message:"Update access list", content:b64enc(JSON.stringify(acc)), branch:CFG.announceBranch}; if(sha) body.sha=sha;
+    var put=await fetch(CFG.accessApi,{method:"PUT",headers:auth,body:JSON.stringify(body)});
+    if(put.ok) return true;
+    out.className="msg err"; out.textContent="The server refused (HTTP "+put.status+") — your passcode may not have permission."; return false;
+  }catch(e){ out.className="msg err"; out.textContent="Couldn't reach the server."; return false; }
+}
+
+/* ==========================================================================
+   MESSAGES (agent-to-agent chat) — hidden; opened only by searching "chat".
+   Reads go through raw (no passcode). Sending uses a chat-only passcode that
+   can ONLY touch the separate chat repo. Thread/inbox file names are hashed so
+   they can't be found by guessing EIDs; the admin can read every conversation.
+   ========================================================================== */
+var CHAT={ token:null, eid:null };
+var chatInbox={}, chatSeenRead={}, chatToasted={}, chatPrimed=false, chatOpenThread=null, chatOpenWith=null, chatOpenPair=null, chatJoined=false;
+function loadChatSeen(){ try{return JSON.parse(localStorage.getItem("meinote.portal.chatseen"))||{};}catch(e){return {};} }
+function saveChatSeen(){ try{localStorage.setItem("meinote.portal.chatseen",JSON.stringify(chatSeenRead));}catch(e){} }
+function xorStr(str,keyB64){ var key=atob(keyB64||""),out=""; if(!key)return str; for(var i=0;i<str.length;i++)out+=String.fromCharCode(str.charCodeAt(i)^key.charCodeAt(i%key.length)); return out; }
+function chatObf(tok){ try{return btoa(xorStr(tok,CFG.chatXor));}catch(e){return "";} }
+function chatDeobf(s){ try{return xorStr(atob(s),CFG.chatXor);}catch(e){return "";} }
+async function chatHash(s){ try{ return (await sha256hex(String(s)+"|"+(CFG.chatSalt||""))).slice(0,32); }catch(e){ return djb2(String(s)+(CFG.chatSalt||"")); } }
+function pairKey(a,b){ return [String(a).toLowerCase(),String(b).toLowerCase()].sort().join("__"); }
+function chatTokenLocal(){ return lsraw("meinote.portal.chattoken"); }
+async function loadChatToken(){
+  if(CHAT.token) return CHAT.token;
+  var local=chatTokenLocal(); if(local){ CHAT.token=local; return local; }
+  if(!CFG.chatRaw) return null;
+  try{ var r=await tfetch(CFG.chatRaw+"key.json?_="+Date.now(),{cache:"no-store"},8000); if(r.ok){ var j=await r.json(); if(j&&j.k){ var tok=chatDeobf(j.k); if(tok){ CHAT.token=tok; lsSetRaw("meinote.portal.chattoken",tok); return tok; } } } }catch(e){}
+  return null;
+}
+function chatAuth(){ return CHAT.token?{Authorization:"Bearer "+CHAT.token, Accept:"application/vnd.github+json"}:null; }
+function tfetch(url,opts,ms){ opts=opts||{}; var ac=(typeof AbortController!=="undefined")?new AbortController():null; if(ac)opts.signal=ac.signal; var to=ac?setTimeout(function(){ try{ac.abort();}catch(e){} },ms||8000):null;
+  return fetch(url,opts).then(function(r){ if(to)clearTimeout(to); return r; },function(e){ if(to)clearTimeout(to); throw e; }); }
+async function chatRawJson(path){ try{ var r=await tfetch(CFG.chatRaw+path+(CFG.chatRaw.indexOf("?")<0?"?_=":"&_=")+Date.now(),{cache:"no-store"},8000); if(r.ok) return await r.json(); }catch(e){} return null; }
+async function chatApiGet(path){ var auth=chatAuth(); if(!auth) return {error:"noauth"};
+  try{ var g=await tfetch(CFG.chatApi+path+"?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:auth,cache:"no-store"},8000);
+    if(g.ok){ var j=await g.json(); var obj=null; try{obj=JSON.parse(b64dec(j.content));}catch(e){} return {sha:j.sha, json:obj}; }
+    if(g.status===404) return {sha:null, json:null}; return {error:g.status}; }catch(e){ return {error:"net"}; } }
+function chatApiPut(path,obj,sha,msg){ var body={message:msg||"chat", content:b64enc(JSON.stringify(obj)), branch:(CFG.chatBranch||"main")}; if(sha) body.sha=sha;
+  return tfetch(CFG.chatApi+path,{method:"PUT",headers:chatAuth(),body:JSON.stringify(body)},12000); }
+async function chatPutRetry(path,mutate,msg){
+  for(var i=0;i<4;i++){
+    var cur=await chatApiGet(path); if(cur.error) return false;
+    var obj=cur.json||{}; mutate(obj);
+    var put; try{ put=await chatApiPut(path,obj,cur.sha,msg); }catch(e){ return false; }
+    if(put.ok) return true;
+    if(put.status!==409 && put.status!==422) return false;
+    await new Promise(function(r){ setTimeout(r,250+Math.random()*450); });
+  }
+  return false;
+}
+function bumpInbox(eid,th,other,ts){ return chatHash("inbox:"+eid.toLowerCase()).then(function(h){
+  return chatPutRetry("u/"+h+".json",function(o){ o.threads=o.threads||{}; o.threads[th]={with:other, ts:ts}; o.updated=ts; },"inbox"); }); }
+async function chatWritePair(pair,msg){                                       // write into a specific conversation (pair "a__b")
+  var tok=await loadChatToken(); if(!tok) return {ok:false,err:"Messaging isn't set up yet — ask your admin."};
+  var th=await chatHash(pair), parts=pair.split("__"), meK=CHAT.eid.toLowerCase();
+  var clean={id:msg.id,from:msg.from,to:msg.to||"",text:msg.text,ts:msg.ts};
+  var okT=await chatPutRetry("t/"+th+".json",function(o){ o.a=o.a||parts[0]; o.b=o.b||parts[1]; o.messages=o.messages||[]; if(!o.messages.some(function(m){return m.id===clean.id;})) o.messages.push(clean); if(o.messages.length>500) o.messages=o.messages.slice(-500); },"msg");
+  if(!okT) return {ok:false,err:"Couldn’t send — tap to retry."};
+  bumpInbox(parts[0],th,parts[1],msg.ts); bumpInbox(parts[1],th,parts[0],msg.ts);   // notify both sides (background)
+  return {ok:true, th:th};
+}
+function chatWrite(to,msg){ return chatWritePair(pairKey(CHAT.eid,to), msg); }
+var chatPolling=false, chatLocal={}, chatThreadCache={}, chatReadCache={};
+async function pollChat(){
+  if(!CHAT.eid || !CFG.chatRaw || chatPolling) return;
+  chatPolling=true;
+  try{
+    var ip="u/"+(await chatHash("inbox:"+CHAT.eid.toLowerCase()))+".json";
+    var inbox=await chatRawJson(ip);
+    chatInbox=(inbox&&inbox.threads)||{};
+    Object.keys(chatInbox).forEach(function(th){
+      var meta=chatInbox[th]||{};
+      if(!chatPrimed){ chatToasted[th]=meta.ts||0; return; }                 // baseline on first poll — don't toast the backlog
+      if((meta.ts||0)>(chatToasted[th]||0)){
+        chatToasted[th]=meta.ts;
+        if(th!==chatOpenThread && (meta.ts||0)>(chatSeenRead[th]||0)) chatNotify(meta["with"],th);
+      }
+    });
+    chatPrimed=true;                                                         // prime after the FIRST poll even if the inbox was empty
+    if(!$("chatPanel").hidden){ renderConvos(); if(chatOpenThread) await fetchThread(true); }
+    signalChat();                                                            // update the MeiNote chat bubble's unread badge
+  }catch(e){}finally{ chatPolling=false; }
+}
+function chatNotify(withEid,th){
+  ping();
+  var t=document.createElement("div"); t.className="toast"; t.style.cursor="pointer"; t.style.borderLeftColor="#7c3aed";
+  var b=document.createElement("b"); b.textContent="Message"; b.style.color="#7c3aed"; t.appendChild(b);
+  t.appendChild(document.createTextNode("New message from "+withEid));
+  t.onclick=function(){ openChat(""); startThread(withEid); t.remove(); };
+  $("toasts").appendChild(t); setTimeout(function(){ if(t.parentNode)t.remove(); },15000);
+}
+function fmtTime(ts){ try{ return new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+function openChat(prefill){ if(!CHAT.eid) return; $("chatPanel").hidden=false; $("chatNewEid").value=prefill||""; renderConvos(); if(prefill) startThread(prefill); else $("chatNewEid").focus(); }
+function closeChat(){ $("chatPanel").hidden=true; chatOpenThread=null; chatOpenWith=null; chatOpenPair=null; chatJoined=false; $("chatThreadWrap").hidden=true; }
+function renderConvos(){
+  var box=$("chatConvos"); var ths=Object.keys(chatInbox).sort(function(a,b){return (chatInbox[b].ts||0)-(chatInbox[a].ts||0);});
+  if(!ths.length){ box.innerHTML='<p class="hint" style="padding:6px">No conversations yet. Enter an EID above to start one.</p>'; return; }
+  box.innerHTML=ths.map(function(th){ var m=chatInbox[th]||{}; var unread=((m.ts||0)>(chatSeenRead[th]||0));
+    return '<button type="button" class="convo'+(th===chatOpenThread?' on':'')+'" data-with="'+esc(m["with"])+'">'+esc(m["with"])+(unread?' <span class="dot"></span>':'')+'</button>'; }).join('');
+  [].forEach.call(box.querySelectorAll('.convo'),function(b){ b.onclick=function(){ startThread(b.dataset["with"]); }; });
+}
+async function startThread(otherEid){
+  otherEid=String(otherEid||"").trim(); if(!otherEid) return;
+  if(otherEid.toLowerCase()===CHAT.eid.toLowerCase()){ $("chatMsg").textContent="That's your own EID."; $("chatThreadWrap").hidden=false; return; }
+  chatOpenWith=otherEid; chatJoined=false; chatOpenPair=pairKey(CHAT.eid,otherEid); chatOpenThread=await chatHash(chatOpenPair);
+  $("chatWith").textContent="Chat with "+nickOf(otherEid); $("chatMsg").textContent=""; $("chatThreadWrap").hidden=false;
+  renderConvos(); renderThreadNow(); $("chatInput").focus(); fetchThread(true);     // show instantly from cache, refresh in background
+}
+async function joinThread(a,b){                                                    // admin steps into an existing conversation
+  chatOpenWith=null; chatJoined=true; chatOpenPair=pairKey(a,b); chatOpenThread=await chatHash(chatOpenPair);
+  $("chatPanel").hidden=false; $("chatNewEid").value="";
+  $("chatWith").textContent="Joined — "+nickOf(a)+" ↔ "+nickOf(b); $("chatMsg").textContent=""; $("chatThreadWrap").hidden=false;
+  renderConvos(); renderThreadNow(); fetchThread(true); $("chatInput").focus();
+}
+function renderThreadNow(){
+  if(!chatOpenThread) return;
+  var server=chatThreadCache[chatOpenThread]||[], ids={}; server.forEach(function(m){ ids[m.id]=1; });
+  var local=(chatLocal[chatOpenThread]||[]).filter(function(m){ return !ids[m.id]; });   // drop any the server now has
+  chatLocal[chatOpenThread]=local;
+  var msgs=server.concat(local).slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  var meK=CHAT.eid?CHAT.eid.toLowerCase():"", parts=(chatOpenPair||"").split("__"), otherK=parts[0]===meK?parts[1]:parts[0];
+  var read=chatReadCache[chatOpenThread]||{}, lastSeenIdx=-1;
+  if(!chatJoined && otherK){ for(var j=0;j<msgs.length;j++){ var mm=msgs[j]; if(String(mm.from).toLowerCase()===meK && (read[otherK]||0)>=mm.ts) lastSeenIdx=j; } }
+  $("chatMsgs").innerHTML=msgs.map(function(m,i){ var mine=(String(m.from).toLowerCase()===meK);
+    var who=chatJoined?('<b style="font-size:10px;opacity:.75;display:block">'+esc(nickOf(m.from))+'</b>'):"";
+    var tag=m._failed?" · failed — tap to retry":(m._pending?" · sending…":(i===lastSeenIdx?" · Seen":""));
+    return '<div class="bub '+(mine?'me':'them')+'"'+(m._failed?' data-retry="'+esc(m.id)+'" style="cursor:pointer"':'')+'>'+who+'<span>'+esc(m.text)+'</span><i>'+fmtTime(m.ts)+esc(tag)+'</i></div>'; }).join('');
+  var box=$("chatMsgs"); box.scrollTop=box.scrollHeight;
+  [].forEach.call(box.querySelectorAll('[data-retry]'),function(el){ el.onclick=function(){ retrySend(el.getAttribute("data-retry")); }; });
+}
+function markThreadRead(th,meK,ts){ chatReadCache[th]=chatReadCache[th]||{}; chatReadCache[th][meK]=ts;
+  chatPutRetry("t/"+th+".json",function(o){ o.read=o.read||{}; if((o.read[meK]||0)<ts) o.read[meK]=ts; },"read"); }
+async function fetchThread(markRead){
+  if(!chatOpenThread) return; var th=chatOpenThread;
+  var data=await chatRawJson("t/"+th+".json");
+  if(chatOpenThread!==th) return;                                                // switched away mid-fetch
+  chatThreadCache[th]=(data&&data.messages)||[]; chatReadCache[th]=(data&&data.read)||{}; renderThreadNow();
+  if(markRead){
+    var msgs=chatThreadCache[th], top=0; msgs.forEach(function(m){ if(m.ts>top)top=m.ts; });
+    if(top){ chatSeenRead[th]=Math.max(chatSeenRead[th]||0,top); chatToasted[th]=Math.max(chatToasted[th]||0,top); saveChatSeen(); renderConvos(); }
+    var meK=CHAT.eid.toLowerCase(), parts=(chatOpenPair||"").split("__");
+    if(!chatJoined && parts.indexOf(meK)>=0){                                     // write a read-receipt so the other side sees "Seen"
+      var curRead=(chatReadCache[th]||{})[meK]||0;
+      if(top>curRead && msgs.some(function(m){ return String(m.from).toLowerCase()!==meK && m.ts>curRead; })) markThreadRead(th,meK,top);
+    }
+  }
+}
+function retrySend(id){ var arr=chatLocal[chatOpenThread]||[]; var m=arr.filter(function(x){return x.id===id;})[0]; if(!m||!chatOpenPair)return;
+  m._failed=false; m._pending=true; renderThreadNow();
+  chatWritePair(chatOpenPair,m).then(function(res){ m._pending=false; if(!res.ok)m._failed=true; renderThreadNow(); });
+}
+async function chatSendUI(){
+  var out=$("chatMsg"); out.textContent="";
+  var text=($("chatInput").value||"").trim(); if(!text) return; if(!CHAT.eid) return;
+  var pair=chatOpenPair, to=chatOpenWith;
+  if(!pair){                                                                       // starting fresh from the "enter EID" box
+    to=($("chatNewEid").value||"").trim();
+    if(!to){ out.textContent="Enter an EID."; return; }
+    if(to.toLowerCase()===CHAT.eid.toLowerCase()){ out.textContent="That's your own EID."; return; }
+    chatOpenWith=to; chatJoined=false; chatOpenPair=pair=pairKey(CHAT.eid,to); chatOpenThread=await chatHash(pair);
+    $("chatWith").textContent="Chat with "+nickOf(to); $("chatThreadWrap").hidden=false;
+  }
+  $("chatInput").value="";
+  var th=chatOpenThread;
+  var msg={id:"m"+Date.now()+Math.random().toString(16).slice(2,6), from:CHAT.eid, to:to||"", text:text, ts:Date.now(), _pending:true};
+  chatLocal[th]=(chatLocal[th]||[]); chatLocal[th].push(msg);                       // show it immediately
+  chatSeenRead[th]=msg.ts; chatToasted[th]=msg.ts; saveChatSeen();
+  if(!chatJoined) chatInbox[th]={ "with":to, ts:msg.ts };
+  renderThreadNow(); renderConvos();
+  var res=await chatWritePair(pair,msg);                                           // writes in the background
+  msg._pending=false; if(!res.ok){ msg._failed=true; out.textContent=res.err; }
+  if(chatOpenThread===th) renderThreadNow();
+  fetchThread(false);
+}
+/* admin: read every conversation (silent) */
+async function openChatLog(eidFilter){
+  eidFilter=(typeof eidFilter==="string")?eidFilter.toLowerCase():null;
+  $("chatLogPanel").hidden=false; $("clThread").hidden=true;
+  var box=$("clList"); box.innerHTML='<p class="hint" style="padding:6px">Loading…</p>';
+  await loadChatToken(); var auth=chatAuth();
+  if(!auth){ box.innerHTML='<p class="hint" style="padding:6px;color:var(--red)">Enter the chat passcode in Settings first.</p>'; return; }
+  var dirP = Object.keys(nickMap).length?Promise.resolve():loadDirectory();        // nicknames
+  var r; try{ r=await tfetch(CFG.chatApi+"t?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:auth,cache:"no-store"},10000); }
+  catch(e){ box.innerHTML='<p class="hint" style="padding:6px">Couldn’t reach the chat server.</p>'; return; }
+  if(!r.ok){ box.innerHTML='<p class="hint" style="padding:6px">'+(r.status===404?"No conversations yet.":"Couldn’t load (HTTP "+r.status+").")+'</p>'; return; }
+  var files=(await r.json()).filter(function(f){ return /\.json$/.test(f.name); });
+  var reads=await Promise.all(files.map(function(f){ return chatRawJson("t/"+f.name).then(function(d){ return {f:f,d:d}; }); }));   // parallel
+  await dirP;
+  var items=reads.filter(function(x){ return x.d&&x.d.messages&&x.d.messages.length; }).map(function(x){ var d=x.d, last=d.messages[d.messages.length-1]; return {name:x.f.name,a:d.a,b:d.b,ts:last.ts,n:d.messages.length}; });
+  if(eidFilter) items=items.filter(function(it){ return String(it.a).toLowerCase()===eidFilter||String(it.b).toLowerCase()===eidFilter; });
+  items.sort(function(x,y){return y.ts-x.ts;});
+  if(!items.length){ box.innerHTML='<p class="hint" style="padding:6px">'+(eidFilter?"No conversations for "+esc(eidFilter)+".":"No conversations yet.")+'</p>'; return; }
+  box.innerHTML=items.map(function(it){ return '<button type="button" class="convo" data-f="'+esc(it.name)+'" data-a="'+esc(it.a||"")+'" data-b="'+esc(it.b||"")+'">'+esc(nickOf(it.a))+' ↔ '+esc(nickOf(it.b))+' <span style="color:var(--muted);font-weight:500">· '+it.n+' · '+fmtTime(it.ts)+'</span></button>'; }).join('');
+  [].forEach.call(box.querySelectorAll('.convo'),function(btn){ btn.onclick=function(){ showLogThread(btn.dataset.f, btn.dataset.a, btn.dataset.b); }; });
+}
+async function showLogThread(fname, a, b){
+  var d=await chatRawJson("t/"+fname); var msgs=(d&&d.messages)||[]; a=a||d.a; b=b||d.b;
+  $("clThread").hidden=false;
+  $("clThreadTitle").innerHTML='<div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn sec mini" id="clBack">← Conversations</button><span>'+esc(nickOf(a))+' ↔ '+esc(nickOf(b))+'</span></div>'
+    +'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec mini" id="clJoin">Join &amp; reply</button><button type="button" class="btn sec mini danger" id="clDel">Delete conversation</button></div>';
+  $("clBack").onclick=function(){ $("clThread").hidden=true; };
+  var read=(d&&d.read)||{};
+  $("clMsgs").innerHTML=msgs.map(function(m){ var seen=(String(m.from).toLowerCase()===String(a).toLowerCase())?((read[String(b).toLowerCase()]||0)>=m.ts):((read[String(a).toLowerCase()]||0)>=m.ts);
+    return '<div class="logmsg"><b>'+esc(nickOf(m.from))+'</b> <i>'+fmtTime(m.ts)+(seen?' · seen':'')+'</i><br>'+esc(m.text)+'</div>'; }).join('');
+  var mb=$("clMsgs"); mb.scrollTop=mb.scrollHeight;
+  $("clJoin").onclick=function(){ $("chatLogPanel").hidden=true; joinThread(a,b); };
+  $("clDel").onclick=function(){ if($("clDel").getAttribute("data-c")){ $("clDel").textContent="Deleting…"; deleteConversation(fname,a,b); } else { $("clDel").setAttribute("data-c","1"); $("clDel").textContent="Tap again to confirm"; } };
+}
+async function deleteConversation(fname,a,b){
+  var auth=chatAuth(); if(!auth) return; var th=fname.replace(/\.json$/,"");
+  try{ var g=await tfetch(CFG.chatApi+"t/"+fname+"?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:auth,cache:"no-store"},10000);
+    if(g.ok){ var j=await g.json(); await tfetch(CFG.chatApi+"t/"+fname,{method:"DELETE",headers:auth,body:JSON.stringify({message:"delete conversation",sha:j.sha,branch:(CFG.chatBranch||"main")})},12000); } }catch(e){}
+  if(a) await chatPutRetry("u/"+(await chatHash("inbox:"+String(a).toLowerCase()))+".json",function(o){ if(o.threads) delete o.threads[th]; },"inbox");
+  if(b) await chatPutRetry("u/"+(await chatHash("inbox:"+String(b).toLowerCase()))+".json",function(o){ if(o.threads) delete o.threads[th]; },"inbox");
+  $("clThread").hidden=true; openChatLog();                                        // refresh the list
+}
+$("chatClose").onclick=closeChat;
+$("chatStart").onclick=function(){ startThread($("chatNewEid").value); };
+$("chatNewEid").addEventListener("keydown",function(e){ if(e.key==="Enter") startThread($("chatNewEid").value); });
+$("chatSendBtn").onclick=chatSendUI;
+$("chatInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); chatSendUI(); } });
+$("clClose").onclick=function(){ $("chatLogPanel").hidden=true; };
+$("apChatLog").onclick=function(){ openChatLog(); };
+$("apFeedback").onclick=function(){ openFeedback(); };
+$("fbClose").onclick=function(){ $("fbPanel").hidden=true; };
+$("apChatEnable").onclick=async function(){
+  var tok=$("apChatToken").value.trim(), m=$("apMsg");
+  if(!tok){ m.className="msg err"; m.textContent="Enter the chat passcode first."; return; }
+  lsSetRaw("meinote.portal.chattoken",tok); CHAT.token=tok;
+  m.className="msg"; m.textContent="Turning on messaging…";
+  try{
+    var sha=null, g=await fetch(CFG.chatApi+"key.json?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:chatAuth(),cache:"no-store"});
+    if(g.ok){ sha=(await g.json()).sha; } else if(g.status===401||g.status===403){ m.className="msg err"; m.textContent="Wrong chat passcode (HTTP "+g.status+")."; return; }
+    var body={message:"chat key", content:b64enc(JSON.stringify({k:chatObf(tok)})), branch:(CFG.chatBranch||"main")}; if(sha) body.sha=sha;
+    var put=await fetch(CFG.chatApi+"key.json",{method:"PUT",headers:chatAuth(),body:JSON.stringify(body)});
+    if(put.ok){ m.className="msg ok"; m.textContent="Messaging is on. Agents open it by searching “chat”."; }
+    else{ m.className="msg err"; m.textContent="Couldn’t turn it on (HTTP "+put.status+") — check the chat passcode’s permissions."; }
+  }catch(e){ m.className="msg err"; m.textContent="Couldn’t reach the chat server."; }
+};
+window.addEventListener("message",function(e){ var d=e&&e.data; if(!d)return;
+  if(d.type==="meinote-open-chat") openChat(d.eid||"");
+  else if(d.type==="meinote-open-admin") openAdminFromAgent();
+  else if(d.type==="meinote-chat-hide"){ lsSetRaw("meinote.portal.chatbubblehidden", d.hidden?"1":""); signalChat(); }
+  else if(d.type==="meinote-feedback") submitFeedback(d);
+});
+/* ---------- feedback (agent sends -> admin reviews in the dashboard) ---------- */
+async function submitFeedback(d){
+  var tok=await loadChatToken();
+  var ok=false;
+  if(tok){
+    var entry={ id:Date.now()+"-"+Math.random().toString(36).slice(2,7), eid:(curUser&&curUser.eid)||d.eid||"?",
+      nick:(curUser&&curUser.nick)||d.nick||"", cat:(d.cat||"general"), text:String(d.text||"").slice(0,2000), ts:Date.now(), done:false };
+    ok=await chatPutRetry("feedback.json", function(o){ o.items=o.items||[]; o.items.push(entry); if(o.items.length>800)o.items=o.items.slice(-800); }, "feedback");
+  }
+  try{ var w=$("meiFrame").contentWindow; if(w) w.postMessage({type:"meinote-feedback-result", ok:!!ok},"*"); }catch(e){}
+}
+var fbCache=null;
+async function loadFeedback(){ var j=await chatRawJson("feedback.json"); fbCache=(j&&j.items)||[]; return fbCache; }
+async function openFeedback(){ $("fbPanel").hidden=false; $("fbList").innerHTML='<p style="color:var(--muted)">Loading…</p>'; await loadFeedback(); renderFeedback(); }
+function fbCatClass(c){ c=(c||"").toLowerCase(); return c.indexOf("fix")>=0||c.indexOf("problem")>=0||c.indexOf("bug")>=0?"fix":(c.indexOf("feature")>=0?"feature":(c.indexOf("reco")>=0?"reco":"")); }
+function renderFeedback(){
+  var box=$("fbList"), list=(fbCache||[]).slice().sort(function(a,b){ return (a.done-b.done)||(b.ts-a.ts); });
+  if(!list.length){ box.innerHTML='<p style="color:var(--muted)">No feedback yet. Agents can send feedback from the ✎ button in MeiNote.</p>'; return; }
+  box.innerHTML=list.map(function(f){
+    var who=esc(f.nick?f.nick+" ("+f.eid+")":f.eid), when=new Date(f.ts).toLocaleString();
+    return '<div class="fbitem'+(f.done?' done':'')+'">'
+      +'<div class="fbh"><span class="fbcat '+fbCatClass(f.cat)+'">'+esc(f.cat||"general")+'</span><span class="fbmeta"><b>'+who+'</b> · '+esc(when)+'</span></div>'
+      +'<div class="fbtxt">'+esc(f.text)+'</div>'
+      +'<div class="fba"><button type="button" class="btn sec mini" data-fbdone="'+esc(f.id)+'">'+(f.done?"Mark open":"Mark resolved")+'</button>'
+      +'<button type="button" class="btn sec mini danger" data-fbdel="'+esc(f.id)+'">Delete</button></div></div>';
+  }).join('');
+  [].forEach.call(box.querySelectorAll('[data-fbdone]'),function(b){ b.onclick=function(){ toggleFeedback(b.dataset.fbdone); }; });
+  [].forEach.call(box.querySelectorAll('[data-fbdel]'),function(b){ b.onclick=function(){ delFeedback(b.dataset.fbdel); }; });
+}
+async function toggleFeedback(id){
+  (fbCache||[]).forEach(function(f){ if(f.id===id) f.done=!f.done; }); renderFeedback();
+  await chatPutRetry("feedback.json", function(o){ (o.items||[]).forEach(function(f){ if(f.id===id) f.done=!f.done; }); }, "feedback");
+}
+async function delFeedback(id){
+  fbCache=(fbCache||[]).filter(function(f){ return f.id!==id; }); renderFeedback();
+  await chatPutRetry("feedback.json", function(o){ o.items=(o.items||[]).filter(function(f){ return f.id!==id; }); }, "feedback");
+}
+async function refreshFbCount(){ try{ var j=await chatRawJson("feedback.json"); var n=((j&&j.items)||[]).filter(function(f){return !f.done;}).length; var el=$("apFbCount"); if(el) el.textContent=n?("("+n+")"):""; }catch(e){} }
+/* nickname modal */
+$("nickClose").onclick=function(){ $("nickModal").hidden=true; };
+$("nickSave").onclick=function(){ setNickname($("nickInput").value); $("nickModal").hidden=true; };
+$("nickInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); $("nickSave").click(); } });
+/* click the dark backdrop (outside the card) to close any popup; Esc closes too */
+["chatPanel","chatLogPanel","nickModal","fbPanel"].forEach(function(id){ $(id).addEventListener("mousedown",function(e){ if(e.target===$(id)){ if(id==="chatPanel") closeChat(); else $(id).hidden=true; } }); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ if(!$("chatPanel").hidden) closeChat(); else if(!$("chatLogPanel").hidden) $("chatLogPanel").hidden=true; else if(!$("fbPanel").hidden) $("fbPanel").hidden=true; else if(!$("nickModal").hidden) $("nickModal").hidden=true; } });
+
+/* ---------- resume session ---------- */
+(function(){
+  tab("login");
+  loadVersions();                        // know published designs (from cache instantly, refreshed from server)
+  var s=jget(LS_SESS,null);
+  if(s&&s.admin){ enterAdmin(); }
+  else if(s&&s.eid){ var u=jget(LS_USERS,{})[s.eid.toLowerCase()]; if(u) enterMei(u); else show("screen-auth"); }
+  else show("screen-auth");
+})();
+})();
+</script>
+</body>
+</html>

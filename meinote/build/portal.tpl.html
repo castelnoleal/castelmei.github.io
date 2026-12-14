@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeiNote Portal</title>
+<!-- =====================================================================
+     MeiNote Portal — offline login gate that opens MeiNote.
+     Each agent runs this file, creates an account (EID + password), logs
+     in, and MeiNote opens inside. Works fully offline (local file).
+     The admin (you) logs in with a secret admin key and can set an
+     announcement and export an updated portal to hand out.
+     ===================================================================== -->
+<style>
+:root{--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e2e8f0;--line2:#cbd5e1;--soft:#f1f5f9;--blue:#1d4ed8;--blue2:#2563eb;--bluedk:#1e3a8a;--red:#dc2626;--green:#15803d;--amber:#b45309}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#0f172a,#1e3a8a)}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;font-weight:600}
+[hidden]{display:none!important}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{background:#fff;border-radius:22px;max-width:420px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden}
+.top{background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;padding:22px 24px}
+.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.14em}
+.top h1 b{color:#93c5fd}
+.top p{margin:4px 0 0;color:#bfdbfe;font-size:12.5px}
+.body{padding:20px 24px 24px}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;background:none;color:var(--ink2);padding:8px;border-radius:9px}
+.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 4px}
+input{width:100%;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--ink)}
+input:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+.btn{width:100%;background:var(--blue);color:#fff;padding:11px;margin-top:16px}
+.btn:hover{background:var(--bluedk)}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line2)}
+.btn.sec:hover{background:var(--line)}
+.msg{font-size:13px;min-height:18px;margin-top:10px}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.link{display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--muted);cursor:pointer;background:none;width:100%}
+.link:hover{color:var(--blue)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+/* home launcher */
+.home .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.who{font-size:12px;color:#bfdbfe}
+.ann{background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;white-space:pre-wrap}
+.shifts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shift{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;color:var(--ink);font-weight:600}
+.shift:hover{border-color:var(--blue);background:#eff6ff;color:var(--blue)}
+.shift small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:3px}
+.shift.pink:hover{border-color:#db2777;background:#fce7f3;color:#be185d}
+.rowbtns{display:flex;gap:8px;margin-top:16px}
+.rowbtns .btn{margin-top:0}
+/* mei fullscreen */
+#screen-mei{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#0f172a}
+.meibar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;flex:0 0 auto}
+.meibar b{font-weight:600;letter-spacing:.1em}
+.meibar button{background:rgba(255,255,255,.14);color:#fff;padding:6px 12px;font-size:13px}
+.meibar button:hover{background:rgba(255,255,255,.26)}
+.meibar .sp{flex:1}
+#meiFrame{flex:1;border:0;width:100%;background:#fff}
+/* admin */
+.adm label{margin-top:14px}
+.adm textarea{width:100%;min-height:72px;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;background:#eff6ff;color:var(--blue)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--ink2)}
+.chk input{width:16px;height:16px}
+</style>
+</head>
+<body>
+<!-- portal configuration (the admin's Export rewrites this block) -->
+<script id="portal-cfg" type="application/json">__PORTAL_CFG__</script>
+
+<div class="wrap" id="wrap">
+
+  <!-- ===== AUTH ===== -->
+  <div class="card" id="screen-auth">
+    <div class="top"><h1><b>Mei</b>Note</h1><p>Sign in to open MeiNote</p></div>
+    <div class="body">
+      <div class="tabs"><button id="tabLogin" class="on">Log in</button><button id="tabReg">Create account</button></div>
+
+      <div id="paneLogin">
+        <label for="liEid">EID</label><input id="liEid" autocomplete="username" placeholder="Your EID">
+        <label for="liPw">Password</label><input id="liPw" type="password" autocomplete="current-password">
+        <button class="btn" id="btnLogin">Log in</button>
+        <p class="msg" id="liMsg"></p>
+        <button class="link" id="toAdmin">Admin access</button>
+      </div>
+
+      <div id="paneReg" hidden>
+        <label for="rgEid">EID (your username)</label><input id="rgEid" placeholder="Your EID"><div class="hint">Use your EID. This is your username.</div>
+        <label for="rgPw">Create a password</label><input id="rgPw" type="password" autocomplete="new-password">
+        <label for="rgPw2">Repeat password</label><input id="rgPw2" type="password" autocomplete="new-password">
+        <button class="btn" id="btnReg">Create account</button>
+        <p class="msg" id="rgMsg"></p>
+      </div>
+
+      <div id="paneAdmin" hidden>
+        <label for="adKey">Admin key</label><input id="adKey" type="password" placeholder="Secret admin key">
+        <button class="btn" id="btnAdmin">Log in as admin</button>
+        <p class="msg" id="adMsg"></p>
+        <button class="link" id="backFromAdmin">← Back to agent login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div class="card home" id="screen-home" hidden>
+    <div class="top"><div><h1><b>Mei</b>Note</h1><p class="who" id="homeWho"></p></div><span class="pill" id="roleTag" hidden>ADMIN</span></div>
+    <div class="body">
+      <div class="ann" id="homeAnn" hidden></div>
+      <label>Open your shift</label>
+      <div class="shifts">
+        <button class="shift" data-shift="openers">Openers<small>09:00 – 18:30</small></button>
+        <button class="shift" data-shift="midshift">Midshift<small>10:00 – 19:30</small></button>
+        <button class="shift" data-shift="closers">Closers<small>11:30 – 21:00</small></button>
+        <button class="shift pink" data-shift="pink">Midshift 💗<small>pink</small></button>
+      </div>
+      <div class="rowbtns">
+        <button class="btn sec" id="btnAdminPanel" hidden>Admin panel</button>
+        <button class="btn sec" id="btnLogout">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN PANEL ===== -->
+  <div class="card adm" id="screen-adminpanel" hidden>
+    <div class="top"><h1><b>Mei</b>Note · Admin</h1><p>Permanent changes &amp; announcements</p></div>
+    <div class="body">
+      <label for="apAnn">Announcement (shown to agents on their home screen)</label>
+      <textarea id="apAnn" placeholder="e.g. Reminder: new disclosure wording starts Monday"></textarea>
+      <label class="chk"><input type="checkbox" id="apReg"> Allow agents to create new accounts</label>
+      <label for="apKey">Change admin key (optional)</label><input id="apKey" type="password" placeholder="Leave blank to keep current">
+      <button class="btn" id="apSave">Save changes</button>
+      <button class="btn" id="apExport" style="background:var(--green)">Export portal to hand out ▾</button>
+      <p class="hint">“Save” applies on this computer. To reach agents, click Export and send them the new file — offline, that is how announcements and changes travel.</p>
+      <p class="msg" id="apMsg"></p>
+      <div class="rowbtns"><button class="btn sec" id="apBack">← Back</button><button class="btn sec" id="apLogout">Log out</button></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MEINOTE FULLSCREEN ===== -->
+<div id="screen-mei" hidden>
+  <div class="meibar"><button id="meiBack">← Portal</button><b id="meiTitle">MEINOTE</b><span class="sp"></span><button id="meiLogout">Log out</button></div>
+  <iframe id="meiFrame" title="MeiNote"></iframe>
+</div>
+
+<!-- embedded offline MeiNote builds (base64), decoded on demand -->
+<script id="portal-mei" type="application/json">__PORTAL_MEI__</script>
+
+<script>
+(function(){
+"use strict";
+var CFG = JSON.parse(document.getElementById("portal-cfg").textContent);
+var MEI = JSON.parse(document.getElementById("portal-mei").textContent);
+var LS_USERS="meinote.portal.users", LS_SESS="meinote.portal.session", LS_CFG="meinote.portal.localcfg";
+var SHIFT_TITLES={openers:"MEINOTE OPENERS",midshift:"MEINOTE MIDSHIFT",closers:"MEINOTE CLOSERS",pink:"MEINOTE MIDSHIFT 💗"};
+
+/* local overrides let the admin preview their own changes before export */
+try{ var lc=JSON.parse(localStorage.getItem(LS_CFG)); if(lc){ if(lc.announcement!=null)CFG.announcement=lc.announcement; if(lc.allowRegister!=null)CFG.allowRegister=lc.allowRegister; if(lc.adminKeyHash)CFG.adminKeyHash=lc.adminKeyHash; } }catch(e){}
+
+function $(id){return document.getElementById(id);}
+function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function hex(buf){return [].map.call(new Uint8Array(buf),function(x){return x.toString(16).padStart(2,"0");}).join("");}
+function djb2(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16);}
+async function sha(s){ if(window.crypto&&crypto.subtle){try{return "s:"+hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));}catch(e){}} return "j:"+djb2(s); }
+async function sha256hex(s){ var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return hex(b); }
+function randSalt(){ var u=crypto.getRandomValues(new Uint8Array(12)); return hex(u.buffer); }
+
+/* ---------- screens ---------- */
+var SCREENS=["screen-auth","screen-home","screen-adminpanel"];
+function show(id){ SCREENS.forEach(function(s){ $(s).hidden = s!==id; }); $("wrap").hidden=false; $("screen-mei").hidden=true; }
+var isAdmin=false;
+
+/* ---------- auth tabs ---------- */
+function tab(which){
+  $("tabLogin").classList.toggle("on",which==="login");
+  $("tabReg").classList.toggle("on",which==="reg");
+  $("paneLogin").hidden=which!=="login"; $("paneReg").hidden=which!=="reg"; $("paneAdmin").hidden=true;
+  $("tabReg").style.display = CFG.allowRegister ? "" : "none";
+}
+$("tabLogin").onclick=function(){tab("login");};
+$("tabReg").onclick=function(){tab("reg");};
+$("toAdmin").onclick=function(){ $("paneLogin").hidden=true; $("paneReg").hidden=true; $("paneAdmin").hidden=false; $("adKey").focus(); };
+$("backFromAdmin").onclick=function(){tab("login");};
+
+/* ---------- register ---------- */
+$("btnReg").onclick=async function(){
+  var eid=$("rgEid").value.trim(), pw=$("rgPw").value, pw2=$("rgPw2").value, m=$("rgMsg");
+  m.className="msg";
+  if(!CFG.allowRegister){ m.className="msg err"; m.textContent="New sign-ups are turned off."; return; }
+  if(!eid){ m.className="msg err"; m.textContent="Enter your EID."; return; }
+  if(!pw){ m.className="msg err"; m.textContent="Enter a password."; return; }
+  if(pw!==pw2){ m.className="msg err"; m.textContent="Passwords don't match."; return; }
+  var users=jget(LS_USERS,{}); var key=eid.toLowerCase();
+  if(users[key]){ m.className="msg err"; m.textContent="That EID already has an account here — log in instead."; return; }
+  var salt=randSalt(); users[key]={eid:eid, salt:salt, hash:await sha(salt+"|"+pw)}; jset(LS_USERS,users);
+  jset(LS_SESS,{eid:eid}); enterHome(eid,false);
+};
+
+/* ---------- login ---------- */
+$("btnLogin").onclick=async function(){
+  var eid=$("liEid").value.trim(), pw=$("liPw").value, m=$("liMsg"); m.className="msg";
+  var users=jget(LS_USERS,{}); var u=users[eid.toLowerCase()];
+  if(!u){ m.className="msg err"; m.textContent="No account for that EID on this computer. Create one first."; return; }
+  if(await sha(u.salt+"|"+pw)!==u.hash){ m.className="msg err"; m.textContent="Wrong password."; return; }
+  jset(LS_SESS,{eid:u.eid}); enterHome(u.eid,false);
+};
+$("liPw").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnLogin").click();});
+
+/* ---------- admin login ---------- */
+$("btnAdmin").onclick=async function(){
+  var key=$("adKey").value, m=$("adMsg"); m.className="msg";
+  if(!window.crypto||!crypto.subtle){ m.className="msg err"; m.textContent="Admin login needs a standard browser."; return; }
+  if(await sha256hex("admin|"+key)===CFG.adminKeyHash){ isAdmin=true; jset(LS_SESS,{eid:"ADMIN",admin:true}); enterHome("Admin",true); }
+  else{ m.className="msg err"; m.textContent="Wrong admin key."; }
+};
+$("adKey").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnAdmin").click();});
+
+/* ---------- home ---------- */
+function enterHome(name,admin){
+  isAdmin=!!admin;
+  $("homeWho").textContent = admin ? "Signed in as admin" : ("Signed in as "+name);
+  $("roleTag").hidden=!admin;
+  $("btnAdminPanel").hidden=!admin;
+  var ann=(CFG.announcement||"").trim();
+  $("homeAnn").hidden=!ann; $("homeAnn").textContent=ann;
+  show("screen-home");
+}
+$("btnLogout").onclick=logout;
+function logout(){ localStorage.removeItem(LS_SESS); isAdmin=false; $("liPw").value=""; $("adKey").value=""; tab("login"); show("screen-auth"); }
+
+/* ---------- open a shift ---------- */
+var blobs={};
+function meiURL(shift){
+  if(blobs[shift])return blobs[shift];
+  var b64=MEI[shift]; if(!b64)return null;
+  var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  blobs[shift]=URL.createObjectURL(new Blob([u],{type:"text/html"})); return blobs[shift];
+}
+[].forEach.call(document.querySelectorAll(".shift"),function(btn){
+  btn.onclick=function(){
+    var shift=btn.dataset.shift, url=meiURL(shift);
+    if(!url){ alert("That shift isn't included in this file."); return; }
+    $("meiTitle").textContent=SHIFT_TITLES[shift]||"MEINOTE";
+    $("meiFrame").src=url; $("wrap").hidden=true; $("screen-mei").hidden=false;
+  };
+});
+$("meiBack").onclick=function(){ $("meiFrame").src="about:blank"; $("screen-mei").hidden=true; $("wrap").hidden=false; };
+$("meiLogout").onclick=function(){ $("meiFrame").src="about:blank"; $("screen-mei").hidden=true; logout(); };
+
+/* ---------- admin panel ---------- */
+$("btnAdminPanel").onclick=function(){
+  $("apAnn").value=CFG.announcement||""; $("apReg").checked=!!CFG.allowRegister; $("apKey").value=""; $("apMsg").textContent="";
+  show("screen-adminpanel");
+};
+$("apBack").onclick=function(){ enterHome("Admin",true); };
+$("apLogout").onclick=logout;
+$("apSave").onclick=async function(){
+  CFG.announcement=$("apAnn").value; CFG.allowRegister=$("apReg").checked;
+  var nk=$("apKey").value.trim(); if(nk){ CFG.adminKeyHash=await sha256hex("admin|"+nk); }
+  jset(LS_CFG,{announcement:CFG.announcement,allowRegister:CFG.allowRegister,adminKeyHash:CFG.adminKeyHash});
+  var m=$("apMsg"); m.className="msg ok"; m.textContent="Saved on this computer. Use Export to hand the update to agents.";
+};
+$("apExport").onclick=function(){
+  CFG.announcement=$("apAnn").value; CFG.allowRegister=$("apReg").checked;
+  var nk=$("apKey").value.trim();
+  (nk?sha256hex("admin|"+nk):Promise.resolve(CFG.adminKeyHash)).then(function(h){
+    CFG.adminKeyHash=h;
+    document.getElementById("portal-cfg").textContent=JSON.stringify(CFG);
+    // reset UI to login so the exported copy opens clean
+    tab("login"); show("screen-auth");
+    var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+    var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+    a.download="MeiNote_Portal.html"; document.body.appendChild(a); a.click(); a.remove();
+    var m=$("apMsg"); if(m){ m.className="msg ok"; m.textContent="Exported. Send MeiNote_Portal.html to your agents."; }
+  });
+};
+
+/* ---------- resume session ---------- */
+(function(){
+  var s=jget(LS_SESS,null);
+  tab("login");
+  if(s&&s.admin){ enterHome("Admin",true); }
+  else if(s&&s.eid){ var u=jget(LS_USERS,{})[s.eid.toLowerCase()]; if(u) enterHome(u.eid,false); else show("screen-auth"); }
+  else show("screen-auth");
+})();
+})();
+</script>
+</body>
+</html>

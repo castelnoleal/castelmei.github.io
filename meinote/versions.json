@@ -1,0 +1,34 @@
+{
+  "designs": {
+    "pink": {
+      "label": "Midshift 💗 (pink tulips)",
+      "file": "index_openers_ilovechrissandra_offline.html",
+      "bar": "MIDSHIFT 💗"
+    },
+    "red": {
+      "label": "Midshift 🌹 (red rose)",
+      "file": "index_openers_redrose_offline.html",
+      "bar": "MIDSHIFT 🌹"
+    },
+    "purple": {
+      "label": "Midshift 💜 (purple rose)",
+      "file": "index_openers_purplerose_offline.html",
+      "bar": "MIDSHIFT 💜"
+    },
+    "orange": {
+      "label": "Midshift 🧡 (orange rose)",
+      "file": "index_openers_orangerose_offline.html",
+      "bar": "MIDSHIFT 🧡"
+    },
+    "yellow": {
+      "label": "Midshift 🌻 (sunflower)",
+      "file": "index_openers_sunflower_offline.html",
+      "bar": "MIDSHIFT 🌻"
+    },
+    "blue": {
+      "label": "Midshift 💙 (forget-me-not)",
+      "file": "index_openers_bluebell_offline.html",
+      "bar": "MIDSHIFT 💙"
+    }
+  }
+}
