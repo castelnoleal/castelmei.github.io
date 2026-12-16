@@ -3777,7 +3777,9 @@ templates: [
   name:  "Advance Request",
   group: "URGENT / REAL TIME",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: MS Teams Chat (Officers only)
+👤 Processed by: Any available officer in Tia Tylers Group
+⏱ Expected timeframe: Same operating day; after-shift requests may be next day`,
   text: `Advance Request - [[name]]
 
 CC Number: [[ ]]
@@ -3805,7 +3807,11 @@ Additional info: [[long]]`
   name:  "Add Debt",
   group: "URGENT / REAL TIME",
   type:  "request",
-  guide: `===================================
+  guide: `📨 Send via: MS Teams Chat (Officers only)
+👤 Processed by: Any available officer in Tia Tylers Group
+⏱ Expected timeframe: Same operating day; after-shift requests may be next day
+
+===================================
 Special Types:
 Business loans
 Business credit cards
@@ -3834,7 +3840,9 @@ DS Link: [[ ]]`
   name:  "Add Debt (Multiple)",
   group: "URGENT / REAL TIME",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: MS Teams Chat (Officers only)
+👤 Processed by: Any available officer in Tia Tylers Group
+⏱ Expected timeframe: Same operating day; after-shift requests may be next day`,
   text: `Add debt - [[name]]
 
 DS#: [[ ]]
@@ -3865,7 +3873,9 @@ DS Link: [[ ]]`
   name:  "Consult",
   group: "URGENT / REAL TIME",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: MS Teams Chat (Officers only)
+👤 Processed by: Any available officer in Tia Tylers Group
+⏱ Expected timeframe: Same operating day; after-shift requests may be next day`,
   text: `Consult - [[name]]
 
 Client's Goal/Concern: [[long]]
@@ -3886,7 +3896,11 @@ Cases: [[ ]]`
   name:  "PSR Request",
   group: "URGENT / REAL TIME",
   type:  "request",
-  guide: `*******************************
+  guide: `📨 Send via: MS Teams Chat (Officers only)
+👤 Processed by: Any available officer in Tia Tylers Group
+⏱ Expected timeframe: Same operating day; after-shift requests may be next day
+
+*******************************
 Valid reason for using PSR:
 - pay date change or frequency change
 - adding or removing debt over 10%
@@ -3915,7 +3929,11 @@ If for add debt, how much can they afford?: [[long]]`
   name:  "Remove Deposit (More than 6 Months)",
   group: "URGENT / REAL TIME",
   type:  "request",
-  guide: `**Paste filtered deposits directly from Payment Sched Tab**`,
+  guide: `📨 Send via: MS Teams Chat (Officers only)
+👤 Processed by: Any available officer in Tia Tylers Group
+⏱ Expected timeframe: Same operating day; after-shift requests may be next day
+
+**Paste filtered deposits directly from Payment Sched Tab**`,
   text: `Remove Deposit Request - [[name]]
 
 Reason: [[ ]]
@@ -4023,7 +4041,9 @@ VC Link: [[ ]]`
   name:  "Alert Request (ADA)",
   group: "URGENT / REAL TIME",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: Salesforce
+👤 Processed by: Coach or any available officer
+⏱ Expected timeframe: 24 / 48 hours`,
   text: `Alert Request - [[name]]
 
 Title: [[ ]]
@@ -4116,7 +4136,9 @@ DS Link: [[ ]]`
   name:  "Internal Case - Bank Update",
   group: "OFFLINE / FORMS / DS",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
   text: `Internal Case Request - [[name]]
 
 DS: [[ ]]
@@ -4141,7 +4163,11 @@ Additional Info: [[ ]]`
   name:  "Internal Case - Refund",
   group: "OFFLINE / FORMS / DS",
   type:  "request",
-  guide: `**Only submit if there are no PB fees, advance repayment and recently added additional deposit. Otherwise, call the client back to process refund normally.**`,
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.
+
+**Only submit if there are no PB fees, advance repayment and recently added additional deposit. Otherwise, call the client back to process refund normally.**`,
   text: `Internal Case Request - [[name]]
 
 DS: [[ ]]
@@ -4165,7 +4191,9 @@ Additional Info: [[ ]]`
   name:  "Internal Case - NSF",
   group: "OFFLINE / FORMS / DS",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
   text: `Internal Case Request - [[name]]
 
 DS: [[ ]]
@@ -4212,7 +4240,11 @@ Needs signature? (Y/N): [[|Y|N]]`
   name:  "Missing Check",
   group: "OFFLINE / FORMS / DS",
   type:  "request",
-  guide: `====================
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.
+
+====================
 Create Case>Correspondence>Client Check Missing`,
   text: `Client Check Missing - [[name]]
 
@@ -4281,7 +4313,11 @@ Other relevent details that will help us locate it faster: [[ ]]`
   name:  "OTP Override - Update Client Details",
   group: "EMAIL (NO TIMEFRAME)",
   type:  "request",
-  guide: `***************
+  guide: `📨 Send via: Outlook Email (Officers only) / Manager review and approval
+👤 Processed by: Coach sends to Manager
+⏱ Expected timeframe: 24–48 hours
+
+***************
 Remove what does not need to be updated
 
 Send to:
@@ -4388,7 +4424,10 @@ Thank you,`
   name:  "Expedite Negotiation Request",
   group: "EMAIL (NO TIMEFRAME)",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: Outlook Email (Officers only) / Supervisor review and approval
+👤 Processed by: Coach sends to Supervisor
+⏱ Expected timeframe: No fixed turnaround time
+✅ Eligibility: client has at least 25% of the original balance (OB) in savings, and has been enrolled at least 4–6 months.`,
   text: `Expedite Negotiation Request - [[name]]
 
  
@@ -4412,7 +4451,10 @@ Conference: [[= BPO]]
   name:  "Expedite Negotiation Request (Multiple)",
   group: "EMAIL (NO TIMEFRAME)",
   type:  "request",
-  guide: ``,
+  guide: `📨 Send via: Outlook Email (Officers only) / Supervisor review and approval
+👤 Processed by: Coach sends to Supervisor
+⏱ Expected timeframe: No fixed turnaround time
+✅ Eligibility: client has at least 25% of the original balance (OB) in savings, and has been enrolled at least 4–6 months.`,
   text: `Expedite Negotiation Request (Multiple) - [[name]]
 
  
@@ -4569,7 +4611,11 @@ Thank you,`
   name:  "Graduation Review with Fees Remaining",
   group: "EMAIL (NO TIMEFRAME)",
   type:  "request",
-  guide: `Send to:
+  guide: `📨 Send via: Outlook Email (Officers only)
+👤 Processed by: Coach / any available officer via email
+⏱ Expected timeframe: No fixed turnaround time
+
+Send to:
 Graduation Review and Payments Review team`,
   text: `Graduation Request with fees remaining - [[name]]
 
@@ -4596,7 +4642,11 @@ Thank you,`
   name:  "Graduation Review (Email)",
   group: "EMAIL (NO TIMEFRAME)",
   type:  "request",
-  guide: `Send to:  
+  guide: `📨 Send via: Outlook Email (Officers only)
+👤 Processed by: Coach / any available officer via email
+⏱ Expected timeframe: No fixed turnaround time
+
+Send to:  
 -graduationreview@nationaldebtrelief.com`,
   text: `Request for early graduation - [[name]]
 
@@ -4667,7 +4717,11 @@ Thank you,`
   name:  "Portal Help Inbox",
   group: "EMAIL (NO TIMEFRAME)",
   type:  "request",
-  guide: `To:
+  guide: `📨 Send via: Outlook Email (Officers only)
+👤 Processed by: Coach / any available officer via email
+⏱ Expected timeframe: 24–48 hours
+
+To:
 - Portal help
 portalhelp@nationaldebtrelief.com`,
   text: `Portal Help Request - [[name]]
@@ -5276,6 +5330,197 @@ Unable to complete call flow, xfer to retention
 
  *VC: [[ ]]`
 },
+{
+  name:  "Internal Case - Add Debt M/N",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Add Debt M/N]
+DS: [[ ]]
+CC #: [[ ]]
+CC Link: [[ ]]
+MN client: [[|Yes|No]]
+Request for: [[|Add|Remove]]`
+},
+{
+  name:  "Internal Case - Cancel Safeguard Legal Protection",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Cancel Safeguard Legal Protection]
+DS: [[ ]]
+Details: [[long]]
+Confirmed with client they cannot add it back: [[|Yes|No]]`
+},
+{
+  name:  "Internal Case - Custom Letter",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Custom Letter]
+DS: [[ ]]
+Details: [[long]]
+Is this for all creditors?: [[|Yes|No]]
+Send to: [[|Mailed|Emailed|Both]]`
+},
+{
+  name:  "Internal Case - Death Certificate (Deceased Account Removal)",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Death Certificate - Deceased Account Removal]
+DS: [[ ]]
+Request Type: [[|Cancellation|Split Request]]
+How was this received?: [[|Death Certificate|Obituary|Notification from Family]]
+Who called: [[|Client|Co-Client]]
+Name of Informing Party: [[ ]]
+Contact Information of Informing Party: [[ ]]
+Best Call Back Time and Date: [[ ]]
+Details: [[long]]`
+},
+{
+  name:  "Internal Case - Document Request Only",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Internal Document Request Only]
+DS: [[ ]]
+Tracking Number: [[ ]]
+Details: [[long]]`
+},
+{
+  name:  "Internal Case - Safeguard Legal Protection Exception",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Safeguard Legal Protection Exception]
+DS: [[ ]]
+Details: [[long]]`
+},
+{
+  name:  "Internal Case - Split Account / Remove Co-Client",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Split Account / Remove Co-Client]
+DS: [[ ]]
+Request Type: [[|Split|Remove Co-Client]]
+Date Client Requested the Change: [[e.g. 11/20]]
+Who Made the Request?: [[|Client|Co-Client]]
+Details: [[long]]`
+},
+{
+  name:  "Internal Case - Online Notary Search",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Online Notary Search]
+DS: [[ ]]
+Who Made the Request?: [[|Client|Co-Client]]
+Does Client Have Receipt?: [[|Yes|No]]
+When Was It Notarized?: [[e.g. 11/20]]
+Details: [[long]]`
+},
+{
+  name:  "Internal Case - Physical Mail Doc Search",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Physical Mail Doc Search]
+DS: [[ ]]
+Tracking Number: [[ ]]
+Details: [[long]]`
+},
+{
+  name:  "Internal Case - Physical Mail Request",
+  group: "OFFLINE / FORMS / DS",
+  type:  "request",
+  guide: `📨 Send via: Coach access to process
+👤 Processed by: Coach / any available officer
+⏱ Expected timeframe: Timeline varies depending on the case. Consult an officer for real-time updates.`,
+  text: `Internal Case Request - [[name]]
+
+[Physical Mail Request]
+DS: [[ ]]
+Is the address verified?: [[|Yes|No]]
+Details: [[long]]`
+},
+{
+  name:  "Cancellation Letter Request",
+  group: "EMAIL (NO TIMEFRAME)",
+  type:  "request",
+  guide: `📨 Send via: Confirm with an officer before processing
+👤 Processed by: Officer guidance required
+⏱ Expected timeframe: Varies by case`,
+  text: `Cancellation Letter Request - [[name]]
+
+Hi team,
+
+Program Type: [[ ]]
+Request Type: [[ ]]
+Letter Request Type: [[ ]]
+DS: [[ ]]
+DS Link: [[ ]]
+Send Via: [[|Email|Mail|Other]]
+Urgent: [[|Yes|No]]
+Reason: [[long]]
+
+Thank you,`
+},
+{
+  name:  "Remove / Reinstate SIF Request",
+  group: "EMAIL (NO TIMEFRAME)",
+  type:  "request",
+  guide: `📨 Send via: Outlook Email (Officers only)
+👤 Processed by: Coach / any available officer via email
+⏱ Expected timeframe: 24–48 hours`,
+  text: `Remove / Reinstate SIF Request - [[name]]
+
+Hi team,
+
+Action: [[|Remove SIF|Reinstate SIF]]
+DS: [[ ]]
+CC: [[ ]]
+Reason: [[long]]
+
+Thank you,`
+},
 ],
 
 articles: [
@@ -5652,6 +5897,500 @@ MS Teams: https://teams.microsoft.com/v2/
 Personal Callback Tracker(Download): https://nationald-my.sharepoint.com/:x:/r/personal/denielle_gascon_nationaldebtrelief_com/Documents/Callback%20tracker%20Template.xlsx?d=wf6f84f3d13414a2494b3707d04d994df&csf=1&web=1&e=ZDg9Sd&nav=MTVfezAwMDAwMDAwLTAwMDEtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMH0
 Templates and Guidelines: https://nationald-my.sharepoint.com/:x:/g/personal/denielle_gascon_nationaldebtrelief_com/IQCed81P22vYRoEloGFAmDCOAcnhEy1Mi6Botp44Yvl6v-c
 Outlook: https://mail.office365.com`
+},
+{
+  id:    "tp-fees-negotiation-fee-ndr-legal-fee-slg",
+  type:  "script",
+  title: "Talking Point - Fees: Negotiation Fee (NDR) / Legal Fee (SLG)",
+  text: `I definitely understand your concern, especially when it comes to an additional fee.
+
+Negotiation Fee (NDR) / Legal Fee (SLG) is a one-time fee of ___% of the original enrolled balance for each creditor, and it covers the work our team does on your behalf. We communicate with your creditors, negotiate the settlement terms, and help manage the process from start to finish.
+
+The good news is that you are not charged upfront. The fee only becomes due after a settlement is reached, you approve it, and the first settlement payment is made. It is also included in the agreement you reviewed and signed when you joined the program.
+
+CLIENT BENEFITS
+- No upfront negotiation fee
+- Professional assistance with creditor communication and negotiation
+- Less time and stress for the client
+- Support in reviewing settlement offers
+- A structured and consistent process
+- Help avoiding uninformed decisions
+- Continued assistance if a term settlement defaults/lost with out additional fee needed`
+},
+{
+  id:    "tp-fees-advance-repayments",
+  type:  "script",
+  title: "Talking Point - Fees: Advance Repayments",
+  text: `When your creditor offered a settlement, your dedicated savings account needed additional funds to complete the agreement. Rather than asking you to come up with more money at that time, we used a portion of the fees we had already collected to cover the shortage.
+
+The current advance repayment is us collecting back the amount that was temporarily used to help finalize your settlement.`
+},
+{
+  id:    "tp-general-credit-score",
+  type:  "script",
+  title: "Talking Point - General: Credit Score",
+  text: `I understand your concern about your credit score, and that's a very common question.
+
+What's important to consider is that your credit is often impacted more by unresolved debt and missed payments than by taking action to address the debt itself. The reason this program was recommended is because the financial hardship you're facing is already affecting your ability to manage these accounts.
+
+Our goal is not to repair your credit. Our goal is to help you become debt-free by negotiating your balances down and creating a realistic path toward resolving them.
+
+If nothing changes, the balances continue to grow, interest and fees may continue to accumulate, and the accounts may remain delinquent. By working toward resolving the debt, you're creating an opportunity to move past the current situation and eventually begin rebuilding your financial foundation.
+
+POWERFUL CLOSING
+Mr./Ms. Client, credit can be rebuilt over time, but unresolved debt typically does not resolve itself. Our goal is to help you address the debt first, because eliminating the burden causing the financial hardship is often the first step toward creating a stronger financial future.
+
+Do not use the word "Your credit score will go up". Remember that your function as a company is to help the client get out of the debt so that they can reestablish in rebuilding there credit.`
+},
+{
+  id:    "tp-add-debt-add-debt-scrub-list",
+  type:  "script",
+  title: "Talking Point - Add Debt: Add Debt - Scrub List",
+  text: `(SPIEL)
+Hi, [CLIENT NAME]. I see a pending request to review a possible account with [CREDITOR NAME], ending in [XXXX], with an original balance of approximately [AMOUNT].
+
+Before we do anything, I would like to let you know that nothing will be added without reviewing it with you first. I’d just like to confirm whether you recognize this account. Does the creditor or balance sound familiar to you?
+
+IF THE CLIENT RECOGNIZES THE ACCOUNT
+Thank you for confirming that. Since you recognize the account, let’s review the details together and see whether it may be eligible to be added to your program. I’ll also explain any potential changes before anything is processed.
+
+Then proceed with the normal process indicated in the KB.
+
+IF THE CLIENT DOES NOT RECOGNIZE THE ACCOUNT
+Do not immediately try to convince the client that the debt belongs to them. First, acknowledge their concern and help them safely review the available information.
+
+(SPIEL)
+I completely understand, [CLIENT NAME]. The name shown may be unfamiliar, especially if the account was transferred, placed with a collection agency, or listed under a different company.
+
+To help refresh your memory, let me check the original merchant name and the date the account was opened. We can review those details together before deciding on the next step.
+
+CHECK THE FOLLOWING
+- On the CC page, scroll down and review Scrub for the original merchant name.
+- Under Creditor Details, review the Account Opened Date.
+
+AFTER LOCATING THE ORIGINAL INFORMATION
+The account was originally associated with [ORIGINAL MERCHANT NAME], and it shows an opening date of approximately [DATE]. Does that information help you remember the account?
+
+IF THE CLIENT IS STILL UNSURE
+That’s completely understandable. I don’t want you to agree to add an account you’re uncomfortable with or don’t recognize. We can review the available information further and determine what verification may be needed before taking any action.
+
+WHY THE CLIENT IS BEING CONTACTED (add debt)
+The reason we’re bringing this account to your attention is that our negotiations team received information indicating that the creditor may be willing to discuss possible resolution options for certain accounts.
+During the review, this account was identified as a possible match for you. The creditor may not have known that you were already enrolled in our program. We’re contacting you so we can confirm whether the account belongs to you and whether you would like us to review its eligibility.
+Nothing will be added automatically. We first want to make sure you recognize the account and understand how adding it could affect your program.
+
+POSSIBLE BENEFITS OF ADDING THE ACCOUNT
+- It may allow the negotiations team to review the account more closely.
+- It may allow the team to communicate with the creditor after the required authorization is completed.
+- It may reduce the need for the client to manage the creditor separately.
+- If the account is verified and eligible, the team may pursue a potential settlement.
+
+(SPIEL)
+The benefit of reviewing the account is that, if it belongs to you and is eligible, we may be able to include it in your overall plan and pursue a possible settlement on your behalf. Before anything is added, we’ll explain any potential effect on your deposit and estimated program timeline.
+
+OPTIONAL EXPLANATION FOR AN OLDER ACCOUNT
+(SPIEL)
+It’s possible that this is an older account that is no longer appearing on your current credit report. Credit-report information can change over time, and an account may also appear under a different collection agency or account owner.
+
+However, we should not assume the account belongs to you based only on the information provided. We’ll first review the available details and determine whether further verification is needed.
+
+WARM REBUTTALS
+
+CLIENT: “I don’t recognize this debt.”
+I completely understand. An unfamiliar account can be concerning, and I don’t want you to feel pressured to add something you don’t recognize.
+
+Sometimes the name shown is a collection agency or debt buyer rather than the original company. Let me check the original merchant name, account opening date, balance, and last four digits. We can review those details together and determine whether the account looks familiar.
+
+IF THE CLIENT STILL DOES NOT RECOGNIZE IT
+Thank you for checking. Since you still don’t recognize the account, we should avoid making assumptions. I’ll document your concern, and we can determine what additional verification or documentation may be needed before taking any further action.
+
+CLIENT: “I already enrolled all the creditors I need to pay. Why are you looking at old debts?”
+That’s a fair question. We’re not trying to add accounts unnecessarily. This particular account was brought to our attention as a possible match, and the creditor may still consider it outstanding.
+
+We wanted to give you the opportunity to review it rather than leave you unaware of it. If the account belongs to you and is eligible, we can explain the possible benefit of adding it. If it has already been paid, settled, duplicated, or does not belong to you, we’ll document that information and follow the appropriate process.
+
+CLIENT: “That account is old and isn’t showing on my credit report.”
+I understand why that would make you question it. Credit reports provide information reported at a particular time, and not every account appears continuously. An account may also be listed under a different company after being transferred or sold.
+
+Still, the fact that it is not currently showing does not confirm whether it is valid or invalid. Let’s review the original merchant, account opening date, and other available information before deciding what to do.
+
+IMPORTANT WORDING REGARDING OLDER DEBTS
+Because rules involving older debts and time limits can vary depending on the account and applicable law, I don’t want to give you an answer before the account is properly reviewed. We can document the age of the account and have the appropriate team determine the next step.
+
+CLIENT: “I can’t afford to add another account.”
+I completely understand, and we don’t want to create a change that would be difficult for you to maintain.
+
+Before you make any decision, we can review whether adding the account would affect your deposit amount or estimated program timeline. If an adjustment is available, we’ll explain it clearly. If it isn’t manageable for you, we’ll respect that and document your decision.
+
+SOFTER FOLLOW-UP
+Would it be okay if we first review the estimated impact? You can then decide whether it fits your current budget. Reviewing the option does not mean you’re required to accept it.
+
+CLIENT: “I already paid or settled that account.”
+Thank you for letting me know. If the account has already been resolved, we should verify that before considering enrollment.
+
+Do you happen to have a payment confirmation, settlement letter, zero-balance statement, or other documentation? We can compare it with the information we received and follow the appropriate process.
+
+CLIENT: “That account is already in my program.”
+Thank you for pointing that out. The same account may sometimes appear under the original creditor and a different collection agency or debt buyer.
+
+Let me compare the account number, balance, original merchant, and current account owner so we can confirm whether this is a duplicate. We do not want to treat the same debt as two separate accounts.
+
+CLIENT: “Are you saying I owe this debt?”
+Not necessarily, [CLIENT NAME]. The account was identified as a possible match, but we still need to review and verify the details with you. Let’s check the original merchant name and account information together to see if it sounds familiar.
+
+CLIENT: “Why would the creditor contact you?”
+The creditor or account owner may be exploring possible resolution opportunities for certain accounts. Our negotiations team received information that included this account as a potential match.
+
+We’re contacting you to confirm the details and ask whether you want the account reviewed. This does not mean the account has already been added or that a settlement is guaranteed.
+
+CLIENT: “Can you guarantee that you’ll settle it?”
+We can’t guarantee that a creditor will agree to a settlement or offer a specific amount. If the account is verified, eligible, and added with your authorization, our team can review it and pursue a possible resolution based on the creditor’s requirements and the funds available in your program.
+
+CLIENT: “I don’t want to add it.”
+I understand, and I respect your decision. I’ll document that you do not want to add the account at this time.
+
+Since the account will remain outside the program, we may not be able to communicate or negotiate with the creditor regarding that debt. If you receive additional information or reconsider later, you can contact us and we’ll review its eligibility again.
+
+AGENT REMINDER
+- Be curious and helpful, not forceful.
+- Do not tell the client that the debt belongs to them unless it has been verified.
+- Do not use the original merchant name or opening date as proof by itself.
+- Do not promise a settlement, savings amount, or completion date.
+- Do not say that enrolling an unrecognized debt automatically proves or invalidates it.
+- Check for duplicates before beginning an add-debt process.
+- If the client does not recognize the account, document the concern clearly.
+- Follow the KB requirements for verification, enrollment, authorization, and disclosures.
+- Respect the client’s decision if they decline.`
+},
+{
+  id:    "tp-form-atc-any-form",
+  type:  "script",
+  title: "Talking Point - Form: ATC (any form)",
+  text: `Client: "Why do I need to sign this?
+
+Talking Point
+I completely understand your concern. The updated ATC isn't changing the service you enrolled in or adding any new fees or obligations. It's simply an updated authorization that allows us and our legal partner, Safeguard Law Group, to continue communicating and working with your creditors on your behalf. Without an updated authorization, some creditors may limit the information they can discuss with us, which can delay negotiations and account servicing.
+
+Client: "I already signed this before."
+
+Talking Point
+"You're absolutely right, and that previous authorization allowed us to begin working on your accounts. The reason we're requesting an updated version now is because some creditors require current authorization documents before they'll continue discussing or processing negotiations. This updated ATC reflects our current servicing structure and ensures we remain authorized to advocate for you throughout the program."
+
+Benefit to Client
+-Prevents delays in negotiations.
+-Ensures continued communication with creditors.
+-Keeps account servicing uninterrupted.
+-Helps maintain progress toward settlements.
+
+Client: "Why is this needed now?"
+Talking Point
+"Several creditors have requested updated authorization documentation before proceeding with account reviews or settlement discussions. By providing the updated ATC, we can continue engaging with them without interruption and avoid unnecessary delays that could impact the progress we're making on your accounts."
+
+Benefit to Client
+-Faster creditor responses.
+-Continued negotiation efforts.
+-Avoids restarting communication processes.
+-Keeps momentum on active settlement opportunities.
+
+Client: "What does the transition from Gitmeid to Safeguard Law Group have to do with this?"
+Talking Point
+"As part of the transition from Gitmeid to Safeguard Law Group, the authorization documents need to accurately reflect the entities involved in servicing your account. This helps ensure creditors have the correct documentation identifying who is authorized to communicate on your behalf. It's primarily an administrative and compliance update so that all parties are working with current and accurate records."
+
+Benefit to Client
+-Accurate representation of your account.
+-Compliance with creditor documentation requirements.
+-Prevents questions regarding authorization.
+-Allows Safeguard Law Group to continue assisting efficiently.
+
+Client: "What happens if I don't sign it?"
+Talking Point
+"While the decision is ultimately yours, not having updated authorization may limit our ability to communicate with certain creditors on your behalf. Some creditors may decline to discuss account details or settlement opportunities without current authorization, which could slow down or pause progress on those accounts."
+
+Benefit of Signing
+-Maintains uninterrupted advocacy.
+-Keeps negotiations moving forward.
+-Helps avoid creditor communication barriers.
+-Supports timely settlement opportunities.
+
+Strong Closing Statement
+
+"At the end of the day, this update doesn't create any new obligation for you. Its purpose is simply to ensure we have the proper authorization to continue advocating for you, communicate with creditors without disruption, and keep working toward resolving your debt as efficiently as possible.`
+},
+{
+  id:    "tp-escalation-previous-rep-onset",
+  type:  "script",
+  title: "Talking Point - Escalation: Previous rep (onset)",
+  text: `I understand that you’d prefer your previous representative you talk to. While their immediate availability may vary, I can review the same account history and continue from where the previous conversation ended. Please allow me a moment to check the notes first.`
+},
+{
+  id:    "tp-escalation-manager-supervisor-request-onset",
+  type:  "script",
+  title: "Talking Point - Escalation: Manager/Supervisor request (Onset)",
+  text: `I understand that you’d like to speak to my supervisor. Before we proceed, please allow me to understand the concern and the resolution you need. I may be able to resolve it immediately, and if management review is required, I’ll document the issue accurately.`
+},
+{
+  id:    "tp-qa-update-caller-has-ndr-hr-related-inquiry-e-g-",
+  type:  "script",
+  title: "Talking Point - QA update: Caller has NDR HR-related inquiry (e.g. job applications, etc)",
+  text: `If your caller wants to reach National Debt Relief's Human Resources department for any question, you may provide the following details: 
+
+Email: HR@NationalDebtRelief.com or People@NationalDebtRelief.com 
+
+Phone: 800-300-9550 (Extension 8648) 
+
+Headquarters Address: 180 Maiden Lane, 28th Floor New York, NY 10038 "`
+},
+{
+  id:    "tp-add-debt-add-debt-has-offer",
+  type:  "script",
+  title: "Talking Point - Add Debt: Add debt – Has Offer",
+  text: `I see that we’ve been trying to reach you regarding an account that may be a good candidate for enrollment in your program. The creditor currently has a settlement proposal available, so we wanted to speak with you while there may be an opportunity to address the account.
+
+The account is with [CREDITOR NAME], ending in [XXXX], with a current or original balance of approximately [AMOUNT].
+
+Adding this account may allow our team to communicate with the creditor and evaluate the available proposal on your behalf. Although no settlement amount or timeframe can be guaranteed, acting while the creditor is open to settlement may help us explore a resolution sooner.
+
+Would you be open to reviewing the account and the possible impact of adding it to your program?”`
+},
+{
+  id:    "tp-add-debt-add-debt-credit-report-refresh",
+  type:  "script",
+  title: "Talking Point - Add Debt: Add debt - Credit Report Refresh",
+  text: `"During a recent review, an account appeared on your updated credit report that may now qualify for your program. The account is with [CREDITOR NAME], ending in [XXXX], with a reported balance of approximately [AMOUNT].
+
+Just to let you know, We’re not making any changes without your approval. We simply want to give you the opportunity to review the account and determine whether including it in your program would be helpful. If eligible and enrolled, our team can begin evaluating the account and pursuing a possible settlement when the appropriate conditions are met.
+
+If the client is interested
+Great. Let’s verify the account details first. After that, I’ll explain the estimated impact on your program, including any possible change to your deposit or timeline, before we complete the enrollment request.”
+
+If the client needs time
+That’s completely fine. I’ll summarize the account information and what adding it may mean for your program. Please review the details, and when you’re ready, we can confirm its eligibility and discuss the next step.
+
+If the client declines
+I understand, and I’ll document that you do not want to add the account at this time. Since it will remain outside the program, you may need to continue managing it directly. If you reconsider, please contact us so we can review its eligibility again.`
+},
+{
+  id:    "tp-legal-what-s-the-stip-for-why-do-i-have-to-sign-",
+  type:  "script",
+  title: "Talking Point - Legal: What's the STIP for? Why do I have to sign it?",
+  text: `Select which on you prefer most
+
+Option 1
+Great question. The STIP confirms the settlement terms and payment schedule in writing. Signing it secures the agreement and prevents further legal action as long as the scheduled payments are completed.
+
+Option 2
+The STIP puts your settlement agreement in writing. By signing it, you confirm the payment terms, and the creditor agrees not to pursue further legal action as long as you stay on schedule.
+
+Option 3
+The STIP confirms and secures your settlement terms. It also protects the agreement from further legal action, provided all scheduled payments are made.`
+},
+{
+  id:    "tp-verification-client-refuses-to-complete-verifica",
+  type:  "script",
+  title: "Talking Point - Verification: Client refuses to complete verification",
+  text: `(Spiel) I understand your hesitation (clients name if any), and I want to reassure you that the verification process is a standard and legally required step for all clients enrolling in a debt‑settlement program. Because we handle sensitive financial information and negotiate with creditors on your behalf, we must verify your identity before we can proceed. Debt‑settlement companies are required to comply with federal and state regulations designed to protect consumers and prevent fraud.""  Without completing verification, we are legally restricted from discussing account-specific matters, or making any changes to your account. 
+
+Our goal is to protect you, your information, and the integrity of your debt‑settlement plan. We’re here to guide you through the process and make it as smooth as possible.`
+},
+{
+  id:    "tp-escalation-wrong-info-provided-from-previous-int",
+  type:  "script",
+  title: "Talking Point - Escalation: Wrong Info Provided from previous interaction",
+  text: `Select which on you prefer most
+
+Option 1: 
+“I completely understand how upsetting it must be to receive incorrect information, and I’m truly sorry. I’ll personally look into your concern and make sure it’s handled correctly.”
+
+Option 2
+“I understand how frustrating and confusing this experience must have been, and I sincerely apologize. I’ll take care of your concern from here and work toward the right resolution.”
+
+Option 3
+“I’m truly sorry you were given incorrect information. I understand how frustrating that must be, and I’ll make sure your concern is addressed properly.”`
+},
+{
+  id:    "tp-legal-unable-to-add-account-that-is-on-legal-sta",
+  type:  "script",
+  title: "Talking Point - Legal: Unable to add account that is on legal status",
+  text: `Option 1
+“I understand how stressful this situation must be, and I truly wish we could help. Unfortunately, because the account is already in legal status, we’re unable to add it to the program. We recommend contacting the legal representative listed on the account to discuss your available options.”
+
+Option 2
+“I’m sorry, as I understand this isn’t the answer you were hoping for. Since the account is already in legal status, we’re unable to include it in the program. The best next step is to contact the listed legal representative to discuss a possible payment arrangement.”
+
+Option 3
+“I understand how concerning this must be, and I’m sorry we’re unable to add the account due to its legal status. Please contact the legal representative listed on the account to discuss the options available to you.”`
+},
+{
+  id:    "tp-general-creditors-keep-on-calling-me",
+  type:  "script",
+  title: "Talking Point - General: Creditors keep on calling me",
+  text: `I am so sorry you had to deal with that call. i know how much your stomach drops when you see their name pop up on your phone, and it is incredibly stressful. Here is what is actually happening. Creditors know you are in a debt settlement program, and they know our negotiators are tough. Because they want 100% of the money instead of a settled discount, they try to bypass us and call you directly to scare you into making a deal. It's a desperate tactic on their end. You do not have to talk to them, the less you say, the better. Next time they call, you have the total permission to hang up. If you do answer, just say one sentence. "I am working with a debt settlement program, please call my representative at (your company name), and please log this as my request to cease and desist direct calls." Then, just hang up and send the details to me. We are your shield here - let us do the heavy lifting for you."  Also, Your Welcome Kit has a script for you to use when dealing with these calls. You can use that`
+},
+{
+  id:    "tp-general-i-thought-that-you-re-supposed-to-start-",
+  type:  "script",
+  title: "Talking Point - General: I thought that you’re supposed to start calling my creditors and negotiating the day I sign up.",
+  text: `“That’s a fair expectation, and I understand why you thought negotiations would begin right away. Just a heads up that Creditors are typically more open to settling after 120 to 180 days of delinquency which is one of the requirement and creates negotiation leverages and when about 25% to 40% of the balance is available. Response times may vary, but please know our negotiation team is actively monitoring settlement opportunities, and we’ll notify you as soon as an offer becomes available.”`
+},
+{
+  id:    "tp-general-why-it-takes-time-to-reflect-the-deposit",
+  type:  "script",
+  title: "Talking Point - General: Why it takes time to reflect the deposit",
+  text: `Option 1
+“I understand you’re eager to see the deposit reflected. Please allow up to five business days for standard bank processing. Once it clears, we’ll be ready for the next steps.”
+
+Option 2
+“I know you’re looking forward to seeing the deposit posted. Due to standard bank processing, it may take up to five business days to reflect in your program account.”`
+},
+{
+  id:    "tp-general-cant-stop-the-deposit",
+  type:  "script",
+  title: "Talking Point - General: Cant stop the deposit",
+  text: `“I understand you’d like to stop the deposit. Unfortunately, once it’s pending, it enters the bank’s processing cycle and can no longer be canceled.”
+
+Note
+Check If you can void it, If not, Created Internal case for NSF. Set the clients expectation that this is subject for validation and approval`
+},
+{
+  id:    "tp-general-opting-out-from-promotional-emails",
+  type:  "script",
+  title: "Talking Point - General: Opting Out from Promotional Emails",
+  text: `When a client calls asking to be opted out of receiving promotional emails, CS Voice agents should encourage the client to send a request to optoutrequest@nationaldebtrelief.com.`
+},
+{
+  id:    "tp-general-balance-adjustment-ps-refresh-required",
+  type:  "script",
+  title: "Talking Point - General: Balance Adjustment PS Refresh Required",
+  text: `This RI is set up when Negotiations gets a confirmation from a creditor that the client's actual original debt is higher than what they declared upon enrollment. This may be due to actual usage of the account after enrollment, or the client not seeing an updated creditor balance at the time of enrollment. 
+
+If the change in the balance will require a PSR, we will present the updated deposit amount.  
+
+If the client agrees with the new amount, we proceed with the PSR and the close the RI.  
+
+If the client does not agree with the PSR, we inform the client that without the PSR, it may take longer for the particular creditor to be negotiated, since we will need more time to build funds. It may also cause the client to have to add funds if a settlement does come in. We can then close the RI, with notes that the client cannot afford.
+
+(Spiel) Since the balance with [Creditor Name] has changed, we need to review your deposit schedule to ensure there are enough funds for the upcoming settlement.”`
+},
+{
+  id:    "tp-general-delivering-bad-news-or-transparency-of-t",
+  type:  "script",
+  title: "Talking Point - General: Delivering bad news or transparency of the process",
+  text: `I know this isn't the news you were hoping for, and I understand how that may feel. However, I want to be transparent about what's happening with your program and discuss the options available to help you moving forward.`
+},
+{
+  id:    "tp-general-why-is-my-program-taking-so-long-the-pro",
+  type:  "script",
+  title: "Talking Point - General: Why is my program taking so long? The program term was not fully discussed with me when I signed up.",
+  text: `Response 1:
+ I completely understand your concern, especially if the program timeline was not clearly explained when you enrolled. I’ll be happy to clarify it for you.
+
+The program term listed in your agreement is an estimated timeframe based on the information available when you enrolled. The actual timeline may change depending on how quickly creditors respond, the settlement terms they offer, and whether additional accounts are added to your program.
+
+Our goal is to help you resolve your enrolled debts as efficiently as possible while reviewing each settlement with your approval. We recommend continuing your scheduled deposits on time, as this helps keep funds available for potential settlements. Our Negotiations Team will also continue working with your creditors toward a resolution.
+
+Response 2:
+That’s a valid concern, and I’m sorry if the program timeline was not clearly explained when you enrolled.
+
+The term shown in your agreement is an estimated timeframe, not a guaranteed completion date. It may be adjusted depending on how quickly creditors respond, the payment terms included in their settlement offers, and whether new accounts are added to your program.
+
+The best way to support your progress is to continue making your scheduled deposits on time. This helps ensure funds are available when settlement opportunities arise, while our Negotiations Team continues coordinating with your creditors.`
+},
+{
+  id:    "nb-ack",
+  type:  "script",
+  title: "Script - Acknowledgment Statements",
+  text: `Short statements for recognizing client concerns
+
+SIMPLE ACKNOWLEDGMENTS
+
+- Thank you for bringing this to my attention.
+- I appreciate you taking the time to explain the situation.
+
+ACKNOWLEDGING FRUSTRATION
+
+- I can understand why this situation would be frustrating.
+- I see why you're upset, and I appreciate you sharing your concerns.
+
+ACKNOWLEDGING IMPACT
+
+- I understand how important this is to you.
+- I can see why this is important to you.
+
+These short but punchy acknowledgment statements can help you formulate your next thing to say during the conversation with the client. You can use these based on every situation the client shares.`
+},
+{
+  id:    "nb-emp",
+  type:  "script",
+  title: "Script - Empathy Statements",
+  text: `Warm and supportive language for client conversations
+
+Here are sample empathy statements and spiels that I use when assisting clients:
+
+- I completely understand how frustrating that must be.
+- I can see why you'd feel that way.
+- I can't imagine how difficult that experience has been.
+- Thank you for bringing this to my attention. I understand your frustration, and I'm here with you throughout this process. Allow me to help you with your concern. (Most recommended as a conversation opener)
+- I know this isn't the experience you expected, and I'm sorry for the inconvenience.
+- I want to make sure I fully understand your concerns before we move forward.
+- That would be frustrating for anyone, even for me if I were in your position.
+- That sounds really challenging, and I appreciate you sharing it.
+- I understand your concern, and I'm here to help.
+
+These short but punchy empathy statements can help you formulate your next thing to say during the conversation with the client.`
+},
+{
+  id:    "nb-ndr-slg",
+  type:  "reference",
+  title: "Reference - Common Terms (NDR vs SLG)",
+  text: `- Fee — NDR: Negotiation Fee | SLG: Legal Fee
+- Department — NDR: We are Debt consolidation Program and not a law firm | SLG: Client expect that we are working with the Law Firm
+- Legal advice — NDR: NDR does NOT offer legal advice | SLG: SLG provides legal representation through a signed contract.`
+},
+{
+  id:    "nb-delinquency-days",
+  type:  "reference",
+  title: "Reference - Delinquency Days",
+  text: `This page will help you determine the
+delinquency days and its definition.
+You don’t need to tell this to the client.
+This is a get to know basis
+
+KB:
+https://ndr.mcoutput.com/ndr/Content/Topics/Articles/Negotiations/Appendix/Cross-Department%20Collaboration%20(Negotiations).htm
+
+- 30 Days Late: The account is marked as delinquent, late fees are added, and reminder notices start from the creditor.
+- 60–90 Days Late: Interest, penalties, and collection calls ramp up. Creditors may report the account to credit bureaus. Creditor concern grows.
+- 90+ Days Late: Creditors typically start to consider settlement options. As delinquency grows, they might consider charging off the account, sometimes transferring it to a collection agency or a recovery department. Creditor communication can continue as the account continues to be reviewed but should reduce as settlement conversations begin.
+
+Why does this matter? Because delinquency creates negotiation leverage. When an account is still current or only slightly late, creditors expect full repayment. But once it’s far behind, they’d rather recover a portion of the balance through settlement than risk getting nothing at all.`
+},
+{
+  id:    "nb-settlement-level-statuses",
+  type:  "reference",
+  title: "Reference - Settlement Level Statuses",
+  text: `- Pending Client Approval: A deal is ready to be reviewed by the client
+- Pending SIF Letter: A deal has received client approval, and we are waiting to receive a SIF Letter from the creditor.
+- Open: The account is ready for a settlement. A negotiator can now work on the account if we have sufficient funds.
+- RTP: Ready to Pay, We have received client approval and a creditor SIF letter on file. Once those two compliance boxes are checked, we can then hand off to the Banking department to process the payments.
+- Completed: A Settlement Offer has been agreed to by both client and creditor/collector; and payment processing is initiated or completed.`
+},
+{
+  id:    "nb-account-statuses",
+  type:  "reference",
+  title: "Reference - Account Statuses",
+  text: `- Active: Accounts are in an Active status and eligible to be worked on.
+- Completed: The settlement was validated and is ready to be paid (or is already being paid by Banking)
+- “Broken Sifs”: hese are accounts that were marked completed but due to one of the following variables the settlement ended up breaking and is marked as one of the following statuses. These accounts are then prioritized to be reworked
+- Completed – Creditor Error – Rework: Agreed upon settlement was canceled due to creditor error and could not be (or was not) escalated for FDCPA review. Account will need to be reworked
+- Completed – Creditor Pulled: Agreed upon settlement was canceled due to creditor error. It was sent for FDCPA review but the case was either rejected or closed. Account will need to be reworked.
+- Completed – GCS Error: No longer being used.
+- Completed – Lost: Agreed upon settlement was canceled due to an NDR error. Settlement has been marked as lost and will need to be reworked.
+- Completed – Temp PPA Cancelled: No longer being used
+- Completed – Unpaid: Agreed upon settlement was canceled due to client error. The most common cause being non-sufficient funds.
+- Not Included: The account was not enrolled into our program at the time the client enrolled with our company
+- Pending enrollment: The account is being reviewed for possible enrollment. If processed, the account will go into an Active status.
+- Removed: The account was removed from our program and is no longer eligible to be worked on.
+- SIF Processing: The account is currently in the process of having a settlement reviewed and finalized. This status appears prior to an account reaching a Completed status.`
 },
 ]
 
