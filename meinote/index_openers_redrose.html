@@ -7,7 +7,7 @@
 
 
 <!-- ==========================================================================
-   MEINOTE V.6.0 · OPENERS
+   MEINOTE V.7.0 · OPENERS
    Everything MeiNote needs is inside this one file, so it works without internet.
    Open it in Chrome or Edge by double-clicking it. Edit it with MeiNote_Editor.html.
    
@@ -301,7 +301,7 @@ html.dark #scheduleTable th,html.dark #scheduleTable td{border-color:#555}
 <div class="flex flex-col">
 
 <h1 class="text-lg md:text-xl text-white uppercase tracking-[0.2em] font-light leading-tight">
-<span class="font-semibold text-blue-300">MeiNote</span> <span data-meinote="shift">Openers</span> V.6.0
+<span class="font-semibold text-blue-300">MeiNote</span> <span data-meinote="shift">Openers</span> V.7.0
 </h1>
 
 <span class="text-[10px] text-blue-200 tracking-wider">
@@ -8054,7 +8054,7 @@ function tick(){
 setInterval(tick,1000); setTimeout(tick,600);
 
 /* ---- hidden games: only reachable by typing a keyword in the search box ---- */
-var KW={games:["chess","dama","checkers","tic tac toe","tictactoe","tic-tac-toe","games","game","play","play chess","play dama"],
+var KW={games:["chess","dama","checkers","tic tac toe","tictactoe","tic-tac-toe","games","game","play","play chess","play dama","bot","bots","play bot","vs bot","computer","sudoku","soduku","sodoku","puzzle","scrabble","word tiles","words","connect four","connect 4","connect4","reversi","othello","2048","minesweeper","mines","word guess","wordle","memory","memory match","solo"],
         lb:["leaderboard","leaderboards","ranking","rankings","scoreboard"], fx:["fireworks","celebrate"]};
 function hint(){
   var inp=document.getElementById("kbSearch"); if(!inp) return null;
@@ -8065,8 +8065,12 @@ function post(m){ try{ if(window.parent&&window.parent!==window){ window.parent.
 function onSearch(){
   var inp=document.getElementById("kbSearch"), h=hint(); if(!inp||!h) return;
   var v=(inp.value||"").trim().toLowerCase(), html="";
-  var game=v.indexOf("chess")>=0?"chess":(v.indexOf("dama")>=0||v.indexOf("checker")>=0)?"dama":(v.indexOf("tac")>=0)?"ttt":"";
-  if(KW.games.indexOf(v)>=0) html+='<button type="button" data-v="lobby" data-g="'+game+'">🎮 MeiNote Games — Chess · Dama · Tic-tac-toe</button>';
+  var game=v.indexOf("chess")>=0?"chess":(v.indexOf("dama")>=0||v.indexOf("checker")>=0)?"dama":(v.indexOf("tac")>=0)?"ttt":(/scrabble|word tiles/.test(v))?"scr":(/connect/.test(v))?"c4":(/reversi|othello/.test(v))?"rev":"";
+  var sdk=/^s[ou]d[ou]ku$|^puzzle$/.test(v);
+  var SOLOK={"2048":"2048",minesweeper:"mines",mines:"mines","word guess":"words",wordle:"words",memory:"memory","memory match":"memory"}, sk=SOLOK[v];
+  if(sk) html+='<button type="button" data-v="solo" data-g="'+sk+'">🧩 Play '+({"2048":"2048",mines:"Minesweeper",words:"Word Guess",memory:"Memory Match"})[sk]+'</button>';
+  if(sdk) html+='<button type="button" data-v="sudoku" data-g="">🔢 Play Sudoku</button>';
+  if(KW.games.indexOf(v)>=0) html+='<button type="button" data-v="lobby" data-g="'+game+'">🎮 MeiNote Games — Word Tiles · Chess · Dama · Connect Four · Reversi · solo games · vs Bot</button>';
   if(KW.lb.indexOf(v)>=0) html+='<button type="button" class="lb" data-v="leaderboard">🏆 Open the Games Leaderboard</button>';
   if(KW.fx.indexOf(v)>=0) html+='<button type="button" class="fx" data-v="fx">🎆 Preview the end-of-shift celebration</button>';
   h.innerHTML=html; h.style.display=html?"flex":"none";
