@@ -29,6 +29,16 @@
       "label": "Midshift 💙 (forget-me-not)",
       "file": "index_openers_bluebell_offline.html",
       "bar": "MIDSHIFT 💙"
+    },
+    "butter": {
+      "label": "Butter Dino 🥚 (yellow, playful)",
+      "file": "index_openers_butterdino_offline.html",
+      "bar": "BUTTER DINO 🥚"
+    },
+    "strawberry": {
+      "label": "Strawberry Dino 🍓 (pink, playful)",
+      "file": "index_openers_strawberrydino_offline.html",
+      "bar": "STRAWBERRY DINO 🍓"
     }
   }
 }

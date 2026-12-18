@@ -1,0 +1,23 @@
+{
+ "designs": {
+  "butter": {
+   "op": 48,
+   "zoom": 98,
+   "x": 54,
+   "y": 0,
+   "fit": "cover",
+   "hideFlowers": false,
+   "img": "bg/butter-1797617896945.png"
+  },
+  "strawberry": {
+   "op": 25,
+   "zoom": 158,
+   "x": 50,
+   "y": 0,
+   "fit": "cover",
+   "hideFlowers": false,
+   "img": "bg/strawberry-1797619086642.png"
+  }
+ },
+ "ts": 1797619089316
+}

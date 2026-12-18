@@ -16,6 +16,7 @@ RAMPS = {
  "purple": ["faf5ff","f3e8ff","e9d5ff","d8b4fe","c084fc","a855f7","9333ea","7e22ce","6b21a8","581c87","3b0764"],
  "blue":   ["eff6ff","dbeafe","bfdbfe","93c5fd","60a5fa","3b82f6","2563eb","1d4ed8","1e40af","1e3a8a","172554"],
  "amber":  ["fffbeb","fef3c7","fde68a","fcd34d","fbbf24","f59e0b","d97706","b45309","92400e","78350f","451a03"],
+ "yellow": ["fefce8","fef9c3","fef08a","fde047","facc15","eab308","ca8a04","a16207","854d0e","713f12","422006"],
  "orange": ["fff7ed","ffedd5","fed7aa","fdba74","fb923c","f97316","ea580c","c2410c","9a3412","7c2d12","431407"],
 }
 def rgbtuple(h): return (int(h[0:2],16),int(h[2:4],16),int(h[4:6],16))
@@ -94,12 +95,62 @@ FORGETMENOT = ('<symbol id="meiTulip" viewBox="0 0 64 72">'
     + '<circle r="2.4" fill="#f4d03f"/></g>'
     '</symbol>')
 
+EGG = ('<symbol id="meiTulip" viewBox="0 0 64 72">'
+    '<ellipse cx="30" cy="66" rx="17" ry="3.2" fill="#f3d27a" opacity=".55"/>'
+    '<path d="M30 8 C42 8 50 28 50 44 C50 58 41 66 30 66 C19 66 10 58 10 44 C10 28 18 8 30 8 Z" fill="#fff4c9" stroke="#e5a91a" stroke-width="2.4"/>'
+    '<path d="M16 40 L22 35 L27 41 L33 34 L38 40 L44 35 L48 39" fill="none" stroke="#e5a91a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'
+    '<circle cx="22" cy="24" r="3" fill="#f6b73c"/><circle cx="37" cy="20" r="2.2" fill="#f6b73c"/><circle cx="40" cy="52" r="3.2" fill="#f6b73c"/><circle cx="21" cy="54" r="2.3" fill="#f6b73c"/><circle cx="31" cy="28" r="1.6" fill="#f6b73c"/>'
+    '<g transform="translate(50 56) rotate(18)" fill="#d98a0b"><ellipse cx="0" cy="3" rx="4.6" ry="5.2"/><ellipse cx="-5" cy="-4.5" rx="1.9" ry="3.4" transform="rotate(-24 -5 -4.5)"/><ellipse cx="0" cy="-6.6" rx="1.9" ry="3.6"/><ellipse cx="5" cy="-4.5" rx="1.9" ry="3.4" transform="rotate(24 5 -4.5)"/></g>'
+    '</symbol>')
+
+# Skin-specific style layers (added just before </head>)
+EGG_PINK = (EGG.replace("#f3d27a","#f9b8d3").replace("#fff4c9","#ffe8f2").replace("#e5a91a","#ec4f96")
+            .replace("#f6b73c","#f9a8d4").replace("#d98a0b","#db2777"))
+
+EXTRA_CSS = {
+ "yellow": """<style id="mei-skin-butter">
+/* Butter Dino skin: chunky, bouncy, butter-yellow UI */
+:root{--bd-ink:#4a3200;--bd-edge:#b7791f;--bd-cream:#fffbea;--bd-soft:#fff3c4}
+body{font-family:"Nunito","Quicksand","Varela Round","Segoe UI Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif!important;background:#fff3c4!important}
+#meiRight,.bg-slate-50{background:var(--bd-cream)!important}
+.inp,input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:16px!important;border:2px solid #f9dc7a!important;background:#fffdf3!important}
+.inp:focus,input:focus,select:focus,textarea:focus{border-color:#eab308!important;box-shadow:0 0 0 4px rgba(250,204,21,.35)!important;outline:none}
+#meiGenerate,button.rounded-lg,button.rounded,button.rounded-xl{border-radius:999px!important;font-weight:800!important;letter-spacing:.01em;box-shadow:0 5px 0 var(--bd-edge),0 10px 18px rgba(183,121,31,.25)!important;transition:transform .08s,box-shadow .08s!important}
+#meiGenerate:active,button.rounded-lg:active,button.rounded:active,button.rounded-xl:active{transform:translateY(4px)!important;box-shadow:0 1px 0 var(--bd-edge)!important}
+#meiGenerate{background:linear-gradient(180deg,#fde047,#facc15)!important;color:var(--bd-ink)!important;font-size:16px!important}
+#meiGenerate:hover{filter:brightness(1.04)}
+#meiHeader{background:linear-gradient(135deg,#a16207,#d97706 45%,#eab308)!important;box-shadow:inset 0 -6px 0 rgba(120,53,15,.18)}
+#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{background:linear-gradient(180deg,#fde047,#f59e0b)!important;color:var(--bd-ink)!important;box-shadow:0 5px 0 var(--bd-edge),0 12px 22px rgba(183,121,31,.35)!important;transition:transform .15s cubic-bezier(.3,1.6,.5,1)!important}
+#meiChatBtn:hover,#meiHistoryBtn:hover,#meiHelpBtn:hover,#meiAdminBtn:hover{transform:translateY(-3px) scale(1.06)}
+.mei-guide{background:var(--bd-soft)!important;border:2px dashed #f6c94c;border-radius:18px!important}
+.mei-section{color:#a16207!important}
+#outputArea{border-radius:20px!important}
+.rounded-2xl,.rounded-xl,.shadow-lg{border-radius:22px!important}
+::selection{background:#fde047}
+.dark body,.dark #meiRight{background:#1f1606!important}
+</style>""",
+}
+EXTRA_CSS["strawberry"] = (EXTRA_CSS["yellow"]
+    .replace('id="mei-skin-butter"','id="mei-skin-strawberry"').replace("Butter Dino skin: chunky, bouncy, butter-yellow UI","Strawberry Dino skin: chunky, bouncy, pink UI")
+    .replace("--bd-ink:#4a3200;--bd-edge:#b7791f;--bd-cream:#fffbea;--bd-soft:#fff3c4","--bd-ink:#5b0f33;--bd-edge:#c0266d;--bd-cream:#fff5f9;--bd-soft:#ffe4ef")
+    .replace("background:#fff3c4!important","background:#ffe4ef!important")
+    .replace("border:2px solid #f9dc7a!important;background:#fffdf3!important","border:2px solid #f9b8d3!important;background:#fffafc!important")
+    .replace("border-color:#eab308!important;box-shadow:0 0 0 4px rgba(250,204,21,.35)!important","border-color:#ec4899!important;box-shadow:0 0 0 4px rgba(244,114,182,.35)!important")
+    .replace("rgba(183,121,31,.25)","rgba(192,38,109,.25)").replace("rgba(183,121,31,.35)","rgba(192,38,109,.35)")
+    .replace("#meiGenerate{background:linear-gradient(180deg,#fde047,#facc15)!important;color:var(--bd-ink)!important","#meiGenerate{background:linear-gradient(180deg,#f9a8d4,#f472b6)!important;color:#fff!important;text-shadow:0 1px 0 rgba(157,23,77,.35)")
+    .replace("#meiHeader{background:linear-gradient(135deg,#a16207,#d97706 45%,#eab308)!important;box-shadow:inset 0 -6px 0 rgba(120,53,15,.18)}","#meiHeader{background:linear-gradient(135deg,#9d174d,#db2777 45%,#f472b6)!important;box-shadow:inset 0 -6px 0 rgba(131,24,67,.2)}")
+    .replace("background:linear-gradient(180deg,#fde047,#f59e0b)!important;color:var(--bd-ink)!important","background:linear-gradient(180deg,#f9a8d4,#ec4899)!important;color:#fff!important")
+    .replace("border:2px dashed #f6c94c","border:2px dashed #f472b6").replace(".mei-section{color:#a16207!important}",".mei-section{color:#be185d!important}")
+    .replace("::selection{background:#fde047}","::selection{background:#fbcfe8}").replace("background:#1f1606!important","background:#1f0a14!important"))
+
 FLOWERS = {
  "pink":   TULIP,
  "red":    rose("#e2566e","#c42f49","#7a0e1f"),
  "purple": rose("#bd73d8","#9d3fc4","#4c1478"),
  "orange": rose("#f0894a","#d9631f","#7a2c0c"),
  "amber":  SUNFLOWER,
+ "yellow": EGG,
+ "strawberry": EGG_PINK,
  "blue":   FORGETMENOT,
 }
 
@@ -144,11 +195,15 @@ OUT = {  # theme -> output filename
  "orange":"index_openers_orangerose.html",
  "amber":"index_openers_sunflower.html",
  "blue":"index_openers_bluebell.html",
+ "yellow":"index_openers_butterdino.html",
+ "strawberry":"index_openers_strawberrydino.html",
 }
 for theme,fname in OUT.items():
     t = BASE[:CONTAINER_SPAN[0]] + flower_block(theme) + BASE[CONTAINER_SPAN[1]:]
-    t = swap_ramp(t, theme)      # identity for pink
+    t = swap_ramp(t, {"strawberry":"pink"}.get(theme, theme))      # identity for pink (and the pink playful skin)
     t = css_bigger(t)
+    if theme in EXTRA_CSS:
+        k = t.index("</head>"); t = t[:k] + EXTRA_CSS[theme] + "\n" + t[k:]
     (R/fname).write_text(t, encoding="utf-8")
     print(f"{theme:7s} -> {fname}  ({len(t)//1024}K)")
 print("done")

@@ -7920,5 +7920,145 @@ window.addEventListener("message",function(e){ var d=e&&e.data; if(!d||d.type!==
 })();
 </script>
 
+<!-- ===== MEINOTE FX START ===== -->
+<!-- Shift countdown effects (start glow, last-5-minutes red blink, end-of-shift fireworks) and hidden games search.
+     Source: build/inner_fx.html  ->  injected into every MeiNote variant by build/add_inner_fx.py -->
+<style>
+@keyframes meiSoonGlow{0%,100%{text-shadow:0 0 0 rgba(251,191,36,0)}50%{text-shadow:0 0 14px rgba(251,191,36,.95),0 0 28px rgba(251,191,36,.55)}}
+@keyframes meiGoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes meiBlink{0%,49%{opacity:1}50%,100%{opacity:.18}}
+@keyframes meiShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes meiBannerIn{from{transform:translate(-50%,140%);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes meiPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes meiSun{0%{transform:translateY(40px) scale(.7);opacity:0}40%{opacity:1}100%{transform:translateY(-10px) scale(1);opacity:1}}
+#workCountdown{transition:color .4s}
+#workCountdown.mei-soon{color:#fde68a!important;animation:meiSoonGlow 1.8s ease-in-out infinite}
+#workCountdown.mei-go{color:#fde047!important;animation:meiSoonGlow .9s ease-in-out infinite,meiGoPulse .9s ease-in-out infinite;display:inline-block}
+#workCountdown.mei-live{color:#bbf7d0!important}
+#workCountdown.mei-ending{color:#ff4d4d!important;text-shadow:0 0 12px rgba(255,77,77,.9);animation:meiBlink 1s steps(1) infinite}
+#workCountdown.mei-final{color:#ff2d2d!important;text-shadow:0 0 16px rgba(255,45,45,1);animation:meiBlink .5s steps(1) infinite,meiShake .5s linear infinite;display:inline-block}
+#meiFxBanner{position:fixed;left:50%;bottom:22px;z-index:99998;transform:translate(-50%,0);background:#0f172a;color:#fff;border-radius:14px;padding:12px 18px;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 16px 40px rgba(15,23,42,.45);display:flex;align-items:center;gap:12px;max-width:min(560px,92vw);animation:meiBannerIn .45s cubic-bezier(.2,.9,.3,1.3)}
+#meiFxBanner button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700}
+#meiFxBanner.red{background:linear-gradient(135deg,#7f1d1d,#dc2626)}#meiFxBanner.gold{background:linear-gradient(135deg,#92400e,#f59e0b)}#meiFxBanner.green{background:linear-gradient(135deg,#065f46,#10b981)}
+#meiFxCanvas{position:fixed;inset:0;z-index:99996;pointer-events:none}
+#meiFxCard{position:fixed;inset:0;z-index:99997;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#meiFxCard .c{pointer-events:auto;background:rgba(15,23,42,.88);color:#fff;border-radius:22px;padding:26px 30px;text-align:center;max-width:min(460px,90vw);box-shadow:0 30px 80px rgba(0,0,0,.5);animation:meiPop .6s cubic-bezier(.2,.9,.3,1.3);font-family:Inter,system-ui,sans-serif}
+#meiFxCard .big{font-size:52px;line-height:1;margin-bottom:8px}#meiFxCard h2{margin:0 0 6px;font-size:24px}#meiFxCard p{margin:0 0 14px;color:#cbd5e1}
+#meiFxCard .c.sun .big{animation:meiSun 1.4s ease-out both}
+#meiFxCard button{border:0;background:#fff;color:#0f172a;border-radius:10px;padding:9px 18px;font-weight:800;cursor:pointer}
+#meiGameHint{display:none;margin:-4px 0 10px;gap:8px;flex-wrap:wrap}
+#meiGameHint button{border:0;border-radius:12px;padding:10px 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,#312e81,#6366f1);box-shadow:0 8px 20px rgba(67,56,202,.3)}
+#meiGameHint button.lb{background:linear-gradient(135deg,#92400e,#f59e0b)}
+#meiGameHint button.fx{background:linear-gradient(135deg,#9d174d,#f59e0b)}
+@media (prefers-reduced-motion:reduce){#workCountdown.mei-ending,#workCountdown.mei-final,#workCountdown.mei-go,#workCountdown.mei-soon{animation:none}}
+</style>
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function at(hm){ var p=String(hm).split(":").map(Number), d=new Date(); d.setHours(p[0]||0,p[1]||0,0,0); return d; }
+function today(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function once(key){ var k="meinote.fx."+today()+"."+key; try{ if(localStorage.getItem(k)) return false; localStorage.setItem(k,"1"); }catch(e){} return true; }
+function chime(notes){ try{ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var ctx=new C(), t=ctx.currentTime;
+  notes.forEach(function(f,i){ var o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
+    var s=t+i*0.16; g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(0.18,s+0.02); g.gain.exponentialRampToValueAtTime(0.001,s+0.5); o.start(s); o.stop(s+0.55); }); }catch(e){} }
+
+/* ---- banner ---- */
+function banner(text,cls,ms){
+  var old=document.getElementById("meiFxBanner"); if(old) old.remove();
+  var b=document.createElement("div"); b.id="meiFxBanner"; if(cls) b.className=cls;
+  var s=document.createElement("span"); s.textContent=text; b.appendChild(s);
+  var x=document.createElement("button"); x.type="button"; x.textContent="OK"; x.onclick=function(){ b.remove(); }; b.appendChild(x);
+  document.body.appendChild(b); if(ms) setTimeout(function(){ if(b.parentNode) b.remove(); }, ms);
+}
+
+/* ---- fireworks + confetti on one canvas ---- */
+var fx=null;
+function particles(kind,seconds){
+  if(reduce) return;
+  var cv=document.getElementById("meiFxCanvas"); if(!cv){ cv=document.createElement("canvas"); cv.id="meiFxCanvas"; document.body.appendChild(cv); }
+  var dpr=Math.min(window.devicePixelRatio||1,2), W=innerWidth, H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+"px"; cv.style.height=H+"px";
+  var ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  var COLORS=["#f43f5e","#f59e0b","#fde047","#22c55e","#06b6d4","#6366f1","#d946ef","#ffffff"];
+  var parts=[], rockets=[], end=performance.now()+seconds*1000, last=performance.now(), nextRocket=0;
+  function burst(x,y){ var col=COLORS[Math.random()*COLORS.length|0], n=70+Math.random()*40|0;
+    for(var i=0;i<n;i++){ var a=Math.PI*2*i/n, sp=2+Math.random()*4.5; parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:.008+Math.random()*.012,c:Math.random()<.25?"#fff":col,r:2+Math.random()*1.6,g:.05}); } }
+  function confetti(n){ for(var i=0;i<n;i++) parts.push({x:Math.random()*W,y:-20-Math.random()*H*.3,vx:-1+Math.random()*2,vy:2+Math.random()*3,life:1,decay:.003,c:COLORS[Math.random()*COLORS.length|0],r:4+Math.random()*4,g:.02,rect:true,rot:Math.random()*6,vr:-.2+Math.random()*.4}); }
+  if(kind==="confetti") confetti(160); else confetti(60);
+  if(fx) cancelAnimationFrame(fx);
+  function step(now){
+    var dt=Math.min(2,(now-last)/16.7); last=now;
+    ctx.clearRect(0,0,W,H);
+    if(kind==="fireworks"&&now<end&&now>nextRocket){ rockets.push({x:W*(.15+Math.random()*.7),y:H,vy:-(9+Math.random()*4),ty:H*(.15+Math.random()*.35)}); nextRocket=now+260+Math.random()*420; }
+    rockets=rockets.filter(function(r){ r.y+=r.vy*dt; r.vy+=.12*dt; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(r.x,r.y,2.4,0,7); ctx.fill();
+      if(r.y<=r.ty||r.vy>=0){ burst(r.x,r.y); return false; } return true; });
+    if(kind==="confetti"&&now<end&&Math.random()<.25) confetti(3);
+    parts=parts.filter(function(p){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=p.g*dt; p.vx*=.99; p.life-=p.decay*dt; if(p.life<=0||p.y>H+30) return false;
+      ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.c;
+      if(p.rect){ p.rot+=p.vr*dt; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
+      return true; });
+    ctx.globalAlpha=1;
+    if(now<end||parts.length||rockets.length) fx=requestAnimationFrame(step); else { cv.remove(); fx=null; }
+  }
+  fx=requestAnimationFrame(step);
+}
+function card(icon,title,text,cls){
+  var old=document.getElementById("meiFxCard"); if(old) old.remove();
+  var w=document.createElement("div"); w.id="meiFxCard";
+  w.innerHTML='<div class="c '+(cls||"")+'"><div class="big"></div><h2></h2><p></p><button type="button">Thank you! ✨</button></div>';
+  w.querySelector(".big").textContent=icon; w.querySelector("h2").textContent=title; w.querySelector("p").textContent=text;
+  w.querySelector("button").onclick=function(){ w.remove(); };
+  document.body.appendChild(w); setTimeout(function(){ if(w.parentNode) w.remove(); }, 14000);
+}
+function celebrateEnd(){ particles("fireworks",9); card("🎉","Shift complete!","Great work today — time to rest. See you next shift! 🌙"); banner("🎆 That's a wrap! Your shift has ended.","green",12000); chime([523,659,784,1047]); }
+function celebrateStart(){ particles("confetti",3.5); card("☀️","Your shift has started","Let's have a great one — you've got this! 💪","sun"); chime([392,523,659]); }
+window.meiFxPreview=function(which){ which==="start"?celebrateStart():celebrateEnd(); };
+
+/* ---- the ticker ---- */
+var prev=null;
+function tick(){
+  if(!window.MEINOTE) return;
+  var el=document.getElementById("workCountdown"); if(!el) return;
+  var now=new Date(), s=at(MEINOTE.shiftStart), e=at(MEINOTE.shiftEnd), toS=s-now, toE=e-now, cls="";
+  if(toS>0){ if(toS<=60000) cls="mei-go"; else if(toS<=15*60000) cls="mei-soon"; }
+  else if(toE>0){ cls=toE<=60000?"mei-final":(toE<=5*60000?"mei-ending":"mei-live"); }
+  ["mei-soon","mei-go","mei-live","mei-ending","mei-final"].forEach(function(c){ el.classList.toggle(c,c===cls); });
+  if(toS>0&&toS<=5*60000&&once("soon")) banner("⏰ Your shift starts in 5 minutes — get ready! ☕","gold",15000);
+  if(toS<=0&&toS>-10*60000&&once("start")) celebrateStart();
+  if(toE>0&&toE<=5*60000&&toS<=0&&once("ending")){ banner("🏁 5 minutes left in your shift — time to wrap up!","red",15000); chime([880,660]); }
+  if(toE<=0&&toE>-30*60000&&once("end")) celebrateEnd();
+  prev=cls;
+}
+setInterval(tick,1000); setTimeout(tick,600);
+
+/* ---- hidden games: only reachable by typing a keyword in the search box ---- */
+var KW={games:["chess","dama","checkers","tic tac toe","tictactoe","tic-tac-toe","games","game","play","play chess","play dama"],
+        lb:["leaderboard","leaderboards","ranking","rankings","scoreboard"], fx:["fireworks","celebrate"]};
+function hint(){
+  var inp=document.getElementById("kbSearch"); if(!inp) return null;
+  var h=document.getElementById("meiGameHint"); if(h) return h;
+  h=document.createElement("div"); h.id="meiGameHint"; inp.parentNode.insertBefore(h,inp.nextSibling); return h;
+}
+function post(m){ try{ if(window.parent&&window.parent!==window){ window.parent.postMessage(m,"*"); return true; } }catch(e){} return false; }
+function onSearch(){
+  var inp=document.getElementById("kbSearch"), h=hint(); if(!inp||!h) return;
+  var v=(inp.value||"").trim().toLowerCase(), html="";
+  var game=v.indexOf("chess")>=0?"chess":(v.indexOf("dama")>=0||v.indexOf("checker")>=0)?"dama":(v.indexOf("tac")>=0)?"ttt":"";
+  if(KW.games.indexOf(v)>=0) html+='<button type="button" data-v="lobby" data-g="'+game+'">🎮 MeiNote Games — Chess · Dama · Tic-tac-toe</button>';
+  if(KW.lb.indexOf(v)>=0) html+='<button type="button" class="lb" data-v="leaderboard">🏆 Open the Games Leaderboard</button>';
+  if(KW.fx.indexOf(v)>=0) html+='<button type="button" class="fx" data-v="fx">🎆 Preview the end-of-shift celebration</button>';
+  h.innerHTML=html; h.style.display=html?"flex":"none";
+}
+document.addEventListener("input",function(e){ if(e.target&&e.target.id==="kbSearch") onSearch(); },true);
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("#meiGameHint [data-v]"); if(!b) return;
+  if(b.dataset.v==="fx"){ celebrateEnd(); return; }
+  if(!post({type:"meinote-games",view:b.dataset.v,game:b.dataset.g||""})) banner("Games open from your MeiNote portal — sign in there to play.","",6000);
+});
+})();
+</script>
+<!-- ===== MEINOTE FX END ===== -->
+
 </body>
 </html>

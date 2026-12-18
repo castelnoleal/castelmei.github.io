@@ -1,7 +1,7 @@
 /* MEINOTE_PORTAL_APP */
 (function(){
-try{var _s=document.createElement('style');_s.textContent="\n:root{--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e2e8f0;--line2:#cbd5e1;--soft:#f1f5f9;--blue:#1d4ed8;--blue2:#2563eb;--bluedk:#1e3a8a;--red:#dc2626;--green:#15803d}\n*{box-sizing:border-box}\nhtml,body{height:100%}\nbody{margin:0;font:15px/1.6 Inter,\"Segoe UI\",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#0f172a,#1e3a8a)}\nbutton,input,select{font:inherit}\nbutton{cursor:pointer;border:0;border-radius:12px;font-weight:600}\n[hidden]{display:none!important}\n.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}\n.card{background:#fff;border-radius:22px;max-width:420px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden}\n.card.admwide{max-width:960px}\n.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}\n@media(max-width:760px){.adm-grid{grid-template-columns:1fr;gap:0}}\n.annrow{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}\n.annrow .m{flex:1;min-width:0;font-size:13px;color:var(--ink2);white-space:pre-wrap;word-break:break-word}\n.annrow .mt{display:block;color:var(--muted);font-size:11px;margin-top:2px}\n.annrow .btn,.acrow .btn{width:auto;flex:0 0 auto;margin-top:0}\n.acrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}\n.settings{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 12px}\n.settings>summary{cursor:pointer;list-style:none;padding:11px 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}\n.settings>summary::-webkit-details-marker{display:none}\n.settings>summary::before{content:\"\\2699  \"}\n.settings[open]{padding-bottom:12px}\n/* account cards (admin dashboard) */\n.acc{border:1px solid var(--line);border-radius:12px;background:var(--soft,#f8fafc);padding:10px 12px;margin-bottom:8px}\n.acc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.acc-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px #fff}\n.acc-eid{font-weight:700;font-size:13px}\n.acc-nick{color:var(--muted);font-size:12px}\n.acc-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#7c3aed;border:1px solid #ddd6fe;background:#f5f3ff;border-radius:6px;padding:1px 6px}\n.acc-role.super{color:#b91c1c;border-color:#fecaca;background:#fef2f2}\n.acc-badge{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}\n.acc-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}\n.acc-a .acd{flex:1;min-width:130px;padding:6px}\n.acc-ver{font-size:12px;color:var(--muted);flex:1}\n.btn.mini{width:auto;padding:5px 10px;font-size:12px;margin:0}\n.btn.mini.danger{color:var(--red)}\n.btn.mini.on{background:#dcfce7;color:#15803d;border-color:#86efac}\n#clThreadTitle span{font-weight:700}\n.top{background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;padding:22px 24px}\n.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.14em}\n.top h1 b{color:#93c5fd}\n.top p{margin:4px 0 0;color:#bfdbfe;font-size:12.5px}\n.body{padding:20px 24px 24px}\n.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:16px}\n.tabs button{flex:1;background:none;color:var(--ink2);padding:8px;border-radius:9px}\n.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}\nlabel{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 4px}\ninput,select{width:100%;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--ink)}\ninput:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}\n.btn{width:100%;background:var(--blue);color:#fff;padding:11px;margin-top:16px}\n.btn:hover{background:var(--bluedk)}\n.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line2)}\n.btn.sec:hover{background:var(--line)}\n.btn.grn{background:var(--green)}\n.msg{font-size:13px;min-height:18px;margin-top:10px}\n.msg.err{color:var(--red)}.msg.ok{color:var(--green)}\n.link{display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--muted);cursor:pointer;background:none;width:100%}\n.link:hover{color:var(--blue)}\n.hint{font-size:12px;color:var(--muted);margin-top:4px}\n.adm textarea{width:100%;min-height:64px;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}\n.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--ink2)}\n.chk input{width:16px;height:16px}\n.rowbtns{display:flex;gap:8px;margin-top:16px}\n.rowbtns .btn{margin-top:0}\n/* mei fullscreen */\n#screen-mei{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#0f172a}\n.meibar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;flex:0 0 auto}\n.meibar b{font-weight:600;letter-spacing:.08em}\n.meibar .who{font-size:12px;color:#bfdbfe}\n.meibar .sp{flex:1}\n.meibar button{background:rgba(255,255,255,.14);color:#fff;padding:6px 12px;font-size:13px}\n.meibar button:hover{background:rgba(255,255,255,.26)}\n#meiFrame{flex:1;border:0;width:100%;background:#fff}\n/* announcement toasts (over everything) */\n#toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100% - 24px));pointer-events:none}\n.toast{pointer-events:auto;background:#fff;color:var(--ink);border-left:5px solid var(--blue);border-radius:14px;box-shadow:0 18px 45px rgba(0,0,0,.35);padding:12px 34px 12px 14px;position:relative;animation:tin .25s ease}\n.toast b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin-bottom:3px}\n.toast .x{position:absolute;top:6px;right:9px;background:none;border:0;color:#94a3b8;font-size:17px;cursor:pointer}\n@keyframes tin{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}\n/* messages (hidden chat) */\n#chatLogPanel,#fbPanel{position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}\n.fbitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--soft)}\n.fbitem.done{opacity:.55}\n.fbitem .fbh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}\n.fbcat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:#e0edff;color:var(--blue2)}\n.fbcat.fix{background:#fee2e2;color:#b91c1c}.fbcat.feature{background:#dcfce7;color:#15803d}.fbcat.reco{background:#fef3c7;color:#92400e}\n.fbitem .fbtxt{font-size:14px;color:var(--ink);white-space:pre-wrap;word-break:break-word}\n.fbitem .fbmeta{font-size:11px;color:var(--muted)}\n.fbitem .fba{display:flex;gap:6px;margin-top:8px}\n/* Messages: a medium floating window (not a full-screen overlay), with a people list on the side for quick switching */\n#chatPanel{position:fixed;inset:auto 16px 16px auto;z-index:2147483600;background:none;display:block;padding:0}\n#chatPanel .chatcard{width:min(760px,94vw);height:min(560px,82vh)}\n.chat2{flex-direction:row}\n.chatside{display:flex;flex-direction:column;width:208px;flex:0 0 208px;border-right:1px solid var(--line);min-height:0}\n.chatside .chatconvos{max-height:none;flex:1;border-bottom:0}\n.chatmain{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}\n#chatThreadWrap:not([hidden]) + #chatEmpty{display:none}\n@media(max-width:600px){ #chatPanel{inset:8px} #chatPanel .chatcard{width:auto;height:auto} .chat2{flex-direction:column} .chatside{width:auto;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line)} .chatside .chatconvos{max-height:30vh} }\n.chatcard{background:#fff;border-radius:18px;width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}\n.chathead{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;padding:12px 16px}\n.chathead b{font-size:15px;flex:1;letter-spacing:.04em}\n.chathead .x{background:rgba(255,255,255,.18);color:#fff;border-radius:9px;padding:3px 11px;font-size:17px;line-height:1}\n.chatbody{display:flex;flex-direction:column;min-height:0;flex:1}\n.chatnew{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}\n.chatnew input{flex:1}\n.chatnew button,.chatsend button{flex:0 0 auto;width:auto;margin:0}\n.chatconvos{max-height:130px;overflow:auto;padding:6px 10px;border-bottom:1px solid var(--line)}\n.convo{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-weight:600;font-size:13px}\n.convo.on{background:#e0edff;border-color:var(--blue2)}\n.convo .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}\n.chatmsgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#f8fafc;min-height:140px}\n.bub{max-width:78%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word;white-space:pre-wrap}\n.bub i{display:block;font-size:10px;opacity:.6;font-style:normal;margin-top:3px}\n.bub.me{align-self:flex-end;background:var(--blue2);color:#fff;border-bottom-right-radius:4px}\n.bub.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}\n.chatsend{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}\n.chatsend input{flex:1}\n.logmsg{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;color:var(--ink2);white-space:pre-wrap;word-break:break-word}\n.logmsg b{color:var(--ink)}.logmsg i{font-style:normal;color:var(--muted);font-size:11px}\n";document.head.appendChild(_s);}catch(e){}
-var _a=document.getElementById('app'); if(_a){ _a.innerHTML="<div class=\"wrap\" id=\"wrap\">\n\n  <!-- ===== AUTH ===== -->\n  <div class=\"card\" id=\"screen-auth\">\n    <div class=\"top\"><h1><b>Mei</b>Note</h1><p>Sign in to open your MeiNote</p></div>\n    <div class=\"body\">\n      <div class=\"tabs\"><button id=\"tabLogin\" class=\"on\">Log in</button><button id=\"tabReg\">Create account</button></div>\n\n      <div id=\"paneLogin\">\n        <label for=\"liEid\">EID</label><input id=\"liEid\" autocomplete=\"username\" placeholder=\"Your EID\">\n        <label for=\"liPw\">Password</label><input id=\"liPw\" type=\"password\" autocomplete=\"current-password\">\n        <button class=\"btn\" id=\"btnLogin\">Log in</button>\n        <p class=\"msg\" id=\"liMsg\"></p>\n        <p style=\"margin:6px 0 0;text-align:center\"><a href=\"#\" id=\"liForgot\" style=\"font-size:13px;color:var(--blue2);font-weight:600\">Forgot password?</a></p>\n        <div id=\"liForgotBox\" hidden style=\"margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:13px\"></div>\n        <button class=\"link\" id=\"toAdmin\">Admin access</button>\n        <div id=\"buildTag\" style=\"text-align:center;margin-top:10px;opacity:.55;font-size:10px;letter-spacing:.03em\"></div>\n      </div>\n\n      <div id=\"paneReg\" hidden>\n        <label for=\"rgEid\">EID (your username)</label><input id=\"rgEid\" placeholder=\"Your EID\"><div class=\"hint\">Use your EID. This is your username.</div>\n        <label for=\"rgSched\">Your schedule</label>\n        <select id=\"rgSched\">\n          <option value=\"openers\">Openers \u00b7 09:00 \u2013 18:30</option>\n          <option value=\"midshift\">Midshift \u00b7 10:00 \u2013 19:30</option>\n          <option value=\"closers\">Closers \u00b7 11:30 \u2013 21:00</option>\n        </select>\n        <div class=\"hint\">This is set once. It decides which MeiNote opens for you.</div>\n        <label for=\"rgPw\">Create a password</label><input id=\"rgPw\" type=\"password\" autocomplete=\"new-password\">\n        <label for=\"rgPw2\">Repeat password</label><input id=\"rgPw2\" type=\"password\" autocomplete=\"new-password\">\n        <button class=\"btn\" id=\"btnReg\">Create account</button>\n        <p class=\"msg\" id=\"rgMsg\"></p>\n      </div>\n\n      <div id=\"paneAdmin\" hidden>\n        <label for=\"adKey\">Admin key</label><input id=\"adKey\" type=\"password\" placeholder=\"Secret admin key\">\n        <button class=\"btn\" id=\"btnAdmin\">Log in as admin</button>\n        <p class=\"msg\" id=\"adMsg\"></p>\n        <button class=\"link\" id=\"backFromAdmin\">\u2190 Back to agent login</button>\n      </div>\n    </div>\n  </div>\n\n  <!-- ===== ADMIN PANEL ===== -->\n  <div class=\"card adm admwide\" id=\"screen-adminpanel\" hidden>\n    <div class=\"top\"><h1><b>Mei</b>Note \u00b7 Admin</h1><p>Announcements &amp; settings</p></div>\n    <div class=\"body\"><div class=\"adm-grid\">\n\n      <div>\n        <label for=\"apSendTxt\">Send an announcement to all MeiNote users</label>\n        <textarea id=\"apSendTxt\" placeholder=\"Type the announcement\u2026\"></textarea>\n        <div class=\"adm-grid\">\n          <div><label for=\"apSendSched\">Who sees it</label>\n            <select id=\"apSendSched\"><option value=\"all\">Everyone</option><option value=\"openers\">Openers only</option><option value=\"midshift\">Midshift only</option><option value=\"closers\">Closers only</option></select></div>\n          <div><label for=\"apSendDur\">Show for</label>\n            <select id=\"apSendDur\"><option value=\"20\">20 seconds</option><option value=\"60\">1 minute</option><option value=\"300\">5 minutes</option><option value=\"1800\">30 minutes</option><option value=\"0\">Until I remove it</option></select></div>\n        </div>\n        <label class=\"chk\"><input type=\"checkbox\" id=\"apSendClose\" checked> Agents can close it</label>\n        <button class=\"btn\" id=\"apSend\">Send announcement now</button>\n        <p class=\"msg\" id=\"apSendMsg\"></p>\n        <label style=\"margin-top:12px\">Current announcements <span id=\"apAnnCount\" style=\"color:var(--muted);font-weight:500\"></span></label>\n        <div id=\"apAnnList\" style=\"max-height:30vh;overflow:auto\"></div>\n      </div>\n\n      <div>\n        <div class=\"rowbtns\"><button class=\"btn\" id=\"apAccounts\">Accounts &amp; access</button><button class=\"btn sec\" id=\"apChatLog\">Message log</button><button class=\"btn sec\" id=\"apFeedback\">Feedback <span id=\"apFbCount\" style=\"color:var(--muted);font-weight:500\"></span></button></div>\n        <div class=\"rowbtns\"><button class=\"btn sec\" id=\"apMei\" hidden>\u2190 Back to MeiNote</button><button class=\"btn sec\" id=\"apLogout\">Log out</button></div>\n        <details class=\"settings\">\n          <summary>Settings</summary>\n          <label for=\"apToken\">Passcode \u2014 entered once, lets this computer send announcements and save changes (it stays here, never handed out)</label><input id=\"apToken\" type=\"password\" placeholder=\"Your passcode\">\n          <label for=\"apReg\" class=\"chk\"><input type=\"checkbox\" id=\"apReg\"> Allow agents to create new accounts</label>\n          <label for=\"apKey\">Change admin key (optional)</label><input id=\"apKey\" type=\"password\" placeholder=\"Leave blank to keep current\">\n          <label for=\"apRaw\">Update source</label><input id=\"apRaw\" placeholder=\"https://\u2026\">\n          <label for=\"apChatToken\">Chat passcode \u2014 turns on agent-to-agent messaging (one time)</label><input id=\"apChatToken\" type=\"password\" placeholder=\"Chat passcode\">\n          <button class=\"btn sec\" id=\"apChatEnable\">Enable messaging for everyone</button>\n          <div class=\"rowbtns\"><button class=\"btn sec\" id=\"apSave\">Save on this computer</button><button class=\"btn grn\" id=\"apExport\">Export portal \u25be</button></div>\n          <p class=\"msg\" id=\"apMsg\"></p>\n        </details>\n      </div>\n\n    </div></div>\n  </div>\n\n  <!-- ===== ACCOUNTS & ACCESS ===== -->\n  <div class=\"card adm admwide\" id=\"screen-accounts\" hidden>\n    <div class=\"top\"><h1><b>Mei</b>Note \u00b7 Accounts</h1><p>Who can access, their version, password resets</p></div>\n    <div class=\"body\"><div class=\"adm-grid\">\n      <div>\n        <label>Registered / authorized EIDs <span id=\"acCount\" style=\"color:var(--muted);font-weight:500\"></span></label>\n        <input id=\"acSearch\" placeholder=\"Search EID or nickname\u2026\" style=\"margin-bottom:8px\">\n        <label class=\"chk\" style=\"margin:0 0 8px\"><input type=\"checkbox\" id=\"acChatOnly\"> Show only accounts with chat active</label>\n        <div id=\"acList\" style=\"max-height:52vh;overflow:auto\"></div>\n      </div>\n      <div>\n        <div id=\"acAdminCtrls\">\n          <label class=\"chk\"><input type=\"checkbox\" id=\"acMode\"> Only allow the EIDs listed (otherwise anyone can sign up)</label>\n          <label for=\"acNewEid\" style=\"margin-top:12px\">Add an EID</label>\n          <input id=\"acNewEid\" placeholder=\"EID\">\n          <label for=\"acNewDesign\">Version for this EID</label>\n          <select id=\"acNewDesign\"></select>\n          <button class=\"btn sec\" id=\"acAdd\">Add to list</button>\n        </div>\n        <div class=\"rowbtns\"><button class=\"btn grn\" id=\"acSave\">Save</button><button class=\"btn sec\" id=\"acBack\">\u2190 Back</button></div>\n        <p class=\"msg\" id=\"acMsg\"></p>\n        <p class=\"hint\" id=\"acHint\">Reset sends that agent to \u201ccreate a new password\u201d next login. Changes reach agents on their own within seconds.</p>\n      </div>\n    </div></div>\n  </div>\n\n</div>\n\n<!-- ===== MEINOTE FULLSCREEN (agent) ===== -->\n<div id=\"screen-mei\" hidden>\n  <div class=\"meibar\"><b id=\"meiTitle\">MEINOTE</b><span class=\"who\" id=\"meiWho\"></span><span class=\"sp\"></span><button id=\"meiAdmin\" hidden style=\"margin-right:8px\">\u2699 Admin</button><button id=\"meiLogout\">Log out</button></div>\n  <iframe id=\"meiFrame\" title=\"MeiNote\" allow=\"display-capture; clipboard-write; clipboard-read\"></iframe>\n</div>\n\n<div id=\"toasts\"></div>\n\n<!-- ===== MESSAGES (agent, hidden \u2014 opened only by searching \"chat\" in MeiNote) ===== -->\n<div id=\"chatPanel\" hidden>\n  <div class=\"chatcard\">\n    <div class=\"chathead\"><b>Messages</b><button type=\"button\" class=\"x\" id=\"chatClose\" aria-label=\"Close\">&times;</button></div>\n    <div class=\"chatbody chat2\">\n      <div class=\"chatside\">\n        <div class=\"chatnew\"><input id=\"chatNewEid\" placeholder=\"EID to message\u2026\" inputmode=\"numeric\"><button class=\"btn\" id=\"chatStart\">Start</button></div>\n        <div class=\"chatconvos\" id=\"chatConvos\"></div>\n      </div>\n      <div class=\"chatmain\">\n        <div id=\"chatThreadWrap\" hidden style=\"display:flex;flex-direction:column;min-height:0;flex:1\">\n          <div style=\"padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)\" id=\"chatWith\"></div>\n          <div class=\"chatmsgs\" id=\"chatMsgs\"></div>\n          <div class=\"chatsend\"><input id=\"chatInput\" placeholder=\"Type a message\u2026\"><button class=\"btn\" id=\"chatSendBtn\">Send</button></div>\n          <p class=\"msg err\" id=\"chatMsg\" style=\"padding:0 14px;min-height:0\"></p>\n        </div>\n        <div id=\"chatEmpty\" style=\"flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;padding:24px;text-align:center\">Pick a conversation on the left, or start one with an EID.</div>\n      </div>\n    </div>\n  </div>\n</div>\n\n<!-- ===== MESSAGE LOG (admin only) ===== -->\n<div id=\"chatLogPanel\" hidden>\n  <div class=\"chatcard\">\n    <div class=\"chathead\"><b>Message log</b><button type=\"button\" class=\"x\" id=\"clClose\" aria-label=\"Close\">&times;</button></div>\n    <div class=\"chatbody\">\n      <div class=\"chatconvos\" id=\"clList\" style=\"max-height:38vh\"></div>\n      <div id=\"clThread\" hidden style=\"flex:1;min-height:0;display:flex;flex-direction:column\">\n        <div style=\"padding:8px 14px;font-weight:600;border-bottom:1px solid var(--line)\" id=\"clThreadTitle\"></div>\n        <div class=\"chatmsgs\" id=\"clMsgs\" style=\"background:#fff\"></div>\n      </div>\n    </div>\n  </div>\n</div>\n\n<!-- ===== FEEDBACK (admin only) ===== -->\n<div id=\"fbPanel\" hidden>\n  <div class=\"chatcard\">\n    <div class=\"chathead\"><b>Feedback from agents</b><button type=\"button\" class=\"x\" id=\"fbClose\" aria-label=\"Close\">&times;</button></div>\n    <div class=\"chatbody\">\n      <div id=\"fbList\" style=\"padding:10px 14px;overflow:auto;max-height:80vh\"></div>\n    </div>\n  </div>\n</div>\n\n<!-- ===== NICKNAME ===== -->\n<div id=\"nickModal\" hidden style=\"position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px\">\n  <div class=\"chatcard\" style=\"max-width:380px\">\n    <div class=\"chathead\"><b>Your nickname</b><button type=\"button\" class=\"x\" id=\"nickClose\" aria-label=\"Close\">&times;</button></div>\n    <div style=\"padding:16px\">\n      <label for=\"nickInput\" style=\"color:var(--muted)\">We\u2019ll greet you with this when you log in</label>\n      <input id=\"nickInput\" placeholder=\"Nickname\">\n      <button class=\"btn\" id=\"nickSave\" style=\"margin-top:12px\">Save</button>\n    </div>\n  </div>\n</div>"; }
+try{var _s=document.createElement('style');_s.textContent="\n:root{--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e2e8f0;--line2:#cbd5e1;--soft:#f1f5f9;--blue:#1d4ed8;--blue2:#2563eb;--bluedk:#1e3a8a;--red:#dc2626;--green:#15803d}\n*{box-sizing:border-box}\nhtml,body{height:100%}\nbody{margin:0;font:15px/1.6 Inter,\"Segoe UI\",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#0f172a,#1e3a8a)}\nbutton,input,select{font:inherit}\nbutton{cursor:pointer;border:0;border-radius:12px;font-weight:600}\n[hidden]{display:none!important}\n.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}\n.card{background:#fff;border-radius:22px;max-width:420px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden}\n.card.admwide{max-width:960px}\n.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}\n@media(max-width:760px){.adm-grid{grid-template-columns:1fr;gap:0}}\n.annrow{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}\n.annrow .m{flex:1;min-width:0;font-size:13px;color:var(--ink2);white-space:pre-wrap;word-break:break-word}\n.annrow .mt{display:block;color:var(--muted);font-size:11px;margin-top:2px}\n.annrow .btn,.acrow .btn{width:auto;flex:0 0 auto;margin-top:0}\n.acrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}\n.settings{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 12px}\n.settings>summary{cursor:pointer;list-style:none;padding:11px 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}\n.settings>summary::-webkit-details-marker{display:none}\n.settings>summary::before{content:\"\\2699  \"}\n.settings[open]{padding-bottom:12px}\n/* account cards (admin dashboard) */\n.acc{border:1px solid var(--line);border-radius:12px;background:var(--soft,#f8fafc);padding:10px 12px;margin-bottom:8px}\n.acc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.acc-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px #fff}\n.acc-eid{font-weight:700;font-size:13px}\n.acc-nick{color:var(--muted);font-size:12px}\n.acc-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#7c3aed;border:1px solid #ddd6fe;background:#f5f3ff;border-radius:6px;padding:1px 6px}\n.acc-role.super{color:#b91c1c;border-color:#fecaca;background:#fef2f2}\n.acc-badge{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}\n.acc-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}\n.acc-a .acd{flex:1;min-width:130px;padding:6px}\n.acc-ver{font-size:12px;color:var(--muted);flex:1}\n.btn.mini{width:auto;padding:5px 10px;font-size:12px;margin:0}\n.btn.mini.danger{color:var(--red)}\n.btn.mini.on{background:#dcfce7;color:#15803d;border-color:#86efac}\n#clThreadTitle span{font-weight:700}\n.top{background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;padding:22px 24px}\n.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.14em}\n.top h1 b{color:#93c5fd}\n.top p{margin:4px 0 0;color:#bfdbfe;font-size:12.5px}\n.body{padding:20px 24px 24px}\n.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:16px}\n.tabs button{flex:1;background:none;color:var(--ink2);padding:8px;border-radius:9px}\n.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}\nlabel{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 4px}\ninput,select{width:100%;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--ink)}\ninput:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}\n.btn{width:100%;background:var(--blue);color:#fff;padding:11px;margin-top:16px}\n.btn:hover{background:var(--bluedk)}\n.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line2)}\n.btn.sec:hover{background:var(--line)}\n.btn.grn{background:var(--green)}\n.msg{font-size:13px;min-height:18px;margin-top:10px}\n.msg.err{color:var(--red)}.msg.ok{color:var(--green)}\n.link{display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--muted);cursor:pointer;background:none;width:100%}\n.link:hover{color:var(--blue)}\n.hint{font-size:12px;color:var(--muted);margin-top:4px}\n.adm textarea{width:100%;min-height:64px;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}\n.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--ink2)}\n.chk input{width:16px;height:16px}\n.rowbtns{display:flex;gap:8px;margin-top:16px}\n.rowbtns .btn{margin-top:0}\n/* mei fullscreen */\n#screen-mei{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#0f172a}\n.meibar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;flex:0 0 auto}\n.meibar b{font-weight:600;letter-spacing:.08em}\n.meibar .who{font-size:12px;color:#bfdbfe}\n.meibar .sp{flex:1}\n.meibar button{background:rgba(255,255,255,.14);color:#fff;padding:6px 12px;font-size:13px}\n.meibar button:hover{background:rgba(255,255,255,.26)}\n#meiFrame{flex:1;border:0;width:100%;background:#fff}\n/* announcement toasts (over everything) */\n#toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100% - 24px));pointer-events:none}\n.toast{pointer-events:auto;background:#fff;color:var(--ink);border-left:5px solid var(--blue);border-radius:14px;box-shadow:0 18px 45px rgba(0,0,0,.35);padding:12px 34px 12px 14px;position:relative;animation:tin .25s ease}\n.toast b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin-bottom:3px}\n.toast .x{position:absolute;top:6px;right:9px;background:none;border:0;color:#94a3b8;font-size:17px;cursor:pointer}\n@keyframes tin{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}\n/* messages (hidden chat) */\n#chatEmojiPop{position:absolute;bottom:calc(100% + 6px);left:8px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.25);padding:8px;width:min(310px,80vw)}\n#chatEmojiPop[hidden]{display:none}\n#chatEmojiPop .et{display:flex;gap:4px;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:6px}\n#chatEmojiPop .et button{border:0;background:none;font-size:17px;padding:3px 6px;border-radius:7px;cursor:pointer}#chatEmojiPop .et button.on{background:var(--soft)}\n#chatEmojiPop .eg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:190px;overflow:auto}\n#chatEmojiPop .eg button{border:0;background:none;font-size:21px;padding:4px 0;border-radius:8px;cursor:pointer}#chatEmojiPop .eg button:hover{background:var(--soft)}\n.bgv{color:var(--muted);font-weight:500;margin-left:4px}\n#screen-bg input[type=range]{width:100%;accent-color:var(--blue2)}\n.bgprev{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#f8fafc;border:1px solid var(--line);box-shadow:inset 0 0 0 1px rgba(15,23,42,.04)}\n.bgprev .pv-h{position:absolute;left:0;right:0;top:0;height:15%;background:linear-gradient(135deg,#0f172a,#2563eb)}\n.bgprev .pv-l{position:absolute;left:4%;top:21%;width:52%;bottom:6%;display:flex;flex-direction:column;gap:6%}\n.bgprev .pv-r{position:absolute;right:4%;top:21%;width:34%;bottom:6%;display:flex;flex-direction:column;gap:6%}\n.bgprev i{display:block;height:9%;border-radius:6px;background:#e2e8f0}.bgprev i.tall{flex:1}.bgprev b{display:block;height:9%;border-radius:6px;background:#2563eb}\n.bglayer{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat}\n#chatLogPanel,#fbPanel{position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}\n.fbitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--soft)}\n.fbitem.done{opacity:.55}\n.fbitem .fbh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}\n.fbcat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:#e0edff;color:var(--blue2)}\n.fbcat.fix{background:#fee2e2;color:#b91c1c}.fbcat.feature{background:#dcfce7;color:#15803d}.fbcat.reco{background:#fef3c7;color:#92400e}\n.fbitem .fbtxt{font-size:14px;color:var(--ink);white-space:pre-wrap;word-break:break-word}\n.fbitem .fbmeta{font-size:11px;color:var(--muted)}\n.fbitem .fba{display:flex;gap:6px;margin-top:8px}\n/* Messages: a medium floating window (not a full-screen overlay), with a people list on the side for quick switching */\n#chatPanel{position:fixed;inset:auto 16px 16px auto;z-index:2147483600;background:none;display:block;padding:0}\n#chatPanel .chatcard{width:min(760px,94vw);height:min(560px,82vh)}\n.chat2{flex-direction:row}\n.chatside{display:flex;flex-direction:column;width:208px;flex:0 0 208px;border-right:1px solid var(--line);min-height:0}\n.chatside .chatconvos{max-height:none;flex:1;border-bottom:0}\n.chatmain{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}\n#chatThreadWrap:not([hidden]) + #chatEmpty{display:none}\n@media(max-width:600px){ #chatPanel{inset:8px} #chatPanel .chatcard{width:auto;height:auto} .chat2{flex-direction:column} .chatside{width:auto;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line)} .chatside .chatconvos{max-height:30vh} }\n.chatcard{background:#fff;border-radius:18px;width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}\n.chathead{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--bluedk),var(--blue2));color:#fff;padding:12px 16px}\n.chathead b{font-size:15px;flex:1;letter-spacing:.04em}\n.chathead .x{background:rgba(255,255,255,.18);color:#fff;border-radius:9px;padding:3px 11px;font-size:17px;line-height:1}\n.chatbody{display:flex;flex-direction:column;min-height:0;flex:1}\n.chatnew{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}\n.chatnew input{flex:1}\n.chatnew button,.chatsend button{flex:0 0 auto;width:auto;margin:0}\n.chatconvos{max-height:130px;overflow:auto;padding:6px 10px;border-bottom:1px solid var(--line)}\n.convo{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-weight:600;font-size:13px}\n.convo.on{background:#e0edff;border-color:var(--blue2)}\n.convo .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}\n.chatmsgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#f8fafc;min-height:140px}\n.bub{max-width:78%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word;white-space:pre-wrap}\n.bub i{display:block;font-size:10px;opacity:.6;font-style:normal;margin-top:3px}\n.bub.me{align-self:flex-end;background:var(--blue2);color:#fff;border-bottom-right-radius:4px}\n.bub.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}\n.chatsend{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}\n.chatsend input{flex:1}\n.logmsg{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;color:var(--ink2);white-space:pre-wrap;word-break:break-word}\n.logmsg b{color:var(--ink)}.logmsg i{font-style:normal;color:var(--muted);font-size:11px}\n";document.head.appendChild(_s);}catch(e){}
+var _a=document.getElementById('app'); if(_a){ _a.innerHTML="<div class=\"wrap\" id=\"wrap\">\n\n  <!-- ===== AUTH ===== -->\n  <div class=\"card\" id=\"screen-auth\">\n    <div class=\"top\"><h1><b>Mei</b>Note</h1><p>Sign in to open your MeiNote</p></div>\n    <div class=\"body\">\n      <div class=\"tabs\"><button id=\"tabLogin\" class=\"on\">Log in</button><button id=\"tabReg\">Create account</button></div>\n\n      <div id=\"paneLogin\">\n        <label for=\"liEid\">EID</label><input id=\"liEid\" autocomplete=\"username\" placeholder=\"Your EID\">\n        <label for=\"liPw\">Password</label><input id=\"liPw\" type=\"password\" autocomplete=\"current-password\">\n        <button class=\"btn\" id=\"btnLogin\">Log in</button>\n        <p class=\"msg\" id=\"liMsg\"></p>\n        <p style=\"margin:6px 0 0;text-align:center\"><a href=\"#\" id=\"liForgot\" style=\"font-size:13px;color:var(--blue2);font-weight:600\">Forgot password?</a></p>\n        <div id=\"liForgotBox\" hidden style=\"margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:13px\"></div>\n        <button class=\"link\" id=\"toAdmin\">Admin access</button>\n        <div id=\"buildTag\" style=\"text-align:center;margin-top:10px;opacity:.55;font-size:10px;letter-spacing:.03em\"></div>\n      </div>\n\n      <div id=\"paneReg\" hidden>\n        <label for=\"rgEid\">EID (your username)</label><input id=\"rgEid\" placeholder=\"Your EID\"><div class=\"hint\">Use your EID. This is your username.</div>\n        <label for=\"rgSched\">Your schedule</label>\n        <select id=\"rgSched\">\n          <option value=\"openers\">Openers \u00b7 09:00 \u2013 18:30</option>\n          <option value=\"midshift\">Midshift \u00b7 10:00 \u2013 19:30</option>\n          <option value=\"closers\">Closers \u00b7 11:30 \u2013 21:00</option>\n        </select>\n        <div class=\"hint\">This is set once. It decides which MeiNote opens for you.</div>\n        <label for=\"rgPw\">Create a password</label><input id=\"rgPw\" type=\"password\" autocomplete=\"new-password\">\n        <label for=\"rgPw2\">Repeat password</label><input id=\"rgPw2\" type=\"password\" autocomplete=\"new-password\">\n        <button class=\"btn\" id=\"btnReg\">Create account</button>\n        <p class=\"msg\" id=\"rgMsg\"></p>\n      </div>\n\n      <div id=\"paneAdmin\" hidden>\n        <label for=\"adKey\">Admin key</label><input id=\"adKey\" type=\"password\" placeholder=\"Secret admin key\">\n        <button class=\"btn\" id=\"btnAdmin\">Log in as admin</button>\n        <p class=\"msg\" id=\"adMsg\"></p>\n        <button class=\"link\" id=\"backFromAdmin\">\u2190 Back to agent login</button>\n      </div>\n    </div>\n  </div>\n\n  <!-- ===== ADMIN PANEL ===== -->\n  <div class=\"card adm admwide\" id=\"screen-adminpanel\" hidden>\n    <div class=\"top\"><h1><b>Mei</b>Note \u00b7 Admin</h1><p>Announcements &amp; settings</p></div>\n    <div class=\"body\"><div class=\"adm-grid\">\n\n      <div>\n        <label for=\"apSendTxt\">Send an announcement to all MeiNote users</label>\n        <textarea id=\"apSendTxt\" placeholder=\"Type the announcement\u2026\"></textarea>\n        <div class=\"adm-grid\">\n          <div><label for=\"apSendSched\">Who sees it</label>\n            <select id=\"apSendSched\"><option value=\"all\">Everyone</option><option value=\"openers\">Openers only</option><option value=\"midshift\">Midshift only</option><option value=\"closers\">Closers only</option></select></div>\n          <div><label for=\"apSendDur\">Show for</label>\n            <select id=\"apSendDur\"><option value=\"20\">20 seconds</option><option value=\"60\">1 minute</option><option value=\"300\">5 minutes</option><option value=\"1800\">30 minutes</option><option value=\"0\">Until I remove it</option></select></div>\n        </div>\n        <label class=\"chk\"><input type=\"checkbox\" id=\"apSendClose\" checked> Agents can close it</label>\n        <button class=\"btn\" id=\"apSend\">Send announcement now</button>\n        <p class=\"msg\" id=\"apSendMsg\"></p>\n        <label style=\"margin-top:12px\">Current announcements <span id=\"apAnnCount\" style=\"color:var(--muted);font-weight:500\"></span></label>\n        <div id=\"apAnnList\" style=\"max-height:30vh;overflow:auto\"></div>\n      </div>\n\n      <div>\n        <div class=\"rowbtns\"><button class=\"btn\" id=\"apAccounts\">Accounts &amp; access</button><button class=\"btn sec\" id=\"apChatLog\">Message log</button><button class=\"btn sec\" id=\"apFeedback\">Feedback <span id=\"apFbCount\" style=\"color:var(--muted);font-weight:500\"></span></button><button class=\"btn sec\" id=\"apBg\">Backgrounds</button></div>\n        <div class=\"rowbtns\"><button class=\"btn sec\" id=\"apMei\" hidden>\u2190 Back to MeiNote</button><button class=\"btn sec\" id=\"apLogout\">Log out</button></div>\n        <details class=\"settings\">\n          <summary>Settings</summary>\n          <label for=\"apToken\">Passcode \u2014 entered once, lets this computer send announcements and save changes (it stays here, never handed out)</label><input id=\"apToken\" type=\"password\" placeholder=\"Your passcode\">\n          <label for=\"apReg\" class=\"chk\"><input type=\"checkbox\" id=\"apReg\"> Allow agents to create new accounts</label>\n          <label for=\"apKey\">Change admin key (optional)</label><input id=\"apKey\" type=\"password\" placeholder=\"Leave blank to keep current\">\n          <label for=\"apRaw\">Update source</label><input id=\"apRaw\" placeholder=\"https://\u2026\">\n          <label for=\"apChatToken\">Chat passcode \u2014 turns on agent-to-agent messaging (one time)</label><input id=\"apChatToken\" type=\"password\" placeholder=\"Chat passcode\">\n          <button class=\"btn sec\" id=\"apChatEnable\">Enable messaging for everyone</button>\n          <div class=\"rowbtns\"><button class=\"btn sec\" id=\"apSave\">Save on this computer</button><button class=\"btn grn\" id=\"apExport\">Export portal \u25be</button></div>\n          <p class=\"msg\" id=\"apMsg\"></p>\n        </details>\n      </div>\n\n    </div></div>\n  </div>\n\n  <!-- ===== ACCOUNTS & ACCESS ===== -->\n  <div class=\"card adm admwide\" id=\"screen-accounts\" hidden>\n    <div class=\"top\"><h1><b>Mei</b>Note \u00b7 Accounts</h1><p>Who can access, their version, password resets</p></div>\n    <div class=\"body\"><div class=\"adm-grid\">\n      <div>\n        <label>Registered / authorized EIDs <span id=\"acCount\" style=\"color:var(--muted);font-weight:500\"></span></label>\n        <input id=\"acSearch\" placeholder=\"Search EID or nickname\u2026\" style=\"margin-bottom:8px\">\n        <label class=\"chk\" style=\"margin:0 0 8px\"><input type=\"checkbox\" id=\"acChatOnly\"> Show only accounts with chat active</label>\n        <div id=\"acList\" style=\"max-height:52vh;overflow:auto\"></div>\n      </div>\n      <div>\n        <div id=\"acAdminCtrls\">\n          <label class=\"chk\"><input type=\"checkbox\" id=\"acMode\"> Only allow the EIDs listed (otherwise anyone can sign up)</label>\n          <label for=\"acNewEid\" style=\"margin-top:12px\">Add an EID</label>\n          <input id=\"acNewEid\" placeholder=\"EID\">\n          <label for=\"acNewDesign\">Version for this EID</label>\n          <select id=\"acNewDesign\"></select>\n          <button class=\"btn sec\" id=\"acAdd\">Add to list</button>\n        </div>\n        <div class=\"rowbtns\"><button class=\"btn grn\" id=\"acSave\">Save</button><button class=\"btn sec\" id=\"acBack\">\u2190 Back</button></div>\n        <p class=\"msg\" id=\"acMsg\"></p>\n        <p class=\"hint\" id=\"acHint\">Reset sends that agent to \u201ccreate a new password\u201d next login. Changes reach agents on their own within seconds.</p>\n      </div>\n    </div></div>\n  </div>\n\n  <div class=\"card adm admwide\" id=\"screen-bg\" hidden>\n    <div class=\"top\"><h1><b>Mei</b>Note \u00b7 Backgrounds</h1><p>Put a soft, see-through picture over any MeiNote design</p></div>\n    <div class=\"body\"><div class=\"adm-grid\">\n      <div>\n        <label for=\"bgTarget\">Design</label>\n        <select id=\"bgTarget\"></select>\n        <p class=\"hint\" style=\"margin-top:4px\">\u201cAll designs\u201d is used unless a design has its own background.</p>\n        <label for=\"bgFile\" style=\"margin-top:10px\">Picture</label>\n        <input type=\"file\" id=\"bgFile\" accept=\"image/*\">\n        <p class=\"hint\" id=\"bgFileInfo\">No picture set for this design.</p>\n        <label for=\"bgOp\" style=\"margin-top:10px\">Picture strength <span id=\"bgOpV\" class=\"bgv\"></span> <span class=\"bgv\">(low = faint, high = solid)</span></label>\n        <input type=\"range\" id=\"bgOp\" min=\"3\" max=\"100\" step=\"1\">\n        <label for=\"bgZoom\">Zoom <span id=\"bgZoomV\" class=\"bgv\"></span></label>\n        <input type=\"range\" id=\"bgZoom\" min=\"20\" max=\"300\" step=\"1\">\n        <label for=\"bgX\">Left \u2194 right <span id=\"bgXV\" class=\"bgv\"></span></label>\n        <input type=\"range\" id=\"bgX\" min=\"0\" max=\"100\" step=\"1\">\n        <label for=\"bgY\">Up \u2195 down <span id=\"bgYV\" class=\"bgv\"></span></label>\n        <input type=\"range\" id=\"bgY\" min=\"0\" max=\"100\" step=\"1\">\n        <label for=\"bgFit\">Fit</label>\n        <select id=\"bgFit\"><option value=\"cover\">Fill the screen</option><option value=\"contain\">Show the whole picture</option><option value=\"tile\">Repeat as a pattern</option></select>\n        <label class=\"chk\"><input type=\"checkbox\" id=\"bgHideFlowers\"> Hide the design's drifting flowers</label>\n      </div>\n      <div>\n        <label>Preview</label>\n        <div id=\"bgPreview\" class=\"bgprev\"><div class=\"pv-h\"></div><div class=\"pv-l\"><i></i><i></i><i></i><b></b></div><div class=\"pv-r\"><i></i><i class=\"tall\"></i></div><div id=\"bgPrevLayer\" class=\"bglayer\"></div></div>\n        <div class=\"rowbtns\"><button class=\"btn grn\" id=\"bgSave\">Save</button><button class=\"btn sec\" id=\"bgReset\">Reset position</button><button class=\"btn sec\" id=\"bgRemove\">Remove</button><button class=\"btn sec\" id=\"bgBack\">\u2190 Back</button></div>\n        <p class=\"msg\" id=\"bgMsg\"></p>\n        <p class=\"hint\">Agents see it the next time MeiNote refreshes (within a couple of minutes, or when they reopen). The picture never blocks clicks. Only use pictures you have the rights to share.</p>\n      </div>\n    </div></div>\n  </div>\n\n</div>\n\n<!-- ===== MEINOTE FULLSCREEN (agent) ===== -->\n<div id=\"screen-mei\" hidden>\n  <div class=\"meibar\"><b id=\"meiTitle\">MEINOTE</b><span class=\"who\" id=\"meiWho\"></span><span class=\"sp\"></span><button id=\"meiAdmin\" hidden style=\"margin-right:8px\">\u2699 Admin</button><button id=\"meiLogout\">Log out</button></div>\n  <iframe id=\"meiFrame\" title=\"MeiNote\" allow=\"display-capture; clipboard-write; clipboard-read\"></iframe>\n</div>\n\n<div id=\"toasts\"></div>\n\n<!-- ===== MESSAGES (agent, hidden \u2014 opened only by searching \"chat\" in MeiNote) ===== -->\n<div id=\"chatPanel\" hidden>\n  <div class=\"chatcard\">\n    <div class=\"chathead\"><b>Messages</b><button type=\"button\" class=\"x\" id=\"chatClose\" aria-label=\"Close\">&times;</button></div>\n    <div class=\"chatbody chat2\">\n      <div class=\"chatside\">\n        <div class=\"chatnew\"><input id=\"chatNewEid\" placeholder=\"EID to message\u2026\" inputmode=\"numeric\"><button class=\"btn\" id=\"chatStart\">Start</button></div>\n        <div class=\"chatconvos\" id=\"chatConvos\"></div>\n      </div>\n      <div class=\"chatmain\">\n        <div id=\"chatThreadWrap\" hidden style=\"display:flex;flex-direction:column;min-height:0;flex:1\">\n          <div style=\"padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)\" id=\"chatWith\"></div>\n          <div class=\"chatmsgs\" id=\"chatMsgs\"></div>\n          <div class=\"chatsend\" style=\"position:relative\"><button type=\"button\" id=\"chatEmojiBtn\" title=\"Emoji\" aria-label=\"Insert emoji\" style=\"border:0;background:none;font-size:21px;cursor:pointer;padding:0 6px\">\ud83d\ude0a</button><input id=\"chatInput\" placeholder=\"Type a message\u2026\"><button class=\"btn\" id=\"chatSendBtn\">Send</button><div id=\"chatEmojiPop\" hidden></div></div>\n          <p class=\"msg err\" id=\"chatMsg\" style=\"padding:0 14px;min-height:0\"></p>\n        </div>\n        <div id=\"chatEmpty\" style=\"flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;padding:24px;text-align:center\">Pick a conversation on the left, or start one with an EID.</div>\n      </div>\n    </div>\n  </div>\n</div>\n\n<!-- ===== MESSAGE LOG (admin only) ===== -->\n<div id=\"chatLogPanel\" hidden>\n  <div class=\"chatcard\">\n    <div class=\"chathead\"><b>Message log</b><button type=\"button\" class=\"x\" id=\"clClose\" aria-label=\"Close\">&times;</button></div>\n    <div class=\"chatbody\">\n      <div class=\"chatconvos\" id=\"clList\" style=\"max-height:38vh\"></div>\n      <div id=\"clThread\" hidden style=\"flex:1;min-height:0;display:flex;flex-direction:column\">\n        <div style=\"padding:8px 14px;font-weight:600;border-bottom:1px solid var(--line)\" id=\"clThreadTitle\"></div>\n        <div class=\"chatmsgs\" id=\"clMsgs\" style=\"background:#fff\"></div>\n      </div>\n    </div>\n  </div>\n</div>\n\n<!-- ===== FEEDBACK (admin only) ===== -->\n<div id=\"fbPanel\" hidden>\n  <div class=\"chatcard\">\n    <div class=\"chathead\"><b>Feedback from agents</b><button type=\"button\" class=\"x\" id=\"fbClose\" aria-label=\"Close\">&times;</button></div>\n    <div class=\"chatbody\">\n      <div id=\"fbList\" style=\"padding:10px 14px;overflow:auto;max-height:80vh\"></div>\n    </div>\n  </div>\n</div>\n\n<!-- ===== NICKNAME ===== -->\n<div id=\"nickModal\" hidden style=\"position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px\">\n  <div class=\"chatcard\" style=\"max-width:380px\">\n    <div class=\"chathead\"><b>Your nickname</b><button type=\"button\" class=\"x\" id=\"nickClose\" aria-label=\"Close\">&times;</button></div>\n    <div style=\"padding:16px\">\n      <label for=\"nickInput\" style=\"color:var(--muted)\">We\u2019ll greet you with this when you log in</label>\n      <input id=\"nickInput\" placeholder=\"Nickname\">\n      <button class=\"btn\" id=\"nickSave\" style=\"margin-top:12px\">Save</button>\n    </div>\n  </div>\n</div>"; }
 
 (function(){
 "use strict";
@@ -81,7 +81,7 @@ function b64enc(str){var u=new TextEncoder().encode(str),s="";for(var i=0;i<u.le
 function b64dec(b){var s=atob((b||"").replace(/\s+/g,"")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder("utf-8").decode(u);}
 
 /* ---------- screens ---------- */
-var SCREENS=["screen-auth","screen-adminpanel","screen-accounts"];
+var SCREENS=["screen-auth","screen-adminpanel","screen-accounts","screen-bg"];
 function show(id){ SCREENS.forEach(function(s){ $(s).hidden=s!==id; }); $("wrap").hidden=false; $("screen-mei").hidden=true; }
 
 /* ---------- announcement notifications ---------- */
@@ -129,7 +129,7 @@ function startAnnounce(schedule){
   mySchedule=schedule;
   try{ if(window.Notification&&Notification.permission==="default") Notification.requestPermission(); }catch(e){}
   if(pollTimer){clearInterval(pollTimer);pollTimer=null;} if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
-  poll(); pollTimer=setInterval(function(){ poll(); reconcile(); if(curShift && Date.now()-lastUpdCheck>90000){ lastUpdCheck=Date.now(); checkUpdate(curShift,curUser); } }, 4000);
+  poll(); pollTimer=setInterval(function(){ poll(); reconcile(); if(curShift && Date.now()-lastUpdCheck>90000){ lastUpdCheck=Date.now(); checkUpdate(curShift,curUser); refreshBackground(); } }, 4000);
   pollChat(); chatTimer=setInterval(pollChat, 2000);   // messages feel near-instant
   if(hbTimer){clearInterval(hbTimer);} hbTimer=setInterval(function(){ if(CHAT.token && curUser){ publishDirectory(curUser); retryPendingVerifier(curUser); } }, 300000);   // chat-presence heartbeat for the admin dashboard
 }
@@ -301,6 +301,7 @@ function openMei(shift,user,html){
   try{ fr.removeAttribute("src"); var d=fr.contentWindow.document; d.open(); d.write(html); d.close(); }
   catch(e){ if(curBlob){try{URL.revokeObjectURL(curBlob);}catch(_){}} curBlob=URL.createObjectURL(new Blob([html],{type:"text/html"})); fr.src=curBlob; }
   setTimeout(signalChat, 400);
+  bgAppliedSig=""; setTimeout(function(){ (bgConf?Promise.resolve():loadBackgrounds(false)).then(applyBackground); }, 450);   // admin-set background picture
 }
 $("meiWho").onclick=function(){ if(!curUser)return; $("nickInput").value=curUser.nick||""; $("nickModal").hidden=false; $("nickInput").focus(); };
 /* ---- offline cache of the latest pulled copy (IndexedDB) ---- */
@@ -601,7 +602,7 @@ function chatStatus(k){
   if((Date.now()-last) < 6*60000) return {on:true, active:true, dot:"#16a34a", label:"active on chat now"};
   return {on:true, active:false, dot:"#f59e0b", label:"chat on · last seen "+relTime(last)};
 }
-var BUILD="2026.12.16-b";    // bump each release; shown on the login screen so you can confirm the self-update landed
+var BUILD="2026.12.19-b";    // bump each release; shown on the login screen so you can confirm the self-update landed
 try{ var _bt=document.getElementById("buildTag"); if(_bt) _bt.textContent="build "+BUILD; }catch(e){}
 var APP_SUPERS=["439055"];   // built into the app code so it works even on an older shell whose CFG predates superAdmins
 function isSuper(eid){ var e=String(eid); return (APP_SUPERS.indexOf(e)>=0) || (CFG.superAdmins && CFG.superAdmins.indexOf(e)>=0); }
@@ -748,7 +749,7 @@ function chatApiPut(path,obj,sha,msg){ var body={message:msg||"chat", content:b6
 async function chatPutRetry(path,mutate,msg){
   for(var i=0;i<4;i++){
     var cur=await chatApiGet(path); if(cur.error) return false;
-    var obj=cur.json||{}; mutate(obj);
+    var obj=cur.json||{}; if(mutate(obj)===false) return false;   // a mutate can cancel the write
     var put; try{ put=await chatApiPut(path,obj,cur.sha,msg); }catch(e){ return false; }
     if(put.ok) return true;
     if(put.status!==409 && put.status!==422) return false;
@@ -820,6 +821,7 @@ async function joinThread(a,b){                                                 
   $("chatWith").textContent="Joined — "+nickOf(a)+" ↔ "+nickOf(b); $("chatMsg").textContent=""; $("chatThreadWrap").hidden=false;
   renderConvos(); renderThreadNow(); fetchThread(true); $("chatInput").focus();
 }
+function chatText(t){ var s=esc(t||""); return s.replace(/\[\[game:([a-f0-9]{8,32})\]\]/g,function(_,id){ return '<br><button type="button" class="gjoin" data-game="'+id+'">▶ Play</button>'; }); }
 function renderThreadNow(){
   if(!chatOpenThread) return;
   var server=chatThreadCache[chatOpenThread]||[], ids={}; server.forEach(function(m){ ids[m.id]=1; });
@@ -832,9 +834,10 @@ function renderThreadNow(){
   $("chatMsgs").innerHTML=msgs.map(function(m,i){ var mine=(String(m.from).toLowerCase()===meK);
     var who=chatJoined?('<b style="font-size:10px;opacity:.75;display:block">'+esc(nickOf(m.from))+'</b>'):"";
     var tag=m._failed?" · failed — tap to retry":(m._pending?" · sending…":(i===lastSeenIdx?" · Seen":""));
-    return '<div class="bub '+(mine?'me':'them')+'"'+(m._failed?' data-retry="'+esc(m.id)+'" style="cursor:pointer"':'')+'>'+who+'<span>'+esc(m.text)+'</span><i>'+fmtTime(m.ts)+esc(tag)+'</i></div>'; }).join('');
+    return '<div class="bub '+(mine?'me':'them')+'"'+(m._failed?' data-retry="'+esc(m.id)+'" style="cursor:pointer"':'')+'>'+who+'<span>'+chatText(m.text)+'</span><i>'+fmtTime(m.ts)+esc(tag)+'</i></div>'; }).join('');
   var box=$("chatMsgs"); box.scrollTop=box.scrollHeight;
   [].forEach.call(box.querySelectorAll('[data-retry]'),function(el){ el.onclick=function(){ retrySend(el.getAttribute("data-retry")); }; });
+  [].forEach.call(box.querySelectorAll('[data-game]'),function(el){ el.onclick=function(e){ e.stopPropagation(); gOpen("game",el.getAttribute("data-game")); }; });
 }
 function markThreadRead(th,meK,ts){ chatReadCache[th]=chatReadCache[th]||{}; chatReadCache[th][meK]=ts;
   chatPutRetry("t/"+th+".json",function(o){ o.read=o.read||{}; if((o.read[meK]||0)<ts) o.read[meK]=ts; },"read"); }
@@ -926,10 +929,28 @@ $("chatClose").onclick=closeChat;
 $("chatStart").onclick=function(){ startThread($("chatNewEid").value); };
 $("chatNewEid").addEventListener("keydown",function(e){ if(e.key==="Enter") startThread($("chatNewEid").value); });
 $("chatSendBtn").onclick=chatSendUI;
+/* emoji picker */
+var EMOJI={"😊":"😀😃😄😁😆😅🤣😂🙂😉😊😇🥰😍🤩😘😋😛😜🤪🤗🤭🤫🤔😐😑😶🙄😏😴😪😌😎🥳🤓😮😯😲🥺😢😭😤😠😡🤯😳😱😨😰😓🤥🫠🫡🤝",
+  "👍":"👍👎👌✌️🤞🤟🤘👏🙌👐🙏💪👋🤙👀💯✅❌⚠️❗❓💡🔥⭐✨🎉🎊🎈🏆🥇🎯📌📎📝📞☎️💻⏰⏳⌛📅☕🍵🍕🍔🍟🍩🍪🎂",
+  "❤️":"❤️🧡💛💚💙💜🤎🖤🤍💖💗💓💞💕💘💝💟❣️💔🌹🌷🌻🌸🌼💐🍀🌈☀️🌙⭐🌟🦋🐣🐥🦖🦕🐶🐱🐼🐨🦊🐻🐰🐸🦄🐢"};
+function buildEmoji(tab){
+  var pop=$("chatEmojiPop"); tab=tab||"😊";
+  var list=Array.from(new Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(EMOJI[tab]):[]).map(function(s){return s.segment;});
+  if(!list.length) list=EMOJI[tab].match(/\p{Extended_Pictographic}(\uFE0F)?/gu)||[];
+  pop.innerHTML='<div class="et">'+Object.keys(EMOJI).map(function(k){ return '<button type="button" data-et="'+k+'" class="'+(k===tab?'on':'')+'">'+k+'</button>'; }).join("")+'</div><div class="eg">'+list.map(function(e){ return '<button type="button" data-e="'+e+'">'+e+'</button>'; }).join("")+'</div>';
+}
+$("chatEmojiBtn").onclick=function(e){ e.stopPropagation(); var pop=$("chatEmojiPop"); if(pop.hidden){ buildEmoji(); pop.hidden=false; } else pop.hidden=true; };
+$("chatEmojiPop").addEventListener("click",function(e){
+  e.stopPropagation(); var t=e.target.closest("[data-et]"); if(t){ buildEmoji(t.dataset.et); return; }
+  var b=e.target.closest("[data-e]"); if(!b) return; var inp=$("chatInput"), s=inp.selectionStart!=null?inp.selectionStart:inp.value.length, en=inp.selectionEnd!=null?inp.selectionEnd:s;
+  inp.value=inp.value.slice(0,s)+b.dataset.e+inp.value.slice(en); var pos=s+b.dataset.e.length; inp.focus(); try{ inp.setSelectionRange(pos,pos); }catch(x){}
+});
+document.addEventListener("click",function(){ var pop=$("chatEmojiPop"); if(pop&&!pop.hidden) pop.hidden=true; });
 $("chatInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); chatSendUI(); } });
 $("clClose").onclick=function(){ $("chatLogPanel").hidden=true; };
 $("apChatLog").onclick=function(){ openChatLog(); };
 $("apFeedback").onclick=function(){ openFeedback(); };
+$("apBg").onclick=function(){ openBackgrounds(); };
 $("fbClose").onclick=function(){ $("fbPanel").hidden=true; };
 $("apChatEnable").onclick=async function(){
   var tok=$("apChatToken").value.trim(), m=$("apMsg");
@@ -950,7 +971,118 @@ window.addEventListener("message",function(e){ var d=e&&e.data; if(!d)return;
   else if(d.type==="meinote-open-admin") openAdminFromAgent();
   else if(d.type==="meinote-chat-hide"){ lsSetRaw("meinote.portal.chatbubblehidden", d.hidden?"1":""); signalChat(); }
   else if(d.type==="meinote-feedback") submitFeedback(d);
+  else if(d.type==="meinote-games"){ try{ gOpen(d.view==="leaderboard"?"leaderboard":"lobby", d.game||""); }catch(x){} }
 });
+/* ---------- backgrounds: a see-through picture over any design (admin sets it, agents see it) ---------- */
+var REPO_RAW=(CFG.versionsRaw||"").replace(/versions\.json(\?.*)?$/,""), REPO_API=(CFG.versionsApi||"").replace(/versions\.json$/,"");
+var BG_DEF={op:18, zoom:100, x:50, y:50, fit:"cover", hideFlowers:false};
+var bgConf=null, bgWork=null, bgPending={}, bgAppliedSig="";
+async function loadBackgrounds(fresh){
+  var j=null;
+  if(fresh && ghAuth()){ try{ var g=await fetch(REPO_API+"backgrounds.json?ref="+encodeURIComponent(CFG.announceBranch||"main"),{headers:ghAuth(),cache:"no-store"}); if(g.ok){ var x=await g.json(); j=JSON.parse(b64dec(x.content)); } }catch(e){} }
+  if(!j){ try{ var r=await tfetch(REPO_RAW+"backgrounds.json?_="+Date.now(),{cache:"no-store"},8000); if(r.ok) j=await r.json(); }catch(e){} }
+  if(!j){ j=jget("meinote.portal.bgconf",null); } else jset("meinote.portal.bgconf",j);
+  bgConf=(j&&j.designs)?j:{designs:{}}; return bgConf;
+}
+function bgFor(designKey){ var d=(bgConf&&bgConf.designs)||{}; return d[designKey]||d["*"]||null; }
+function bgCss(c,src){                     // the layer's look, shared by the preview and MeiNote
+  var size=c.fit==="contain"?"contain":(c.fit==="tile"?(Math.max(40,Math.round(320*c.zoom/100))+"px auto"):"cover");
+  var scale=c.fit==="tile"?1:c.zoom/100;
+  return "background-image:url('"+src+"');background-size:"+size+";background-repeat:"+(c.fit==="tile"?"repeat":"no-repeat")+";background-position:"+c.x+"% "+c.y+"%;"+
+         "opacity:"+(c.op/100)+";transform:scale("+scale+");transform-origin:"+c.x+"% "+c.y+"%;";
+}
+async function bgImageSrc(path){          // cached copy first (instant + works offline), else the live file
+  if(!path) return "";
+  var cache=jget("meinote.portal.bgimg",{}); if(cache[path]) return cache[path];
+  var url=REPO_RAW+path;
+  try{ var r=await tfetch(url,{cache:"force-cache"},12000); if(r.ok){ var bl=await r.blob(); var data=await new Promise(function(res){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.readAsDataURL(bl); });
+    if(String(data).length<1800000){ cache={}; cache[path]=data; jset("meinote.portal.bgimg",cache); } return data; } }catch(e){}
+  return url;
+}
+async function applyBackground(){         // into the agent's MeiNote frame
+  try{
+    if(!curUser) return; var c=bgFor((curUser.design)||"standard");
+    var d=$("meiFrame").contentWindow&&$("meiFrame").contentWindow.document; if(!d||!d.body) return;
+    var sig=JSON.stringify(c||null); 
+    var old=d.getElementById("meiBgLayer"), st=d.getElementById("meiBgStyle");
+    if(!c||!c.img){ if(old) old.remove(); if(st) st.remove(); bgAppliedSig=sig; return; }
+    var src=await bgImageSrc(c.img); c=Object.assign({},BG_DEF,c);
+    if(!st){ st=d.createElement("style"); st.id="meiBgStyle"; d.head.appendChild(st); }
+    st.textContent="#meiBgLayer{position:fixed;inset:0;z-index:45;pointer-events:none;"+bgCss(c,src)+"}"+(c.hideFlowers?".mei-tulips{display:none!important}":"");
+    if(!old){ old=d.createElement("div"); old.id="meiBgLayer"; old.setAttribute("aria-hidden","true"); d.body.appendChild(old); }
+    bgAppliedSig=sig;
+  }catch(e){}
+}
+async function refreshBackground(){ await loadBackgrounds(false); var c=bgFor((curUser&&curUser.design)||"standard"); if(JSON.stringify(c||null)!==bgAppliedSig) applyBackground(); }
+
+/* admin screen */
+function bgTargets(){ var o=[["*","All designs (default)"],["standard","Standard (by schedule)"]]; Object.keys(DESIGNS).forEach(function(k){ if(k!=="standard") o.push([k,DESIGNS[k]]); }); return o; }
+async function openBackgrounds(){
+  show("screen-bg"); $("bgMsg").className="msg"; $("bgMsg").textContent="Loading…";
+  await loadVersions(); await loadBackgrounds(true);
+  bgWork=JSON.parse(JSON.stringify(bgConf)); bgPending={};
+  var sel=$("bgTarget"), cur=sel.value||"*"; sel.innerHTML=bgTargets().map(function(t){ return '<option value="'+esc(t[0])+'">'+esc(t[1])+((bgWork.designs[t[0]]||{}).img?" 🖼️":"")+'</option>'; }).join(""); sel.value=cur;
+  $("bgMsg").textContent=""; bgLoadForm();
+}
+function bgCurrent(){ var k=$("bgTarget").value; return bgWork.designs[k]=bgWork.designs[k]||Object.assign({},BG_DEF); }
+function bgLoadForm(){
+  var k=$("bgTarget").value, c=Object.assign({},BG_DEF,bgWork.designs[k]||{});
+  $("bgOp").value=c.op; $("bgZoom").value=c.zoom; $("bgX").value=c.x; $("bgY").value=c.y; $("bgFit").value=c.fit; $("bgHideFlowers").checked=!!c.hideFlowers; $("bgFile").value="";
+  var has=bgPending[k]||(bgWork.designs[k]||{}).img;
+  $("bgFileInfo").textContent=bgPending[k]?"New picture ready — press Save.":(has?"Picture set. Choose another file to replace it.":(k!=="*"&&(bgWork.designs["*"]||{}).img?"Uses the “All designs” picture unless you choose one here.":"No picture set for this design."));
+  bgPreview();
+}
+function bgReadForm(){ var c=bgCurrent(); c.op=+$("bgOp").value; c.zoom=+$("bgZoom").value; c.x=+$("bgX").value; c.y=+$("bgY").value; c.fit=$("bgFit").value; c.hideFlowers=$("bgHideFlowers").checked; bgPreview(); }
+async function bgPreview(){
+  var k=$("bgTarget").value, c=Object.assign({},BG_DEF,bgWork.designs[k]||{}), lay=$("bgPrevLayer");
+  $("bgOpV").textContent=c.op+"%"; $("bgZoomV").textContent=c.zoom+"%"; $("bgXV").textContent=c.x+"%"; $("bgYV").textContent=c.y+"%";
+  var src=(bgPending[k]&&bgPending[k].data)||((bgWork.designs[k]||{}).img?await bgImageSrc(bgWork.designs[k].img):"");
+  if(!src&&k!=="*"&&(bgWork.designs["*"]||{}).img){ c=Object.assign({},BG_DEF,bgWork.designs["*"]); src=await bgImageSrc(c.img); }
+  lay.style.cssText=src?bgCss(c,src):"";
+}
+function bgShrink(file){                  // resize in the browser so agents download a light file
+  return new Promise(function(res,rej){
+    var fr=new FileReader(); fr.onerror=rej; fr.onload=function(){ var img=new Image(); img.onerror=rej; img.onload=function(){
+      var max=1920, w=img.naturalWidth, h=img.naturalHeight, s=Math.min(1,max/Math.max(w,h)); w=Math.round(w*s); h=Math.round(h*s);
+      var cv=document.createElement("canvas"); cv.width=w; cv.height=h; var cx=cv.getContext("2d"); cx.drawImage(img,0,0,w,h);
+      var png=/png|gif|webp/i.test(file.type), data=cv.toDataURL(png?"image/png":"image/jpeg",.86);
+      if(png && data.length>900000) data=cv.toDataURL("image/jpeg",.86), png=false;     // big transparent images become JPEG
+      res({data:data, ext:png?"png":"jpg", w:w, h:h}); }; img.src=fr.result; }; fr.readAsDataURL(file); });
+}
+async function ghPutFile(path,b64,msg){
+  var auth=ghAuth(); if(!auth) return {ok:false,err:"Enter your passcode in Settings first."};
+  var sha=null; try{ var g=await fetch(REPO_API+path+"?ref="+encodeURIComponent(CFG.announceBranch||"main"),{headers:auth,cache:"no-store"}); if(g.ok) sha=(await g.json()).sha; }catch(e){}
+  var body={message:msg, content:b64, branch:CFG.announceBranch||"main"}; if(sha) body.sha=sha;
+  try{ var put=await fetch(REPO_API+path,{method:"PUT",headers:auth,body:JSON.stringify(body)}); return put.ok?{ok:true}:{ok:false,err:"The server refused (HTTP "+put.status+")."}; }catch(e){ return {ok:false,err:"Couldn't reach the server."}; }
+}
+async function bgSave(){
+  var m=$("bgMsg"); m.className="msg"; m.textContent="Saving…"; $("bgSave").disabled=true;
+  try{
+    for(var k in bgPending){ var p=bgPending[k], path="bg/"+k.replace(/[^a-z0-9_-]/gi,"_").replace(/^_$/,"all")+"-"+Date.now()+"."+p.ext;
+      var up=await ghPutFile(path,p.data.split(",")[1],"Background picture for "+k); if(!up.ok){ m.className="msg err"; m.textContent=up.err; return; }
+      var cache=jget("meinote.portal.bgimg",{}); if(p.data.length<1800000){ cache={}; cache[path]=p.data; jset("meinote.portal.bgimg",cache); }
+      bgCurrent0(k).img=path; }
+    bgWork.ts=Date.now();
+    var r=await ghPutFile("backgrounds.json",b64enc(JSON.stringify(bgWork,null,1)),"Update backgrounds"); if(!r.ok){ m.className="msg err"; m.textContent=r.err; return; }
+    bgPending={}; bgConf=JSON.parse(JSON.stringify(bgWork)); jset("meinote.portal.bgconf",bgConf);
+    m.className="msg ok"; m.textContent="Saved. Agents see it within a couple of minutes (or when they reopen MeiNote)."; openBackgroundsKeep();
+  } finally { $("bgSave").disabled=false; }
+}
+function bgCurrent0(k){ return bgWork.designs[k]=bgWork.designs[k]||Object.assign({},BG_DEF); }
+function openBackgroundsKeep(){ var sel=$("bgTarget"), v=sel.value; [].forEach.call(sel.options,function(o){ var t=bgTargets().find(function(x){return x[0]===o.value;}); if(t) o.textContent=t[1]+((bgWork.designs[o.value]||{}).img?" 🖼️":""); }); sel.value=v; bgLoadForm(); }
+$("bgTarget").onchange=bgLoadForm;
+["bgOp","bgZoom","bgX","bgY"].forEach(function(id){ $(id).addEventListener("input",bgReadForm); });
+$("bgFit").onchange=bgReadForm; $("bgHideFlowers").onchange=bgReadForm;
+$("bgFile").onchange=async function(){ var f=this.files&&this.files[0]; if(!f) return; var m=$("bgMsg");
+  if(!/^image\//.test(f.type)){ m.className="msg err"; m.textContent="Pick an image file."; return; }
+  m.className="msg"; m.textContent="Preparing the picture…";
+  try{ var r=await bgShrink(f); bgPending[$("bgTarget").value]=r; bgCurrent(); m.textContent="Picture ready ("+r.w+"×"+r.h+", about "+Math.round(r.data.length*0.75/1024)+" KB). Adjust it, then Save."; bgLoadForm(); }
+  catch(e){ m.className="msg err"; m.textContent="Couldn't read that picture."; } };
+$("bgReset").onclick=function(){ var c=bgCurrent(); c.zoom=100; c.x=50; c.y=50; bgLoadForm(); };
+$("bgRemove").onclick=function(){ var k=$("bgTarget").value; delete bgWork.designs[k]; delete bgPending[k]; bgLoadForm(); $("bgMsg").className="msg"; $("bgMsg").textContent="Removed — press Save to apply."; };
+$("bgSave").onclick=bgSave;
+$("bgBack").onclick=function(){ if(adminFromAgent) backToMei(); else enterAdmin(); };
+
 /* ---------- feedback (agent sends -> admin reviews in the dashboard) ---------- */
 async function submitFeedback(d){
   var tok=await loadChatToken();
@@ -1006,6 +1138,440 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ if(!$("ch
   else if(s&&s.eid){ var u=jget(LS_USERS,{})[s.eid.toLowerCase()]; if(u) enterMei(u); else show("screen-auth"); }
   else show("screen-auth");
 })();
+/* ===== GAMES START ===== */
+/* MeiNote hidden games: Chess, Dama (Filipino checkers) and Tic-tac-toe between agents, plus a leaderboard.
+   Opened only from MeiNote's search box (keywords like "chess", "dama", "games", "leaderboard").
+   State lives in the chat repo:  g/<id>.json (a game), gi/<hash>.json (each player's game list), lb.json (leaderboard).
+   Source of truth: games.src.js  ->  injected into portal.tpl.html by build/inject_games.py. */
+
+/* ---------- rules (pure functions; tested on their own) ---------- */
+var GAMES_ENGINE=(function(){
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  /* ----- CHESS ----- board[0..63], index = row*8+col, row 0 = rank 8. White = uppercase. */
+  var N8=[-17,-15,-10,-6,6,10,15,17], KD=[-9,-8,-7,-1,1,7,8,9], RD=[-8,-1,1,8], BD=[-9,-7,7,9];
+  function rc(i){ return [i>>3,i&7]; }
+  function onb(r,c){ return r>=0&&r<8&&c>=0&&c<8; }
+  function isW(p){ return p&&p===p.toUpperCase(); }
+  function side(p){ return p? (isW(p)?"w":"b") : ""; }
+  function chessInit(){
+    var b="rnbqkbnrpppppppp"+"".padEnd(32,".")+"PPPPPPPPRNBQKBNR";
+    return {b:b.split("").map(function(x){return x==="."?"":x;}), t:"w", c:"KQkq", ep:-1, h:0, n:1};
+  }
+  function attacked(b,sq,by){   // is square sq attacked by side "w"/"b"?
+    var r=sq>>3,c=sq&7,i,p,rr,cc,d;
+    var pawn=by==="w"?"P":"p", pr=by==="w"?r+1:r-1;
+    for(d of [-1,1]){ cc=c+d; if(onb(pr,cc)&&b[pr*8+cc]===pawn) return true; }
+    var kn=by==="w"?"N":"n";
+    for(d of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){ rr=r+d[0];cc=c+d[1]; if(onb(rr,cc)&&b[rr*8+cc]===kn) return true; }
+    var kg=by==="w"?"K":"k";
+    for(d of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]){ rr=r+d[0];cc=c+d[1]; if(onb(rr,cc)&&b[rr*8+cc]===kg) return true; }
+    var rq=by==="w"?["R","Q"]:["r","q"], bq=by==="w"?["B","Q"]:["b","q"];
+    for(d of [[-1,0],[1,0],[0,-1],[0,1]]){ rr=r+d[0];cc=c+d[1]; while(onb(rr,cc)){ p=b[rr*8+cc]; if(p){ if(rq.indexOf(p)>=0) return true; break; } rr+=d[0];cc+=d[1]; } }
+    for(d of [[-1,-1],[-1,1],[1,-1],[1,1]]){ rr=r+d[0];cc=c+d[1]; while(onb(rr,cc)){ p=b[rr*8+cc]; if(p){ if(bq.indexOf(p)>=0) return true; break; } rr+=d[0];cc+=d[1]; } }
+    return false;
+  }
+  function kingSq(b,s){ var k=s==="w"?"K":"k"; return b.indexOf(k); }
+  function pseudo(st){
+    var b=st.b,s=st.t,out=[],i,p,r,c,rr,cc,d,t;
+    for(i=0;i<64;i++){ p=b[i]; if(!p||side(p)!==s) continue; r=i>>3;c=i&7; var u=p.toUpperCase();
+      if(u==="P"){ var dir=s==="w"?-1:1, start=s==="w"?6:1, last=s==="w"?0:7;
+        rr=r+dir; if(onb(rr,c)&&!b[rr*8+c]){ add(i,rr*8+c,rr===last);
+          if(r===start&&!b[(r+2*dir)*8+c]) out.push({f:i,t:(r+2*dir)*8+c}); }
+        for(d of [-1,1]){ cc=c+d; if(!onb(rr,cc)) continue; t=rr*8+cc;
+          if((b[t]&&side(b[t])!==s)||t===st.ep) add(i,t,rr===last); }
+      } else if(u==="N"){ for(d of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){ rr=r+d[0];cc=c+d[1]; if(onb(rr,cc)&&side(b[rr*8+cc])!==s) out.push({f:i,t:rr*8+cc}); } }
+      else if(u==="K"){ for(d of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]){ rr=r+d[0];cc=c+d[1]; if(onb(rr,cc)&&side(b[rr*8+cc])!==s) out.push({f:i,t:rr*8+cc}); }
+        var o=s==="w"?"b":"w", home=s==="w"?60:4;
+        if(i===home&&!attacked(b,home,o)){
+          if(st.c.indexOf(s==="w"?"K":"k")>=0&&!b[home+1]&&!b[home+2]&&!attacked(b,home+1,o)&&!attacked(b,home+2,o)) out.push({f:i,t:home+2});
+          if(st.c.indexOf(s==="w"?"Q":"q")>=0&&!b[home-1]&&!b[home-2]&&!b[home-3]&&!attacked(b,home-1,o)&&!attacked(b,home-2,o)) out.push({f:i,t:home-2}); }
+      } else { var dirs=u==="R"?[[-1,0],[1,0],[0,-1],[0,1]]:u==="B"?[[-1,-1],[-1,1],[1,-1],[1,1]]:[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+        for(d of dirs){ rr=r+d[0];cc=c+d[1]; while(onb(rr,cc)){ t=rr*8+cc; if(!b[t]) out.push({f:i,t:t}); else { if(side(b[t])!==s) out.push({f:i,t:t}); break; } rr+=d[0];cc+=d[1]; } } }
+    }
+    function add(f,t,promo){ if(promo){ ["Q","R","B","N"].forEach(function(q){ out.push({f:f,t:t,p:q}); }); } else out.push({f:f,t:t}); }
+    return out;
+  }
+  function chessApply(st,m){
+    var n=clone(st), b=n.b, p=b[m.f], s=side(p), u=p.toUpperCase(), cap=b[m.t];
+    if(u==="P"&&m.t===st.ep&&!cap){ var cs=s==="w"?m.t+8:m.t-8; b[cs]=""; cap="p"; }
+    b[m.t]=p; b[m.f]="";
+    if(u==="P"&&((m.t>>3)===0||(m.t>>3)===7)){ var q=(m.p||"Q"); b[m.t]=s==="w"?q.toUpperCase():q.toLowerCase(); }
+    if(u==="K"&&Math.abs(m.t-m.f)===2){ if(m.t>m.f){ b[m.f+1]=b[m.f+3]; b[m.f+3]=""; } else { b[m.f-1]=b[m.f-4]; b[m.f-4]=""; } }
+    var c=n.c;
+    if(u==="K") c=c.replace(s==="w"?/[KQ]/g:/[kq]/g,"");
+    [[63,"K"],[56,"Q"],[7,"k"],[0,"q"]].forEach(function(x){ if(m.f===x[0]||m.t===x[0]) c=c.replace(x[1],""); });
+    n.c=c; n.ep=(u==="P"&&Math.abs(m.t-m.f)===16)?(m.f+m.t)/2:-1;
+    n.h=(u==="P"||cap)?0:n.h+1; if(s==="b") n.n++; n.t=s==="w"?"b":"w";
+    return n;
+  }
+  function chessMoves(st){ return pseudo(st).filter(function(m){ var n=chessApply(st,m); return !attacked(n.b,kingSq(n.b,st.t),n.t); }); }
+  function chessResult(st){
+    if(chessMoves(st).length===0){
+      var inCheck=attacked(st.b,kingSq(st.b,st.t),st.t==="w"?"b":"w");
+      return inCheck?{winner:st.t==="w"?1:0, reason:"checkmate"}:{winner:null, reason:"stalemate"};
+    }
+    var rest=st.b.filter(function(p){ return p&&p.toUpperCase()!=="K"; });
+    if(rest.length===0||(rest.length===1&&/[NBnb]/.test(rest[0]))) return {winner:null, reason:"insufficient material"};
+    if(st.h>=100) return {winner:null, reason:"50-move rule"};
+    return null;
+  }
+  function chessInCheck(st){ return attacked(st.b,kingSq(st.b,st.t),st.t==="w"?"b":"w"); }
+
+  /* ----- DAMA (Filipino checkers) -----  8x8, dark squares; men move forward, capture both ways;
+     capturing is compulsory and multi-jumps continue; kings ("dama") fly along diagonals. White moves first. */
+  function damaInit(){ var b=new Array(64).fill(""); for(var i=0;i<64;i++){ var r=i>>3,c=i&7; if((r+c)%2===1){ if(r<3) b[i]="b"; else if(r>4) b[i]="w"; } } return {b:b,t:"w",chain:-1,quiet:0}; }
+  function dside(p){ return p? p.toLowerCase() : ""; }
+  function caps(st,i){
+    var b=st.b,p=b[i],s=dside(p),king=p===p.toUpperCase(),out=[],r=i>>3,c=i&7,d,rr,cc;
+    for(d of [[-1,-1],[-1,1],[1,-1],[1,1]]){
+      if(!king){ rr=r+d[0];cc=c+d[1]; var r2=r+2*d[0],c2=c+2*d[1];
+        if(onb(r2,c2)&&b[rr*8+cc]&&dside(b[rr*8+cc])!==s&&!b[r2*8+c2]) out.push({f:i,t:r2*8+c2,x:rr*8+cc});
+      } else { rr=r+d[0];cc=c+d[1]; while(onb(rr,cc)&&!b[rr*8+cc]){ rr+=d[0];cc+=d[1]; }
+        if(onb(rr,cc)&&dside(b[rr*8+cc])!==s){ var xr=rr,xc=cc; rr+=d[0];cc+=d[1];
+          while(onb(rr,cc)&&!b[rr*8+cc]){ out.push({f:i,t:rr*8+cc,x:xr*8+xc}); rr+=d[0];cc+=d[1]; } } }
+    }
+    return out;
+  }
+  function damaMoves(st){
+    var b=st.b,s=st.t,all=[],i;
+    if(st.chain>=0) return caps(st,st.chain);
+    for(i=0;i<64;i++) if(b[i]&&dside(b[i])===s) all=all.concat(caps(st,i));
+    if(all.length) return all;                                   // capture is compulsory
+    for(i=0;i<64;i++){ var p=b[i]; if(!p||dside(p)!==s) continue; var r=i>>3,c=i&7,king=p===p.toUpperCase(),d,rr,cc;
+      var dirs=king?[[-1,-1],[-1,1],[1,-1],[1,1]]:(s==="w"?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]);
+      for(d of dirs){ rr=r+d[0];cc=c+d[1]; while(onb(rr,cc)&&!b[rr*8+cc]){ all.push({f:i,t:rr*8+cc}); if(!king) break; rr+=d[0];cc+=d[1]; } } }
+    return all;
+  }
+  function damaApply(st,m){
+    var n=clone(st),b=n.b,p=b[m.f],s=dside(p);
+    b[m.t]=p; b[m.f]=""; var promoted=false;
+    if(m.x!=null&&m.x>=0) b[m.x]="";
+    if(p===s&&((s==="w"&&(m.t>>3)===0)||(s==="b"&&(m.t>>3)===7))){ b[m.t]=s.toUpperCase(); promoted=true; }
+    n.quiet=(m.x!=null&&m.x>=0)?0:n.quiet+1;
+    if(m.x!=null&&m.x>=0&&!promoted){ n.chain=m.t; if(caps(n,m.t).length){ return n; } }   // keep jumping with the same piece
+    n.chain=-1; n.t=s==="w"?"b":"w"; return n;
+  }
+  function damaResult(st){
+    var mine=st.b.filter(function(p){ return p&&dside(p)===st.t; }).length;
+    if(!mine||!damaMoves(st).length) return {winner:st.t==="w"?1:0, reason:mine?"no moves left":"all pieces taken"};
+    if(st.quiet>=80) return {winner:null, reason:"no captures in 80 moves"};
+    return null;
+  }
+
+  /* ----- TIC-TAC-TOE ----- */
+  var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function tttInit(){ return {b:new Array(9).fill(""),t:"X"}; }
+  function tttMoves(st){ if(tttResult(st)) return []; var o=[]; st.b.forEach(function(v,i){ if(!v) o.push({f:-1,t:i}); }); return o; }
+  function tttApply(st,m){ var n=clone(st); n.b[m.t]=st.t; n.t=st.t==="X"?"O":"X"; return n; }
+  function tttResult(st){ for(var L of LINES){ var v=st.b[L[0]]; if(v&&v===st.b[L[1]]&&v===st.b[L[2]]) return {winner:v==="X"?0:1, reason:"three in a row", line:L}; }
+    return st.b.every(function(v){return v;})?{winner:null,reason:"board full"}:null; }
+
+  var E={
+    chess:{name:"Chess",icon:"♞",init:chessInit,moves:chessMoves,apply:chessApply,result:chessResult,turn:function(s){return s.t==="w"?0:1;},inCheck:chessInCheck},
+    dama:{name:"Dama",icon:"⛀",init:damaInit,moves:damaMoves,apply:damaApply,result:damaResult,turn:function(s){return s.t==="w"?0:1;}},
+    ttt:{name:"Tic-tac-toe",icon:"⭕",init:tttInit,moves:tttMoves,apply:tttApply,result:tttResult,turn:function(s){return s.t==="X"?0:1;}}
+  };
+  E.same=function(a,b){ return a.f===b.f&&a.t===b.t&&(a.p||"")===(b.p||"")&&((a.x==null?-1:a.x)===(b.x==null?-1:b.x)); };
+  return E;
+})();
+/* ===== ENGINE END ===== */
+
+/* ---------- panel, lobby, board, leaderboard ---------- */
+var G={open:null, view:"lobby", poll:null, sel:-1, busy:false, lastV:-1, dir:null, dirAt:0, idx:{}, promo:null};
+function gEl(id){ return document.getElementById(id); }
+function gMe(){ return (CHAT&&CHAT.eid)?String(CHAT.eid):""; }
+function gMeK(){ return gMe().toLowerCase(); }
+function gRand(){ return Array.from(crypto.getRandomValues(new Uint8Array(8))).map(function(x){return x.toString(16).padStart(2,"0");}).join(""); }
+async function gIdxPath(eid){ return "gi/"+(await chatHash("games:"+String(eid).toLowerCase()))+".json"; }
+function gNick(eid,game){ var k=String(eid||"").toLowerCase(); return (game&&game.nick&&game.nick[k])||nickMap[k]||String(eid||"?"); }
+
+(function gStyle(){
+  var s=document.createElement("style");
+  s.textContent=
+  "#gamePanel{position:fixed;inset:0;z-index:2147483601;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.35)}"+
+  "#gamePanel[hidden]{display:none}"+
+  "#gamePanel .gcard{background:#fff;border-radius:18px;width:min(880px,100%);height:min(680px,94vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}"+
+  "#gamePanel .ghead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(135deg,#0f172a,#4338ca);color:#fff}"+
+  "#gamePanel .ghead b{font-size:16px}#gamePanel .ghead .sp{flex:1}"+
+  "#gamePanel .ghead button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:9px;padding:6px 11px;font-weight:600;cursor:pointer}"+
+  "#gamePanel .gbody{flex:1;overflow:auto;padding:16px;min-height:0}"+
+  ".gsec{border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:12px;background:#f8fafc}"+
+  ".gsec h3{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#475569}"+
+  ".gseg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.gseg button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}"+
+  ".gseg button.on{background:#4338ca;color:#fff;border-color:#4338ca}"+
+  ".grow{display:flex;gap:8px;flex-wrap:wrap}.grow input{flex:1;min-width:160px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font:inherit}"+
+  ".gbtn{border:0;background:#4338ca;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}.gbtn.sec{background:#e2e8f0;color:#334155}.gbtn.red{background:#dc2626}.gbtn:disabled{opacity:.5;cursor:default}"+
+  ".glist{display:flex;flex-direction:column;gap:6px}.gitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:9px 12px;cursor:pointer}"+
+  ".gitem:hover{border-color:#818cf8}.gitem .gi{font-size:22px;width:28px;text-align:center}.gitem .gt{flex:1;min-width:0}.gitem .gs{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e0e7ff;color:#3730a3;white-space:nowrap}"+
+  ".gitem .gs.turn{background:#dcfce7;color:#15803d}.gitem .gs.inv{background:#fef3c7;color:#92400e}.gitem .gs.done{background:#f1f5f9;color:#64748b}"+
+  ".gmsg{font-size:13px;min-height:18px;margin-top:6px}.gmsg.err{color:#b91c1c}.gmsg.ok{color:#15803d}"+
+  ".gplay{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;justify-content:center}"+
+  ".gside{flex:1;min-width:220px;max-width:300px}.gstatus{font-size:18px;font-weight:800;margin:4px 0 10px;color:#0f172a}"+
+  ".gplayers{font-size:14px;color:#334155;line-height:1.7}.gplayers .me{font-weight:800}"+
+  ".gmoves{max-height:180px;overflow:auto;font:12px ui-monospace,Menlo,monospace;color:#475569;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin-top:10px}"+
+  ".gboard{display:grid;grid-template-columns:repeat(8,1fr);width:min(440px,86vw);aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.25);user-select:none}"+
+  ".gsq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:min(42px,8.4vw);line-height:1}"+
+  ".gsq.l{background:#f0d9b5}.gsq.d{background:#b58863}.gsq.dm.l{background:#f3e6c8}.gsq.dm.d{background:#5f8a4a}"+
+  ".gsq.sel{box-shadow:inset 0 0 0 4px #4338ca}.gsq.last{box-shadow:inset 0 0 0 999px rgba(250,204,21,.35)}.gsq.chk{box-shadow:inset 0 0 0 999px rgba(239,68,68,.55)}"+
+  ".gsq .dot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(67,56,202,.55)}.gsq .ring{position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 0 5px rgba(67,56,202,.55)}"+
+  ".gsq .co{position:absolute;font:600 9px Inter,sans-serif;opacity:.55;left:3px;bottom:2px}"+
+  ".pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 3px #000}.pb{color:#111;text-shadow:0 0 1px #fff}"+
+  ".disc{width:76%;height:76%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(20px,4vw)}"+
+  ".disc.w{background:radial-gradient(circle at 35% 30%,#fff,#e7dcc2);box-shadow:0 3px 0 #b9a77e,0 4px 8px rgba(0,0,0,.35)}"+
+  ".disc.b{background:radial-gradient(circle at 35% 30%,#5b4636,#1f1611);box-shadow:0 3px 0 #000,0 4px 8px rgba(0,0,0,.45)}"+
+  ".tttb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(330px,80vw);aspect-ratio:1}"+
+  ".tttc{background:#eef2ff;border-radius:14px;display:flex;align-items:center;justify-content:center;font:900 min(64px,14vw) Inter,sans-serif;cursor:pointer;color:#4338ca}"+
+  ".tttc.o{color:#db2777}.tttc.win{background:#dcfce7}"+
+  ".gpromo{position:absolute;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;gap:8px;z-index:3}"+
+  ".gpromo button{font-size:40px;width:64px;height:64px;border-radius:14px;border:0;background:#fff;cursor:pointer}"+
+  ".glb{width:100%;border-collapse:collapse;font-size:14px}.glb th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748b;padding:8px;border-bottom:2px solid #e2e8f0}"+
+  ".glb td{padding:9px 8px;border-bottom:1px solid #eef2f7}.glb tr.me td{background:#eef2ff;font-weight:700}.glb .rk{font-weight:800;width:44px}"+
+  ".bub .gjoin{display:inline-block;margin-top:6px;border:0;background:#4338ca;color:#fff;border-radius:8px;padding:5px 12px;font-weight:700;cursor:pointer}";
+  document.head.appendChild(s);
+  var p=document.createElement("div"); p.id="gamePanel"; p.hidden=true;
+  p.innerHTML='<div class="gcard"><div class="ghead"><b id="gTitle">🎮 MeiNote Games</b><span class="sp"></span><button type="button" id="gLobbyBtn">Games</button><button type="button" id="gClose" aria-label="Close">✕</button></div><div class="gbody" id="gBody"></div></div>';
+  document.body.appendChild(p);
+  p.addEventListener("mousedown",function(e){ if(e.target===p) gClose(); });
+  gEl("gClose").onclick=gClose; gEl("gLobbyBtn").onclick=function(){ gShowLobby(); };
+})();
+
+function gClose(){ gEl("gamePanel").hidden=true; G.open=null; clearInterval(G.poll); G.poll=null; }
+async function gEnsure(){
+  if(!gMe()){ return "Sign in to MeiNote first."; }
+  if(!(await loadChatToken())) return "Games use MeiNote messaging, which isn't set up yet — ask your admin.";
+  return "";
+}
+async function gOpen(view,arg){
+  gEl("gamePanel").hidden=false;
+  var err=await gEnsure(); if(err){ gEl("gBody").innerHTML='<p class="gmsg err">'+esc(err)+'</p>'; return; }
+  if(view==="leaderboard") return gShowLeaderboard(arg);
+  if(view==="game"&&arg) return gShowGame(arg);
+  return gShowLobby(arg);
+}
+async function gDirectory(){
+  if(G.dir&&Date.now()-G.dirAt<600000) return G.dir;
+  try{ await loadDirectory(); }catch(e){}
+  G.dir=Object.keys(nickMap||{}); G.dirAt=Date.now(); return G.dir;
+}
+
+/* ----- lobby ----- */
+async function gShowLobby(kind){
+  clearInterval(G.poll); G.open=null; G.view="lobby"; gEl("gTitle").textContent="🎮 MeiNote Games";
+  var k=kind&&GAMES_ENGINE[kind]?kind:(G.kind||"chess"); G.kind=k;
+  gEl("gBody").innerHTML=
+    '<div class="gsec"><h3>Challenge someone</h3>'+
+      '<div class="gseg" id="gKinds">'+["chess","dama","ttt"].map(function(x){ var e=GAMES_ENGINE[x]; return '<button type="button" data-k="'+x+'" class="'+(x===k?'on':'')+'">'+e.icon+' '+e.name+'</button>'; }).join("")+'</div>'+
+      '<div class="grow"><input id="gOpp" list="gPeople" placeholder="Opponent\'s EID or nickname" autocomplete="off"><datalist id="gPeople"></datalist><button type="button" class="gbtn" id="gChallenge">Send challenge</button></div>'+
+      '<p class="gmsg" id="gLobbyMsg"></p>'+
+      '<p style="margin:4px 0 0;font-size:12px;color:#64748b">They get a chat message with a ▶ Play button. Dama = Filipino checkers: captures are compulsory, keep jumping when you can, and kings fly along the diagonals.</p></div>'+
+    '<div class="gsec"><h3>Your games</h3><div class="glist" id="gList"><p style="color:#64748b;font-size:13px">Loading…</p></div></div>';
+  [].forEach.call(gEl("gKinds").querySelectorAll("button"),function(b){ b.onclick=function(){ G.kind=b.dataset.k; [].forEach.call(gEl("gKinds").querySelectorAll("button"),function(x){ x.classList.toggle("on",x===b); }); }; });
+  gEl("gChallenge").onclick=gChallenge;
+  gEl("gOpp").addEventListener("keydown",function(e){ if(e.key==="Enter") gChallenge(); });
+  gDirectory().then(function(list){ var dl=gEl("gPeople"); if(!dl) return; dl.innerHTML=list.filter(function(e){ return e!==gMeK(); }).map(function(e){ return '<option value="'+esc(e)+'">'+esc(nickMap[e]||"")+'</option>'; }).join(""); });
+  await gRenderList();
+  G.poll=setInterval(function(){ if(G.view==="lobby"&&!gEl("gamePanel").hidden) gRenderList(); }, 6000);
+}
+async function gRenderList(){
+  var box=gEl("gList"); if(!box) return;
+  var idx=await chatRawJson(await gIdxPath(gMe())); var games=(idx&&idx.games)||{};
+  var ids=Object.keys(games).sort(function(a,b){ return (games[b].ts||0)-(games[a].ts||0); }).slice(0,20);
+  if(!ids.length){ box.innerHTML='<p style="color:#64748b;font-size:13px">No games yet. Challenge someone above!</p>'; return; }
+  var live=await Promise.all(ids.map(function(id){ return games[id].status==="done"||games[id].status==="declined"?Promise.resolve(null):chatRawJson("g/"+id+".json"); }));
+  box.innerHTML=ids.map(function(id,i){
+    var m=games[id], g=live[i], e=GAMES_ENGINE[m.kind]||{icon:"🎮",name:m.kind}, opp=m.opp, st, cls="";
+    if(g){ var mi=g.p.map(function(x){return String(x).toLowerCase();}).indexOf(gMeK());
+      if(g.status==="invited"){ st=mi===1?"Invitation — tap to accept":"Waiting for them to accept"; cls="inv"; }
+      else if(g.status==="active"){ var t=GAMES_ENGINE[g.kind].turn(g.state); st=t===mi?"Your turn":"Their turn"; cls=t===mi?"turn":""; }
+      else st=gResultText(g,mi), cls="done";
+    } else { st=m.result||(m.status==="declined"?"Declined":"Finished"); cls="done"; }
+    return '<div class="gitem" data-g="'+esc(id)+'"><span class="gi">'+e.icon+'</span><span class="gt"><b>'+esc(e.name)+'</b> vs '+esc(gNick(opp,g))+'<br><span style="font-size:12px;color:#64748b">'+new Date(m.ts||0).toLocaleString()+'</span></span><span class="gs '+cls+'">'+esc(st)+'</span></div>';
+  }).join("");
+  [].forEach.call(box.querySelectorAll("[data-g]"),function(el){ el.onclick=function(){ gShowGame(el.dataset.g); }; });
+}
+function gResultText(g,mi){
+  if(g.status==="declined") return "Declined";
+  var r=g.result||{}; if(r.winner==null) return "Draw";
+  return r.winner===mi?"You won":"You lost";
+}
+async function gChallenge(){
+  var msg=gEl("gLobbyMsg"), raw=(gEl("gOpp").value||"").trim(); msg.className="gmsg";
+  if(!raw){ msg.className="gmsg err"; msg.textContent="Type your opponent's EID."; return; }
+  var opp=raw; var lower=raw.toLowerCase();
+  if(!nickMap[lower]){ var hit=Object.keys(nickMap).filter(function(e){ return (nickMap[e]||"").toLowerCase()===lower; }); if(hit.length===1) opp=hit[0]; }
+  if(opp.toLowerCase()===gMeK()){ msg.className="gmsg err"; msg.textContent="Pick someone else — you can't play yourself."; return; }
+  if(!/^[A-Za-z0-9._-]{3,}$/.test(opp)){ msg.className="gmsg err"; msg.textContent="That doesn't look like an EID."; return; }
+  gEl("gChallenge").disabled=true; msg.textContent="Sending challenge…";
+  var kind=G.kind||"chess", id=gRand(), me=gMe(), now=Date.now(), nick={};
+  nick[gMeK()]=(curUser&&curUser.nick)||""; nick[opp.toLowerCase()]=nickMap[opp.toLowerCase()]||"";
+  var game={id:id,kind:kind,p:[me,opp],nick:nick,state:GAMES_ENGINE[kind].init(),v:0,status:"invited",moves:[],ts:now,updated:now};
+  var ok=await chatPutRetry("g/"+id+".json",function(o){ Object.assign(o,game); },"game "+kind);
+  if(!ok){ msg.className="gmsg err"; msg.textContent="Couldn't create the game — try again."; gEl("gChallenge").disabled=false; return; }
+  await Promise.all([gIndex(me,id,{kind:kind,opp:opp,ts:now,status:"invited"}), gIndex(opp,id,{kind:kind,opp:me,ts:now,status:"invited"})]);
+  var text="🎮 I challenged you to "+GAMES_ENGINE[kind].name+"! [[game:"+id+"]]";
+  try{ await chatWrite(opp,{id:"m"+now+Math.random().toString(36).slice(2,6),from:me,to:opp,text:text,ts:now}); }catch(e){}
+  gEl("gChallenge").disabled=false; msg.className="gmsg ok"; msg.textContent="Challenge sent to "+gNick(opp)+"! It starts when they accept.";
+  gShowGame(id);
+}
+function gIndex(eid,id,entry){ return gIdxPath(eid).then(function(p){ return chatPutRetry(p,function(o){ o.games=o.games||{}; o.games[id]=Object.assign(o.games[id]||{},entry); var ks=Object.keys(o.games); if(ks.length>60){ ks.sort(function(a,b){return (o.games[a].ts||0)-(o.games[b].ts||0);}).slice(0,ks.length-60).forEach(function(k){ delete o.games[k]; }); } },"games"); }); }
+
+/* ----- a game ----- */
+async function gShowGame(id){
+  clearInterval(G.poll); G.view="game"; G.sel=-1; G.promo=null; G.lastV=-1;
+  gEl("gamePanel").hidden=false; gEl("gBody").innerHTML='<p style="color:#64748b">Loading game…</p>';
+  var g=await chatRawJson("g/"+id+".json"); if(!g&&(await loadChatToken())){ var r=await chatApiGet("g/"+id+".json"); g=r&&r.json; }
+  if(!g){ gEl("gBody").innerHTML='<p class="gmsg err">That game couldn\'t be found.</p>'; return; }
+  G.open=g; gRenderGame();
+  G.poll=setInterval(gPoll, 2500);
+}
+async function gPoll(){
+  if(!G.open||gEl("gamePanel").hidden||G.busy) return;
+  var g=await chatRawJson("g/"+G.open.id+".json");
+  if(g&&g.id===G.open.id&&((g.v||0)>(G.open.v||0)||g.status!==G.open.status)){ G.open=g; G.sel=-1; gRenderGame(); if(g.status==="done") gSound(); }
+}
+function gMyIdx(g){ return g.p.map(function(x){return String(x).toLowerCase();}).indexOf(gMeK()); }
+function gRenderGame(){
+  var g=G.open, E=GAMES_ENGINE[g.kind], mi=gMyIdx(g), turn=E.turn(g.state), mine=(g.status==="active"&&turn===mi&&mi>=0);
+  gEl("gTitle").textContent=E.icon+" "+E.name+" · vs "+gNick(g.p[mi===0?1:0],g);
+  var status;
+  if(g.status==="invited") status=mi===1?"You've been challenged!":"Waiting for "+gNick(g.p[1],g)+" to accept…";
+  else if(g.status==="declined") status="Challenge declined.";
+  else if(g.status==="done"){ var r=g.result||{}; status=(r.winner==null?"Draw":(r.winner===mi?"🏆 You won!":(mi<0?gNick(g.p[r.winner],g)+" won":"You lost")))+(r.reason?" — "+r.reason:""); }
+  else status=mine?"Your turn":(mi<0?"Spectating":"Waiting for "+gNick(g.p[turn],g)+"…");
+  if(g.status==="active"&&g.kind==="chess"&&E.inCheck(g.state)) status+=" · Check!";
+  if(g.status==="active"&&g.kind==="dama"&&g.state.chain>=0&&mine) status="Keep jumping!";
+  var labels=g.kind==="chess"?["White","Black"]:g.kind==="dama"?["Light","Dark"]:["X","O"];
+  var side='<div class="gside"><div class="gstatus" id="gStatus">'+esc(status)+'</div>'+
+    '<div class="gplayers">'+g.p.map(function(x,i){ return '<div class="'+(i===mi?'me':'')+'">'+(g.status==="active"&&i===turn?"▶ ":"")+labels[i]+': '+esc(gNick(x,g))+(i===mi?" (you)":"")+'</div>'; }).join("")+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+      (g.status==="invited"&&mi===1?'<button type="button" class="gbtn" id="gAccept">Accept</button><button type="button" class="gbtn sec" id="gDecline">Decline</button>':'')+
+      (g.status==="active"&&mi>=0?'<button type="button" class="gbtn red" id="gResign">Resign</button>':'')+
+      (g.status==="done"&&mi>=0?'<button type="button" class="gbtn" id="gRematch">Rematch</button>':'')+
+      '<button type="button" class="gbtn sec" id="gBack">← Games</button></div>'+
+    '<p class="gmsg" id="gGameMsg"></p>'+
+    (g.moves&&g.moves.length?'<div class="gmoves">'+g.moves.map(function(m,i){ return (i+1)+". "+esc(m); }).join("<br>")+'</div>':'')+'</div>';
+  gEl("gBody").innerHTML='<div class="gplay"><div style="position:relative" id="gBoardWrap">'+gBoardHtml(g,mi,mine)+'</div>'+side+'</div>';
+  var mv=gEl("gBody").querySelector(".gmoves"); if(mv) mv.scrollTop=mv.scrollHeight;
+  gBind(g,mi,mine);
+}
+function gBoardHtml(g,mi,mine){
+  var E=GAMES_ENGINE[g.kind], st=g.state, legal=mine?E.moves(st):[], last=g.last||{};
+  if(g.kind==="ttt"){
+    var res=E.result(st), win=(res&&res.line)||[];
+    return '<div class="tttb">'+st.b.map(function(v,i){ return '<div class="tttc'+(v==="O"?' o':'')+(win.indexOf(i)>=0?' win':'')+'" data-sq="'+i+'">'+(v||"")+'</div>'; }).join("")+'</div>';
+  }
+  var flip=(mi===1), targets={}, from={};
+  legal.forEach(function(m){ from[m.f]=1; if(m.f===G.sel) targets[m.t]=1; });
+  var chk=(g.kind==="chess"&&g.status==="active"&&E.inCheck(st))?st.b.indexOf(st.t==="w"?"K":"k"):-1;
+  var h='<div class="gboard">';
+  for(var vi=0;vi<64;vi++){
+    var i=flip?63-vi:vi, r=i>>3,c=i&7, dark=(r+c)%2===1, p=st.b[i];
+    var cls="gsq "+(dark?"d":"l")+(g.kind==="dama"?" dm":"")+(i===G.sel?" sel":"")+((i===last.f||i===last.t)?" last":"")+(i===chk?" chk":"");
+    var inner="";
+    if(g.kind==="chess"&&p){ var W=p===p.toUpperCase(); inner='<span class="'+(W?'pw':'pb')+'">'+({K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"})[p.toUpperCase()]+'</span>'; }
+    if(g.kind==="dama"&&p){ var w=p.toLowerCase()==="w"; inner='<span class="disc '+(w?'w':'b')+'">'+(p===p.toUpperCase()?'👑':'')+'</span>'; }
+    if(targets[i]) inner+=(p?'<span class="ring"></span>':'<span class="dot"></span>');
+    if((flip?(vi%8===0):(c===0))&&g.kind==="chess") inner+='<span class="co">'+(8-r)+'</span>';
+    h+='<div class="'+cls+'" data-sq="'+i+'">'+inner+'</div>';
+  }
+  return h+'</div>';
+}
+function gBind(g,mi,mine){
+  var b=gEl("gBack"); if(b) b.onclick=function(){ gShowLobby(); };
+  var a=gEl("gAccept"); if(a) a.onclick=function(){ gSetStatus("active"); };
+  var d=gEl("gDecline"); if(d) d.onclick=function(){ gSetStatus("declined"); };
+  var rs=gEl("gResign"); if(rs) rs.onclick=function(){ if(rs.dataset.sure){ gResign(); } else { rs.dataset.sure="1"; rs.textContent="Tap again to resign"; setTimeout(function(){ if(rs){ rs.textContent="Resign"; delete rs.dataset.sure; } },3000); } };
+  var rm=gEl("gRematch"); if(rm) rm.onclick=function(){ G.kind=g.kind; gShowLobby(g.kind); setTimeout(function(){ var o=gEl("gOpp"); if(o){ o.value=g.p[mi===0?1:0]; gChallenge(); } },50); };
+  [].forEach.call(gEl("gBody").querySelectorAll("[data-sq]"),function(el){ el.onclick=function(){ if(mine) gClickSq(+el.dataset.sq); }; });
+}
+function gClickSq(i){
+  var g=G.open, E=GAMES_ENGINE[g.kind], legal=E.moves(g.state);
+  if(g.kind==="ttt"){ var m=legal.find(function(x){return x.t===i;}); if(m) gMove(m); return; }
+  var picks=legal.filter(function(m){ return m.f===G.sel&&m.t===i; });
+  if(picks.length){
+    if(picks.length>1&&g.kind==="chess"){ return gPromo(picks); }
+    return gMove(picks[0]);
+  }
+  if(legal.some(function(m){ return m.f===i; })){ G.sel=i; gRenderGame(); }
+  else if(G.sel>=0){ G.sel=-1; gRenderGame(); }
+  else if(g.kind==="dama"&&legal.length&&legal[0].x!=null){ var gm=gEl("gGameMsg"); if(gm){ gm.className="gmsg err"; gm.textContent="A capture is available — you must take it."; } }
+}
+function gPromo(picks){
+  var w=gEl("gBoardWrap"), white=GAMES_ENGINE.chess.turn(G.open.state)===0, sym={Q:"♛",R:"♜",B:"♝",N:"♞"};
+  var o=document.createElement("div"); o.className="gpromo";
+  o.innerHTML=["Q","R","B","N"].map(function(q){ return '<button type="button" data-q="'+q+'"><span class="'+(white?'pw':'pb')+'">'+sym[q]+'</span></button>'; }).join("");
+  w.appendChild(o);
+  [].forEach.call(o.querySelectorAll("button"),function(b){ b.onclick=function(){ var m=picks.find(function(x){return x.p===b.dataset.q;}); o.remove(); gMove(m); }; });
+}
+function gMoveText(g,m){
+  var f=function(i){ return "abcdefgh"[i&7]+(8-(i>>3)); };
+  if(g.kind==="ttt") return (g.state.t)+" → "+["top-left","top","top-right","left","centre","right","bottom-left","bottom","bottom-right"][m.t];
+  return f(m.f)+(m.x!=null&&m.x>=0?"×":"-")+f(m.t)+(m.p?"="+m.p:"");
+}
+async function gMove(m){
+  if(G.busy) return; G.busy=true;
+  var g=G.open, id=g.id, E=GAMES_ENGINE[g.kind], mi=gMyIdx(g), msg=gEl("gGameMsg");
+  // optimistic local update so the move appears instantly
+  var local=JSON.parse(JSON.stringify(g)); local.state=E.apply(g.state,m); local.v=(g.v||0)+1; local.last={f:m.f,t:m.t}; local.moves=(g.moves||[]).concat([gMoveText(g,m)]);
+  var res=E.result(local.state); if(res){ local.status="done"; local.result=res; }
+  G.open=local; G.sel=-1; gRenderGame();
+  var conflict=false;
+  var ok=await chatPutRetry("g/"+id+".json",function(o){
+    if(!o||o.status!=="active"||(o.v||0)!==(g.v||0)||E.turn(o.state)!==mi||!E.moves(o.state).some(function(x){return GAMES_ENGINE.same(x,m);})){ conflict=true; return false; }
+    o.state=local.state; o.v=local.v; o.last=local.last; o.moves=local.moves; o.updated=Date.now();
+    if(res){ o.status="done"; o.result=res; }
+  },"move");
+  G.busy=false;
+  if(conflict||!ok){ var fresh=await chatRawJson("g/"+id+".json"); if(fresh) G.open=fresh; gRenderGame(); var gm=gEl("gGameMsg"); if(gm){ gm.className="gmsg err"; gm.textContent=conflict?"The board changed — refreshed.":"Couldn't send your move — tap again."; } return; }
+  if(res) gFinish(local);
+}
+async function gSetStatus(s){
+  var g=G.open, mi=gMyIdx(g); if(mi!==1) return;
+  await chatPutRetry("g/"+g.id+".json",function(o){ if(o.status==="invited"){ o.status=s; o.updated=Date.now(); } },"game "+s);
+  if(s==="declined"){ await Promise.all(g.p.map(function(x,i){ return gIndex(x,g.id,{status:"declined",result:"Declined"}); })); }
+  var fresh=await chatRawJson("g/"+g.id+".json"); G.open=fresh||Object.assign(g,{status:s}); if(!fresh) G.open.status=s; gRenderGame();
+}
+async function gResign(){
+  var g=G.open, mi=gMyIdx(g); if(mi<0||g.status!=="active") return;
+  var res={winner:mi===0?1:0, reason:"resigned"};
+  await chatPutRetry("g/"+g.id+".json",function(o){ if(o.status==="active"){ o.status="done"; o.result=res; o.updated=Date.now(); } },"resign");
+  g.status="done"; g.result=res; G.open=g; gRenderGame(); gFinish(g);
+}
+async function gFinish(g){
+  var r=g.result||{};
+  await Promise.all(g.p.map(function(x,i){ return gIndex(x,g.id,{status:"done",result:(r.winner==null?"Draw":(r.winner===i?"Won":"Lost"))}); }));
+  await chatPutRetry("lb.json",function(o){
+    o.players=o.players||{}; o.counted=o.counted||{}; if(o.counted[g.id]) return; o.counted[g.id]=Date.now();
+    g.p.forEach(function(x,i){ var k=String(x).toLowerCase(), pl=o.players[k]=o.players[k]||{eid:x,stats:{}};
+      pl.nick=(g.nick&&g.nick[k])||pl.nick||""; var s=pl.stats[g.kind]=pl.stats[g.kind]||{w:0,l:0,d:0};
+      if(r.winner==null) s.d++; else if(r.winner===i) s.w++; else s.l++; pl.last=Date.now(); });
+  },"leaderboard");
+  gSound();
+}
+function gSound(){ try{ beepTwice(); }catch(e){} }
+
+/* ----- leaderboard (search-only) ----- */
+async function gShowLeaderboard(kind){
+  clearInterval(G.poll); G.open=null; G.view="lb"; gEl("gTitle").textContent="🏆 Games Leaderboard";
+  var k=kind&&(kind==="all"||GAMES_ENGINE[kind])?kind:(G.lbKind||"all"); G.lbKind=k;
+  gEl("gBody").innerHTML='<div class="gseg" id="gLbKinds">'+[["all","🏅 Overall"],["chess","♞ Chess"],["dama","⛀ Dama"],["ttt","⭕ Tic-tac-toe"]].map(function(x){ return '<button type="button" data-k="'+x[0]+'" class="'+(x[0]===k?'on':'')+'">'+x[1]+'</button>'; }).join("")+'</div><div id="gLbBox"><p style="color:#64748b">Loading…</p></div>'+
+    '<p style="font-size:12px;color:#64748b;margin-top:10px">Points: win = 3, draw = 1. Tied players are ordered by wins, then fewer losses.</p>';
+  [].forEach.call(gEl("gLbKinds").querySelectorAll("button"),function(b){ b.onclick=function(){ gShowLeaderboard(b.dataset.k); }; });
+  var lb=await chatRawJson("lb.json"), players=(lb&&lb.players)||{};
+  var rows=Object.keys(players).map(function(key){ var pl=players[key], t={w:0,l:0,d:0};
+    (k==="all"?["chess","dama","ttt"]:[k]).forEach(function(x){ var s=(pl.stats||{})[x]; if(s){ t.w+=s.w||0; t.l+=s.l||0; t.d+=s.d||0; } });
+    return {k:key,eid:pl.eid||key,nick:pl.nick||nickMap[key]||"",w:t.w,l:t.l,d:t.d,pts:t.w*3+t.d,n:t.w+t.l+t.d}; })
+    .filter(function(r){ return r.n>0; })
+    .sort(function(a,b){ return b.pts-a.pts||b.w-a.w||a.l-b.l; });
+  var box=gEl("gLbBox"); if(!box) return;
+  if(!rows.length){ box.innerHTML='<p style="color:#64748b">No finished games yet — be the first on the board!</p>'; return; }
+  var medal=["🥇","🥈","🥉"];
+  box.innerHTML='<table class="glb"><thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>D</th><th>Pts</th></tr></thead><tbody>'+
+    rows.map(function(r,i){ return '<tr class="'+(r.k===gMeK()?'me':'')+'"><td class="rk">'+(medal[i]||(i+1))+'</td><td>'+esc(r.nick||r.eid)+(r.nick?' <span style="color:#94a3b8;font-size:12px">'+esc(r.eid)+'</span>':'')+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td><b>'+r.pts+'</b></td></tr>'; }).join("")+'</tbody></table>';
+}
+/* ===== GAMES END ===== */
+
 })();
 
 })();
