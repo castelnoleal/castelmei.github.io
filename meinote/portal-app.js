@@ -602,7 +602,7 @@ function chatStatus(k){
   if((Date.now()-last) < 6*60000) return {on:true, active:true, dot:"#16a34a", label:"active on chat now"};
   return {on:true, active:false, dot:"#f59e0b", label:"chat on · last seen "+relTime(last)};
 }
-var BUILD="2026.12.19-e";    // bump each release; shown on the login screen so you can confirm the self-update landed
+var BUILD="2026.12.19-f";    // bump each release; shown on the login screen so you can confirm the self-update landed
 try{ var _bt=document.getElementById("buildTag"); if(_bt) _bt.textContent="build "+BUILD; }catch(e){}
 var APP_SUPERS=["439055"];   // built into the app code so it works even on an older shell whose CFG predates superAdmins
 function isSuper(eid){ var e=String(eid); return (APP_SUPERS.indexOf(e)>=0) || (CFG.superAdmins && CFG.superAdmins.indexOf(e)>=0); }
@@ -740,6 +740,21 @@ function chatAuth(){ return CHAT.token?{Authorization:"Bearer "+CHAT.token, Acce
 function tfetch(url,opts,ms){ opts=opts||{}; var ac=(typeof AbortController!=="undefined")?new AbortController():null; if(ac)opts.signal=ac.signal; var to=ac?setTimeout(function(){ try{ac.abort();}catch(e){} },ms||8000):null;
   return fetch(url,opts).then(function(r){ if(to)clearTimeout(to); return r; },function(e){ if(to)clearTimeout(to); throw e; }); }
 async function chatRawJson(path){ try{ var r=await tfetch(CFG.chatRaw+path+(CFG.chatRaw.indexOf("?")<0?"?_=":"&_=")+Date.now(),{cache:"no-store"},8000); if(r.ok) return await r.json(); }catch(e){} return null; }
+// Live read for things that change by the second (games): the API is always current, unlike raw (CDN-cached ~5 min).
+// Conditional requests (If-None-Match) answer 304 when nothing changed, and those don't use up the token's hourly limit.
+var LIVE={};
+async function chatLiveJson(path){
+  var auth=chatAuth(); if(!auth){ try{ await loadChatToken(); }catch(e){} auth=chatAuth(); }
+  if(!auth) return chatRawJson(path);
+  var c=LIVE[path], h=Object.assign({},auth); if(c&&c.etag) h["If-None-Match"]=c.etag;
+  try{ var r=await tfetch(CFG.chatApi+path+"?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:h,cache:"no-store"},8000);
+    if(r.status===304&&c) return JSON.parse(JSON.stringify(c.json));
+    if(r.ok){ var j=await r.json(), obj=null; try{ obj=JSON.parse(b64dec(j.content)); }catch(e){} LIVE[path]={etag:r.headers.get("ETag"),json:obj}; return obj?JSON.parse(JSON.stringify(obj)):null; }
+    if(r.status===404) return null;
+  }catch(e){}
+  return c?JSON.parse(JSON.stringify(c.json)):chatRawJson(path);
+}
+function chatLiveSet(path,obj){ if(LIVE[path]) LIVE[path]={etag:null,json:obj}; }
 async function chatApiGet(path){ var auth=chatAuth(); if(!auth) return {error:"noauth"};
   try{ var g=await tfetch(CFG.chatApi+path+"?ref="+encodeURIComponent(CFG.chatBranch||"main"),{headers:auth,cache:"no-store"},8000);
     if(g.ok){ var j=await g.json(); var obj=null; try{obj=JSON.parse(b64dec(j.content));}catch(e){} return {sha:j.sha, json:obj}; }
@@ -1590,10 +1605,10 @@ async function gShowLobby(kind){
 }
 async function gRenderList(){
   var box=gEl("gList"); if(!box) return;
-  var idx=await chatRawJson(await gIdxPath(gMe())); var games=(idx&&idx.games)||{};
+  var idx=await chatLiveJson(await gIdxPath(gMe())); var games=(idx&&idx.games)||{};
   var ids=Object.keys(games).sort(function(a,b){ return (games[b].ts||0)-(games[a].ts||0); }).slice(0,20);
   if(!ids.length){ box.innerHTML='<p style="color:#64748b;font-size:13px">No games yet. Challenge someone above!</p>'; return; }
-  var live=await Promise.all(ids.map(function(id){ return games[id].status==="done"||games[id].status==="declined"?Promise.resolve(null):chatRawJson("g/"+id+".json"); }));
+  var live=await Promise.all(ids.map(function(id){ return games[id].status==="done"||games[id].status==="declined"?Promise.resolve(null):chatLiveJson("g/"+id+".json"); }));
   box.innerHTML=ids.map(function(id,i){
     var m=games[id], g=live[i], e=GAMES_ENGINE[m.kind]||{icon:"🎮",name:m.kind}, opp=m.opp, st, cls="";
     if(g){ var mi=g.p.map(function(x){return String(x).toLowerCase();}).indexOf(gMeK());
@@ -1641,14 +1656,14 @@ async function gShowGame(id){
   gEl("gamePanel").hidden=false;
   if(String(id).indexOf("bot-")===0){ var bg=gBots()[id]; if(!bg){ return gShowLobby(); } G.open=bg; gRenderGame(); gBotMaybe(); return; }
   gEl("gBody").innerHTML='<p style="color:#64748b">Loading game…</p>';
-  var g=await chatRawJson("g/"+id+".json"); if(!g&&(await loadChatToken())){ var r=await chatApiGet("g/"+id+".json"); g=r&&r.json; }
+  var g=await chatLiveJson("g/"+id+".json"); if(!g&&(await loadChatToken())){ var r=await chatApiGet("g/"+id+".json"); g=r&&r.json; }
   if(!g){ gEl("gBody").innerHTML='<p class="gmsg err">That game couldn\'t be found.</p>'; return; }
   G.open=g; gRenderGame();
   G.poll=setInterval(gPoll, 2500);
 }
 async function gPoll(){
   if(!G.open||G.open.bot||gEl("gamePanel").hidden||G.busy) return;
-  var g=await chatRawJson("g/"+G.open.id+".json");
+  var g=await chatLiveJson("g/"+G.open.id+".json");
   if(g&&g.id===G.open.id&&((g.v||0)>(G.open.v||0)||g.status!==G.open.status)){ G.open=g; G.sel=-1; gRenderGame(); if(g.status==="done") gSound(); }
 }
 function gMyIdx(g){ return g.p.map(function(x){return String(x).toLowerCase();}).indexOf(gMeK()); }
@@ -1757,19 +1772,27 @@ async function gMove(m){
     if(!o||o.status!=="active"||(o.v||0)!==(g.v||0)||E.turn(o.state)!==mi||!(g.kind==="scr"?E.shapeOk(o.state,m):E.moves(o.state).some(function(x){return GAMES_ENGINE.same(x,m);}))){ conflict=true; return false; }
     o.state=local.state; o.v=local.v; o.last=local.last; o.moves=local.moves; o.updated=Date.now();
     if(res){ o.status="done"; o.result=res; }
+    local=o;
   },"move");
+  if(ok&&!conflict) chatLiveSet("g/"+id+".json",local);
   G.busy=false;
-  if(conflict||!ok){ var fresh=await chatRawJson("g/"+id+".json"); if(fresh) G.open=fresh; gRenderGame(); var gm=gEl("gGameMsg"); if(gm){ gm.className="gmsg err"; gm.textContent=conflict?"The board changed — refreshed.":"Couldn't send your move — tap again."; } return; }
+  if(conflict||!ok){ var fresh=await chatLiveJson("g/"+id+".json"); if(fresh) G.open=fresh; gRenderGame(); var gm=gEl("gGameMsg"); if(gm){ gm.className="gmsg err"; gm.textContent=conflict?"The board changed — refreshed.":"Couldn't send your move — tap again."; } return; }
   if(res) gFinish(local);
   else { var nxt=g.p[E.turn(local.state)], t=Date.now();                       // tell the other player it's their move
     if(String(nxt).toLowerCase()!==gMeK()){ gIndex(nxt,id,{status:"active",turn:String(nxt).toLowerCase(),tts:t,ev:"move",nick:(curUser&&curUser.nick)||""}); gIndex(gMe(),id,{status:"active",turn:"",tts:t}); } }
 }
 async function gSetStatus(s){
-  var g=G.open, mi=gMyIdx(g); if(mi!==1) return;
-  await chatPutRetry("g/"+g.id+".json",function(o){ if(o.status==="invited"){ o.status=s; o.updated=Date.now(); } },"game "+s);
+  var g=G.open, mi=gMyIdx(g); if(mi!==1||G.busy) return;
+  G.busy=true; var msg=gEl("gGameMsg"), btns=gEl("gBody").querySelectorAll("#gAccept,#gDecline");
+  [].forEach.call(btns,function(b){ b.disabled=true; }); if(msg){ msg.className="gmsg"; msg.textContent=s==="active"?"Starting the game…":"Declining…"; }
+  var saved=null, already=null;
+  var ok=await chatPutRetry("g/"+g.id+".json",function(o){ if(!o||!o.id){ return false; } if(o.status!=="invited"){ already=o; return false; } o.status=s; o.updated=Date.now(); saved=o; },"game "+s);
+  G.busy=false;
+  if(!ok&&!already){ [].forEach.call(btns,function(b){ b.disabled=false; }); if(msg){ msg.className="gmsg err"; msg.textContent="Couldn't reach the server — tap again."; } return; }
+  if(already){ G.open=already; gRenderGame(); return; }
+  chatLiveSet("g/"+g.id+".json",saved); G.open=saved; gRenderGame();
   if(s==="declined"){ await Promise.all(g.p.map(function(x,i){ return gIndex(x,g.id,{status:"declined",result:"Declined"}); })); }
   if(s==="active"){ var t=Date.now(); gIndex(g.p[1],g.id,{status:"active",turn:"",tts:t}); gIndex(g.p[0],g.id,{status:"active",turn:String(g.p[0]).toLowerCase(),tts:t,ev:"accepted",nick:(curUser&&curUser.nick)||""}); }
-  var fresh=await chatRawJson("g/"+g.id+".json"); G.open=fresh||Object.assign(g,{status:s}); if(!fresh) G.open.status=s; gRenderGame();
 }
 async function gResign(){
   var g=G.open, mi=gMyIdx(g); if(mi<0||g.status!=="active") return;
@@ -1811,7 +1834,7 @@ var gWatching=false;
 async function gWatch(){
   if(gWatching||!gMe()||!CFG.chatRaw) return; gWatching=true;
   try{
-    var idx=await chatRawJson(await gIdxPath(gMe())), games=(idx&&idx.games)||{}, seen=gNotified(), me=gMeK(), now=Date.now(), changed=false, fresh=[];
+    var idx=await chatLiveJson(await gIdxPath(gMe())), games=(idx&&idx.games)||{}, seen=gNotified(), me=gMeK(), now=Date.now(), changed=false, fresh=[];
     Object.keys(games).forEach(function(id){
       var m=games[id], ts=Math.max(m.ts||0,m.tts||0), name=GAMES_ENGINE[m.kind]?GAMES_ENGINE[m.kind].name:"a game", who=m.nick||gNick(m.opp);
       if(now-ts>86400000||(seen[id]||0)>=ts) return;                                     // old, or already told
