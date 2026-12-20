@@ -3,40 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CastelMei | Custom TCG playmats and sleeves</title>
-<meta name="description" content="CastelMei is the leading TCG accessory artisan in the country. Browse our playmat and sleeve designs, see prices and timeframes, and order a custom piece. Trusted since 2021.">
-<meta property="og:title" content="CastelMei | Custom TCG playmats and sleeves">
-<meta property="og:description" content="Swipe through our playmat and sleeve designs, see prices and timeframes, and order a custom piece.">
-<meta property="og:image" content="https://castelmei.com/img/products/mat1.webp">
+<title>CastelMei | The Ultimate TCG Artisan</title>
+<meta name="description" content="CastelMei, the Ultimate TCG Artisan. Custom playmats, sleeves and accessories: the ultimate accessories for the ultimate version of you. Shipped worldwide via DHL.">
+<meta property="og:title" content="CastelMei | The Ultimate TCG Artisan">
+<meta property="og:description" content="The ultimate accessories for the ultimate version of you. Custom playmats and sleeves, shipped worldwide.">
+<meta property="og:image" content="https://castelmei.com/img/designs/ultimate-neos.webp">
 <meta name="theme-color" content="#07070c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <script>
-/* Motion: "full" on phones and desktops alike; "lite" only when the device asks to save data or is very low-end; "still" for reduced motion. */
-(function(){var n=navigator,c=n.connection||{},m=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Motion: "full" on computers, "lite" on phones/tablets and low-power devices (rift scroll kept, ambient effects off), "still" for reduced motion. */
+(function(){var n=navigator,c=n.connection||{},m=function(q){return matchMedia(q).matches};
 var weak=c.saveData||(n.deviceMemory||8)<=2||(n.hardwareConcurrency||8)<=2;
-document.documentElement.dataset.motion=m?'still':weak?'lite':'full';
-document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: fine)').matches?'mouse':'touch';})();
+document.documentElement.dataset.motion=m('(prefers-reduced-motion: reduce)')?'still':(m('(pointer: coarse)')||innerWidth<820||weak)?'lite':'full';
+document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'mouse':'touch';})();
 </script>
 </head>
 <body>
-<a class="skip" href="#designs">Skip to designs</a>
+<a class="skip" href="#designs">Skip to the gallery</a>
 <div class="announce" id="announce" hidden></div>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="logo" href="#top" aria-label="CastelMei home"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a>
     <nav class="links" id="links" aria-label="Main">
-      <a href="#designs">Designs</a><a href="#prices">Prices</a><a href="#timeframes">Timeframes</a><a href="#how">How to order</a><a href="#faq">FAQ</a>
+      <a href="#designs">Gallery</a><a href="#prices">Pricing</a><a href="#timeframes">Timeframes</a><a href="#how" data-story>How to order</a><a href="#faq">FAQ</a>
     </nav>
-    <a class="btn btn-light nav-cta" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order now</a>
     <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span></button>
   </div>
 </header>
 
 <main>
-<!-- ============ HERO: the rift, with designs living beyond the crack ============ -->
+<!-- ============ HERO: the rift ============ -->
 <section class="hero" id="top" aria-label="CastelMei">
   <div class="hero-pin">
     <div class="void" aria-hidden="true"></div>
@@ -50,11 +49,12 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
     <div class="spill" aria-hidden="true"></div>
     <canvas class="motes" id="motes" aria-hidden="true"></canvas>
     <div class="wrap hero-copy" id="heroCopy">
-      <h1>Playmats and sleeves from the country's leading TCG accessory artisan.</h1>
-      <p class="lede">Every design is drawn, printed and finished by CastelMei, and every order supports the player communities we're part of.</p>
+      <p class="brand-mark">CastelMei</p>
+      <h1>The Ultimate TCG Artisan.</h1>
+      <p class="lede">The ultimate accessories for the ultimate version of you.</p>
       <div class="cta-row">
         <a class="btn btn-light" href="#featured">Explore designs</a>
-        <a class="btn btn-ghost" href="#how">How ordering works</a>
+        <a class="btn btn-ghost" href="#how" data-story>How to order</a>
       </div>
       <button class="now" id="nowBtn" type="button"><span class="now-dot"></span><span id="nowName">Opening the rift</span></button>
     </div>
@@ -62,11 +62,11 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
   </div>
 </section>
 
-<!-- ============ FEATURED: interactive 3D mat stage ============ -->
+<!-- ============ FEATURED ============ -->
 <section class="featured" id="featured" aria-label="Featured designs">
   <div class="wrap feat-head rv">
     <h2>Featured designs</h2>
-    <p>Drag, swipe or use the arrows. Tap the front mat to open it full screen.</p>
+    <p>Swipe through. Tap to look closer.</p>
   </div>
   <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured designs. Use left and right arrow keys to browse, Enter to open.">
     <div class="track" id="track"></div>
@@ -80,19 +80,19 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
       <p class="cap-count"><span id="capIdx">0</span> of <span id="capTotal">0</span></p>
     </div>
     <div class="cta-row">
-      <button class="btn btn-light" id="capView">View full art</button>
-      <a class="btn btn-ghost" href="#designs">Browse all designs</a>
+      <button class="btn btn-light" id="capView">View up close</button>
+      <a class="btn btn-ghost" href="#designs">See the gallery</a>
     </div>
   </div>
   <div class="wrap"><div class="progress" id="stProgress" role="tablist" aria-label="Choose a design"></div></div>
 </section>
 
 <!-- ============ TRUST ============ -->
-<section class="trust" aria-label="About CastelMei">
+<section class="trust" aria-label="Why CastelMei">
   <div class="wrap trust-in">
-    <div class="rv"><strong>Leading TCG accessory artisan</strong><span>Designed, printed and finished in-house, piece by piece.</span></div>
-    <div class="rv"><strong>Community first</strong><span>Prizes, events and stores. We grow with the players we serve.</span></div>
-    <div class="rv"><strong>Official NRS prize manufacturer</strong><span>Mats and sleeves for Meta Insider OCG, trusted since 2021.</span></div>
+    <div class="rv"><strong>Made for you</strong><span>Every piece is built around your deck and your style.</span></div>
+    <div class="rv"><strong>Trusted since 2021</strong><span>Official NRS prize maker for Meta Insider OCG.</span></div>
+    <div class="rv"><strong>Shipped worldwide</strong><span>Delivered to your door through DHL.</span></div>
   </div>
 </section>
 
@@ -100,19 +100,22 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
 <section class="sec" id="designs">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>Design gallery</h2>
-      <p>Search by name, game or style. Tap any design to open it full screen, zoom in, preview card zones or a stitched edge, and order it.</p>
+      <h2>The gallery</h2>
+      <p>Find your next mat. Search, filter, and open any design to see it up close.</p>
     </div>
     <div class="filters rv">
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search designs</span><input id="q" type="search" placeholder="Search designs, games or styles" autocomplete="off"></label>
+      <div class="search-row">
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search designs</span><input id="q" type="search" placeholder="Search designs, games or styles" autocomplete="off"></label>
+        <button class="btn btn-ghost surprise" id="surprise" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Surprise me</button>
+      </div>
       <div class="filter-row"><span class="f-label" id="gameLbl">Game</span><div class="chips" id="gameChips" role="group" aria-labelledby="gameLbl"></div></div>
       <div class="filter-row"><span class="f-label" id="fmtLbl">Type</span><div class="chips" id="fmtChips" role="group" aria-labelledby="fmtLbl"></div></div>
       <div class="filter-foot"><p id="count" aria-live="polite"></p>
-        <label class="sort">Sort <select id="sort"><option value="featured">Featured first</option><option value="new">Newest</option><option value="az">A to Z</option></select></label></div>
+        <label class="sort">Sort <select id="sort"><option value="featured">Featured</option><option value="new">Newest</option><option value="az">A to Z</option></select></label></div>
     </div>
     <div class="gallery" id="gallery"></div>
-    <div class="empty" id="empty" hidden><p>No designs match that search.</p><button class="btn btn-ghost" id="clearF">Clear filters</button></div>
-    <p class="more-link rv"><a class="text-link" id="daLink" href="https://www.deviantart.com/castelmei" target="_blank" rel="noopener">See more of our artwork on DeviantArt</a></p>
+    <div class="empty" id="empty" hidden><p>Nothing matches yet.</p><button class="btn btn-ghost" id="clearF">Clear filters</button></div>
+    <p class="more-link rv">Have your own idea? <a class="text-link" data-order data-msg="quote" href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Tell us about it</a></p>
   </div>
 </section>
 
@@ -120,8 +123,8 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
 <section class="sec sec-alt" id="prices">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>Prices per commission</h2>
-      <p>Pick an option to see its starting price, then order it. Every price is a starting point for your design.</p>
+      <h2>Pricing</h2>
+      <p>Starting prices per commission. Your final quote depends on your design.</p>
     </div>
     <div class="tabs rv" id="priceTabs" role="tablist" aria-label="Product types"></div>
     <div class="price-grid" id="priceGrid"></div>
@@ -133,8 +136,8 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
 <section class="sec" id="timeframes">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>How long it takes</h2>
-      <p>Choose what you're ordering to see how long a commission usually takes, from your first message to delivery.</p>
+      <h2>Timeframes</h2>
+      <p>Pick a product to see when it could be in your hands.</p>
     </div>
     <div class="estimator rv">
       <div class="chips" id="tfChips" role="radiogroup" aria-label="What are you ordering?"></div>
@@ -143,28 +146,24 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
       <ol class="tl-legend" id="tfLegend"></ol>
     </div>
     <div class="tf-table rv">
-      <h3>Production time by product</h3>
+      <h3>Crafting time by product</h3>
       <div id="tfRows"></div>
-      <p class="note">Timeframes start after your proof is approved, unless noted. Busy seasons and large orders can take longer; we confirm your date in the quote.</p>
+      <p class="note">Estimates. We confirm your exact date with your quote.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ HOW ORDERING WORKS ============ -->
+<!-- ============ HOW TO ORDER ============ -->
 <section class="sec sec-alt" id="how">
   <div class="wrap">
-    <div class="sec-head rv">
-      <h2>How ordering works</h2>
-      <p>Seven steps from idea to your table. Go through them here, or jump straight to messaging us.</p>
+    <div class="sec-head rv center">
+      <h2>How to order</h2>
+      <p>Five simple steps, from idea to your table.</p>
     </div>
-    <div class="walk rv" id="walk">
-      <div class="walk-rail" role="tablist" aria-label="Ordering steps" id="walkRail"></div>
-      <div class="walk-view" id="walkView" aria-live="polite"></div>
-      <div class="walk-ctrl">
-        <button class="btn btn-ghost" id="wPrev">Previous</button>
-        <span class="walk-count" id="wCount"></span>
-        <button class="btn btn-light" id="wNext">Next step</button>
-      </div>
+    <ol class="how-steps" id="howSteps"></ol>
+    <div class="cta-row center how-cta rv">
+      <button class="btn btn-light" data-story type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch the steps</button>
+      <a class="btn btn-ghost" data-order href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Start my order</a>
     </div>
   </div>
 </section>
@@ -173,9 +172,9 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
 <section class="partner" id="about">
   <div class="partner-rift" aria-hidden="true"></div>
   <div class="wrap partner-in rv">
-    <h2>Artisans for the community, since 2021</h2>
-    <p>CastelMei is the leading TCG accessory artisan in the country. We design, produce and manufacture custom playmats, sleeves and accessories, and we put that work back into the scene: tournament prizes, store events and the players who show up every week.</p>
-    <p>We're the official branding manufacturer for Meta Insider OCG's NRS prizes, including the mats and sleeves awarded at NRS events.</p>
+    <h2>Crafted for players. Built with the community.</h2>
+    <p>CastelMei creates custom TCG accessories for players, stores and tournaments, trusted by the community since 2021.</p>
+    <p>Proud official NRS prize maker for Meta Insider OCG.</p>
     <a class="btn btn-ghost" id="partnerLink" href="https://meiocg.org" target="_blank" rel="noopener">Visit Meta Insider OCG</a>
   </div>
 </section>
@@ -185,14 +184,13 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
   <div class="wrap narrow">
     <div class="sec-head rv"><h2>Questions</h2></div>
     <div class="faq">
-      <details class="rv"><summary>How do I place an order?</summary><p>Tap any order button. It opens our Facebook page, Pixelate Official, and copies your order details so you can paste them into Messenger. We confirm the price, timeline and payment details there.</p></details>
-      <details class="rv"><summary>Why is a downpayment needed before the design?</summary><p>Each design is made for you. A downpayment of at least <span data-p="downpayment">35%</span> reserves your slot and starts the design work. The balance is paid before your order ships or at meet-up.</p></details>
-      <details class="rv"><summary>Why might my final price be higher than the listed price?</summary><p>Listed prices are starting prices. Complex layouts, extra artwork, custom zones, text and other specifications can raise the total. Your quote shows the full price before you pay anything.</p></details>
-      <details class="rv"><summary>What's the difference between stitched and non-stitched?</summary><p>Stitched mats have a sewn border that protects the edge. Non-stitched mats have a clean, flush edge. Open any playmat in the gallery and switch on "Stitched edge" to compare.</p></details>
-      <details class="rv"><summary>Which sleeve size fits my game?</summary><p>Standard 66 x 91 mm fits most TCGs, including MTG and Pokemon. Small 60 x 90 mm fits Yu-Gi-Oh! and Cardfight!! Vanguard. Not sure? Tell us your game and we'll confirm.</p></details>
-      <details class="rv"><summary>Can I use my own artwork?</summary><p>Yes. Send the largest file you have. We check it for print quality and tell you if it needs work before you pay.</p></details>
-      <details class="rv"><summary>How many revisions do I get?</summary><p>Up to <span data-p="revisions">2</span> rounds of revisions on your proof are included. Major changes after approval may affect the price and timeline.</p></details>
-      <details class="rv"><summary>Do you make tournament and store prizes?</summary><p>Yes. We make NRS prizes for Meta Insider OCG and prize mats and sleeves for stores and organizers. Message us with your event date and quantities.</p></details>
+      <details class="rv"><summary>How do I order?</summary><p>Chat with us on our Facebook page or email <a class="text-link mail" href="mailto:castelmei@gmail.com">castelmei@gmail.com</a>. Describe your idea or send your artwork, and we'll take it from there.</p></details>
+      <details class="rv"><summary>Do you ship outside the country?</summary><p>Yes. We ship worldwide through DHL, with tracking all the way to your door.</p></details>
+      <details class="rv"><summary>Can I use my own artwork?</summary><p>Absolutely. Send the largest file you have and we'll make sure it prints beautifully.</p></details>
+      <details class="rv"><summary>Will I see the design before it's made?</summary><p>Always. We send a draft for your approval first, and adjust it until you love it.</p></details>
+      <details class="rv"><summary>Stitched or non-stitched?</summary><p>Stitched mats have a sewn, protected border. Non-stitched mats have a clean, flush edge. Open any mat in the gallery and switch on "Stitched edge" to compare.</p></details>
+      <details class="rv"><summary>Which sleeve size fits my game?</summary><p>Standard 66 x 91 mm fits most TCGs, like MTG and Pokemon. Small 60 x 90 mm fits Yu-Gi-Oh! and Cardfight!! Vanguard.</p></details>
+      <details class="rv"><summary>Do you make tournament prizes?</summary><p>Yes. Mats and sleeves for stores, organizers and events, including NRS prizes for Meta Insider OCG.</p></details>
     </div>
   </div>
 </section>
@@ -200,11 +198,11 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
 <section class="final">
   <div class="final-crack" aria-hidden="true"></div>
   <div class="wrap final-in rv">
-    <h2>Found the one? Let's make it yours.</h2>
-    <p>Order a design from the gallery or bring your own idea.</p>
+    <h2>Ready for your ultimate setup?</h2>
+    <p>Tell us your idea. We'll take it from there.</p>
     <div class="cta-row center">
-      <a class="btn btn-light" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order on Facebook</a>
-      <a class="btn btn-ghost" data-order data-msg="quote" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Request a quote</a>
+      <a class="btn btn-light" data-order href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Chat with us</a>
+      <a class="btn btn-ghost mail" href="mailto:castelmei@gmail.com">Email castelmei@gmail.com</a>
     </div>
   </div>
 </section>
@@ -212,24 +210,28 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><a class="logo" href="#top"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a><p>The leading TCG accessory artisan in the country, supporting player communities since 2021.</p></div>
+    <div><a class="logo" href="#top"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a><p>The ultimate accessories for the ultimate version of you.</p></div>
     <div class="foot-links">
-      <a id="fbLink" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Facebook: Pixelate Official</a>
+      <a id="fbLink" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Facebook</a>
+      <a class="mail" href="mailto:castelmei@gmail.com">castelmei@gmail.com</a>
       <a id="daLink2" href="https://www.deviantart.com/castelmei" target="_blank" rel="noopener">DeviantArt</a>
       <a id="partnerLink2" href="https://meiocg.org" target="_blank" rel="noopener">Meta Insider OCG</a>
       <a href="meinote/">MeiNote</a>
     </div>
   </div>
-  <p class="wrap copy">© <span id="year">2026</span> CastelMei. Prices are starting prices and may change; your quote confirms the final amount.</p>
+  <p class="wrap copy">© <span id="year">2026</span> CastelMei. The Ultimate TCG Artisan.</p>
 </footer>
 
-<!-- mobile app-style navigation -->
+<!-- always-available order button -->
+<a class="fab" data-order href="https://m.me/PixelateOfficial" target="_blank" rel="noopener" aria-label="Create an order: message us"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h6M12 7.5v6"/></svg><span>Create an order</span></a>
+
+<!-- mobile navigation -->
 <nav class="tabbar" id="tabbar" aria-label="Quick navigation">
-  <a href="#designs" data-sec="designs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>Designs</a>
-  <a href="#prices" data-sec="prices"><svg viewBox="0 0 24 24"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Prices</a>
+  <a href="#designs" data-sec="designs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>Gallery</a>
+  <a href="#prices" data-sec="prices"><svg viewBox="0 0 24 24"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Pricing</a>
+  <span class="tb-gap" aria-hidden="true"></span>
   <a href="#timeframes" data-sec="timeframes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Time</a>
-  <a href="#how" data-sec="how"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How to</a>
-  <a class="tb-order" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Order</a>
+  <a href="#how" data-sec="how" data-story><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How to</a>
 </nav>
 
 <!-- full-screen viewer -->
@@ -248,7 +250,7 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
     </div>
     <button class="stage-arrow prev" id="vPrev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="stage-arrow next" id="vNext" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <p class="v-hint" id="vHint">Pinch or scroll to zoom. Double-tap to zoom in.</p>
+    <p class="v-hint" id="vHint"></p>
   </div>
   <div class="v-bar">
     <div class="toggles" id="vToggles">
@@ -258,9 +260,21 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
       <button class="tgl" id="vZoomReset" hidden>Reset zoom</button>
     </div>
     <div class="cta-row">
-      <a class="btn btn-ghost" href="#how" data-close>How ordering works</a>
-      <a class="btn btn-light" id="vOrder" data-order data-msg="design" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order this design</a>
+      <button class="btn btn-ghost" data-story type="button">How to order</button>
+      <a class="btn btn-light" id="vOrder" data-order data-msg="design" href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Order this design</a>
     </div>
+  </div>
+</dialog>
+
+<!-- how-to-order walkthrough -->
+<dialog class="story" id="story" aria-labelledby="sTitle">
+  <div class="story-card" id="storyCard">
+    <div class="story-bars" id="storyBars"></div>
+    <button class="icon-btn story-close" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="story-art" id="storyArt"></div>
+    <div class="story-text" id="storyText"><p class="story-n" id="sNum"></p><h2 id="sTitle"></h2><p id="sBody"></p><div class="cta-row" id="sCta"></div></div>
+    <button class="story-tap prev" id="sPrev" aria-label="Previous step"></button>
+    <button class="story-tap next" id="sNext" aria-label="Next step"></button>
   </div>
 </dialog>
 

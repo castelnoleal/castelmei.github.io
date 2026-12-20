@@ -10,42 +10,322 @@
       "downpayment": "35%",
       "revisions": "2",
       "quoteReply": "1 to 2 days"
-    }
+    },
+    "email": "castelmei@gmail.com",
+    "shipping": "Worldwide via DHL"
   },
-  "formats": ["Playmat", "Half mat", "2-player mat", "Sleeves", "Deck box", "Accessory"],
+  "formats": [
+    "Playmat",
+    "Half mat",
+    "2-player mat",
+    "Sleeves",
+    "Deck box",
+    "Accessory"
+  ],
   "designs": [
-    {"id": "d-neos", "title": "Neos Live", "game": "Yu-Gi-Oh!", "format": "Playmat", "tags": ["hero", "hexagon", "white", "blue"], "featured": true,
-     "image": "img/products/mat1.webp", "thumb": "img/products/mat1-s.webp"},
-    {"id": "d-valkyries", "title": "Steel Valkyries", "game": "Yu-Gi-Oh!", "format": "Playmat", "tags": ["mecha", "armor", "anime", "silver"], "featured": true,
-     "image": "img/products/mat3.webp", "thumb": "img/products/mat3-s.webp"},
-    {"id": "d-gear5", "title": "Gear Five", "game": "One Piece", "format": "Playmat", "tags": ["manga", "violet", "pirate"], "featured": true,
-     "image": "img/products/mat6.webp", "thumb": "img/products/mat6-s.webp"},
-    {"id": "d-gauntlets", "title": "Twin Gauntlets", "game": "Yu-Gi-Oh!", "format": "Playmat", "tags": ["cosmic", "teal", "gold", "zones"], "featured": true,
-     "image": "img/products/mat4.webp", "thumb": "img/products/mat4-s.webp"},
-    {"id": "d-clockwork", "title": "Clockwork Dragon", "game": "Yu-Gi-Oh!", "format": "Playmat", "tags": ["machine", "dragon", "red", "stained glass"], "featured": true,
-     "image": "img/products/mat5.webp", "thumb": "img/products/mat5-s.webp"},
-    {"id": "d-reaper", "title": "Masked Reaper", "game": "Yu-Gi-Oh!", "format": "Playmat", "tags": ["dark", "gothic", "scythe", "zones"], "featured": true,
-     "image": "img/products/mat2.webp", "thumb": "img/products/mat2-s.webp"},
-    {"id": "d-neos-slv", "title": "Neos Live sleeves", "game": "Yu-Gi-Oh!", "format": "Sleeves", "tags": ["hero", "white"],
-     "image": "img/products/slv1.webp", "thumb": "img/products/slv1.webp"},
-    {"id": "d-valkyries-slv", "title": "Steel Valkyries sleeves", "game": "Yu-Gi-Oh!", "format": "Sleeves", "tags": ["mecha", "anime"],
-     "image": "img/products/slv3.webp", "thumb": "img/products/slv3.webp"},
-    {"id": "d-gear5-slv", "title": "Gear Five sleeves", "game": "One Piece", "format": "Sleeves", "tags": ["manga", "violet"],
-     "image": "img/products/slv6.webp", "thumb": "img/products/slv6.webp"}
+    {
+      "id": "d-ultimate-neos",
+      "title": "Ultimate Neos",
+      "game": "Yu-Gi-Oh!",
+      "format": "Playmat",
+      "tags": [
+        "neos",
+        "elemental hero",
+        "hero",
+        "hexagon",
+        "white"
+      ],
+      "image": "img/designs/ultimate-neos.webp",
+      "thumb": "img/designs/ultimate-neos-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-sky-striker",
+      "title": "Sky Striker",
+      "game": "Yu-Gi-Oh!",
+      "format": "Playmat",
+      "tags": [
+        "sky striker",
+        "mecha",
+        "armor",
+        "anime"
+      ],
+      "image": "img/designs/sky-striker.webp",
+      "thumb": "img/designs/sky-striker-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-diabelle",
+      "title": "Diabelle",
+      "game": "Yu-Gi-Oh!",
+      "format": "Playmat",
+      "tags": [
+        "diabellstar",
+        "sinful spoils",
+        "dark",
+        "scythe",
+        "zones"
+      ],
+      "image": "img/designs/diabelle.webp",
+      "thumb": "img/designs/diabelle-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-kurikara",
+      "title": "Kurikara",
+      "game": "Yu-Gi-Oh!",
+      "format": "Playmat",
+      "tags": [
+        "kurikara",
+        "dragon",
+        "fire",
+        "shrine",
+        "zones"
+      ],
+      "image": "img/designs/kurikara.webp",
+      "thumb": "img/designs/kurikara-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-yamato",
+      "title": "Yamato",
+      "game": "One Piece",
+      "format": "Playmat",
+      "tags": [
+        "yamato",
+        "sakura",
+        "pink",
+        "tournament"
+      ],
+      "image": "img/designs/yamato.webp",
+      "thumb": "img/designs/yamato-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-lady-labrynth",
+      "title": "Lady Labrynth",
+      "game": "Yu-Gi-Oh!",
+      "format": "Playmat",
+      "tags": [
+        "labrynth",
+        "chess",
+        "castle",
+        "silver",
+        "zones"
+      ],
+      "image": "img/designs/lady-labrynth.webp",
+      "thumb": "img/designs/lady-labrynth-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-charmers",
+      "title": "Charmers",
+      "game": "Yu-Gi-Oh!",
+      "format": "Playmat",
+      "tags": [
+        "charmers",
+        "familiar",
+        "forest",
+        "green"
+      ],
+      "image": "img/designs/charmers.webp",
+      "thumb": "img/designs/charmers-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-overlord",
+      "title": "Overlord",
+      "game": "Anime",
+      "format": "Playmat",
+      "tags": [
+        "overlord",
+        "ainz",
+        "dark",
+        "red",
+        "throne"
+      ],
+      "image": "img/designs/overlord.webp",
+      "thumb": "img/designs/overlord-s.webp",
+      "featured": true
+    },
+    {
+      "id": "d-sky-striker-ace",
+      "title": "Sky Striker Ace",
+      "game": "Yu-Gi-Oh!",
+      "format": "Playmat",
+      "tags": [
+        "sky striker",
+        "fire",
+        "phoenix",
+        "red"
+      ],
+      "image": "img/designs/sky-striker-ace.webp",
+      "thumb": "img/designs/sky-striker-ace-s.webp"
+    },
+    {
+      "id": "d-rave-zone",
+      "title": "Rave Zone",
+      "game": "Original",
+      "format": "Playmat",
+      "tags": [
+        "cosmic",
+        "teal",
+        "gold",
+        "zones",
+        "castelmei"
+      ],
+      "image": "img/designs/rave-zone.webp",
+      "thumb": "img/designs/rave-zone-s.webp"
+    },
+    {
+      "id": "d-ultimate-neos-slv",
+      "title": "Ultimate Neos sleeves",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "tags": [
+        "neos",
+        "hero"
+      ],
+      "image": "img/designs/ultimate-neos-slv.webp",
+      "thumb": "img/designs/ultimate-neos-slv.webp"
+    },
+    {
+      "id": "d-kurikara-slv",
+      "title": "Kurikara sleeves",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "tags": [
+        "kurikara",
+        "dragon",
+        "fire"
+      ],
+      "image": "img/designs/kurikara-slv.webp",
+      "thumb": "img/designs/kurikara-slv.webp"
+    },
+    {
+      "id": "d-yamato-slv",
+      "title": "Yamato sleeves",
+      "game": "One Piece",
+      "format": "Sleeves",
+      "tags": [
+        "yamato",
+        "sakura"
+      ],
+      "image": "img/designs/yamato-slv.webp",
+      "thumb": "img/designs/yamato-slv.webp"
+    },
+    {
+      "id": "d-labrynth-slv",
+      "title": "Lady Labrynth sleeves",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "tags": [
+        "labrynth",
+        "chess"
+      ],
+      "image": "img/designs/lady-labrynth-slv.webp",
+      "thumb": "img/designs/lady-labrynth-slv.webp"
+    }
   ],
   "pricing": [
-    {"id": "p-mat", "group": "Mats", "title": "Yu-Gi-Oh! mat", "size": "60 x 35 cm", "subtitle": "Standard, 1 player", "shape": "mat", "image": "img/products/mat1-s.webp",
-     "options": [{"label": "Stitched", "price": "PHP 700+"}, {"label": "Non-stitched", "price": "PHP 1,000+"}]},
-    {"id": "p-half", "group": "Mats", "title": "Half mat", "size": "", "subtitle": "Compact mat", "shape": "half", "image": "img/products/mat4-s.webp",
-     "options": [{"label": "Non-stitched", "price": "PHP 1,000+"}, {"label": "Stitched", "price": "PHP 600"}]},
-    {"id": "p-2p", "group": "Mats", "title": "2-player mat", "size": "", "subtitle": "One mat for both players", "shape": "duo", "image": "img/products/mat5-s.webp",
-     "options": [{"label": "Non-stitched", "price": "PHP 1,500+"}]},
-    {"id": "p-slv-std", "group": "Sleeves", "title": "Standard sleeves, 50 pcs", "size": "66 x 91 mm", "subtitle": "Standard size for most TCGs (MTG, Pokemon)", "shape": "sleeve", "image": "img/products/slv6.webp",
-     "options": [{"label": "50 pcs", "price": "PHP 1,800+"}]},
-    {"id": "p-slv-small", "group": "Sleeves", "title": "Small sleeves, 60 pcs", "size": "60 x 90 mm", "subtitle": "Small size for most TCGs (Yu-Gi-Oh!, CFV)", "shape": "sleeve", "image": "img/products/slv1.webp",
-     "options": [{"label": "60 pcs", "price": "PHP 1,500+"}]},
-    {"id": "p-other", "group": "Deck boxes and more", "title": "Deck boxes and accessories", "size": "", "subtitle": "Printed deck boxes, tokens, pouches and prize packs", "shape": "box", "image": "img/products/slv4.webp",
-     "options": [{"label": "Per design", "price": "Message for a quote"}]}
+    {
+      "id": "p-mat",
+      "group": "Mats",
+      "title": "Yu-Gi-Oh! mat",
+      "size": "60 x 35 cm",
+      "subtitle": "Standard, 1 player",
+      "shape": "mat",
+      "image": "img/designs/ultimate-neos-s.webp",
+      "options": [
+        {
+          "label": "Stitched",
+          "price": "PHP 700+"
+        },
+        {
+          "label": "Non-stitched",
+          "price": "PHP 1,000+"
+        }
+      ]
+    },
+    {
+      "id": "p-half",
+      "group": "Mats",
+      "title": "Half mat",
+      "size": "",
+      "subtitle": "Compact mat",
+      "shape": "half",
+      "image": "img/designs/kurikara-s.webp",
+      "options": [
+        {
+          "label": "Non-stitched",
+          "price": "PHP 1,000+"
+        },
+        {
+          "label": "Stitched",
+          "price": "PHP 600"
+        }
+      ]
+    },
+    {
+      "id": "p-2p",
+      "group": "Mats",
+      "title": "2-player mat",
+      "size": "",
+      "subtitle": "One mat for both players",
+      "shape": "duo",
+      "image": "img/designs/lady-labrynth-s.webp",
+      "options": [
+        {
+          "label": "Non-stitched",
+          "price": "PHP 1,500+"
+        }
+      ]
+    },
+    {
+      "id": "p-slv-std",
+      "group": "Sleeves",
+      "title": "Standard sleeves, 50 pcs",
+      "size": "66 x 91 mm",
+      "subtitle": "Standard size for most TCGs (MTG, Pokemon)",
+      "shape": "sleeve",
+      "image": "img/designs/yamato-slv.webp",
+      "options": [
+        {
+          "label": "50 pcs",
+          "price": "PHP 1,800+"
+        }
+      ]
+    },
+    {
+      "id": "p-slv-small",
+      "group": "Sleeves",
+      "title": "Small sleeves, 60 pcs",
+      "size": "60 x 90 mm",
+      "subtitle": "Small size for most TCGs (Yu-Gi-Oh!, CFV)",
+      "shape": "sleeve",
+      "image": "img/designs/ultimate-neos-slv.webp",
+      "options": [
+        {
+          "label": "60 pcs",
+          "price": "PHP 1,500+"
+        }
+      ]
+    },
+    {
+      "id": "p-other",
+      "group": "Deck boxes and more",
+      "title": "Deck boxes and accessories",
+      "size": "",
+      "subtitle": "Printed deck boxes, tokens, pouches and prize packs",
+      "shape": "box",
+      "image": "img/designs/diabelle-slv.webp",
+      "options": [
+        {
+          "label": "Per design",
+          "price": "Message for a quote"
+        }
+      ]
+    }
   ],
   "pricingNotes": [
     "A downpayment of at least 35% is required before we start your design.",
@@ -54,16 +334,48 @@
   "timeframes": {
     "unit": "working days",
     "stages": [
-      {"label": "Quote reply", "min": 1, "max": 2},
-      {"label": "Design and proof, after downpayment", "min": 3, "max": 7}
+      {
+        "label": "Quote reply",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "label": "Design and proof, after downpayment",
+        "min": 3,
+        "max": 7
+      }
     ],
     "production": [
-      {"label": "Standard mat, 60 x 35 cm", "min": 7, "max": 14},
-      {"label": "Half mat", "min": 7, "max": 14},
-      {"label": "2-player mat", "min": 10, "max": 18},
-      {"label": "Sleeves, 50 or 60 pcs", "min": 14, "max": 21},
-      {"label": "Deck boxes and accessories", "min": 10, "max": 21}
+      {
+        "label": "Standard mat, 60 x 35 cm",
+        "min": 7,
+        "max": 14
+      },
+      {
+        "label": "Half mat",
+        "min": 7,
+        "max": 14
+      },
+      {
+        "label": "2-player mat",
+        "min": 10,
+        "max": 18
+      },
+      {
+        "label": "Sleeves, 50 or 60 pcs",
+        "min": 14,
+        "max": 21
+      },
+      {
+        "label": "Deck boxes and accessories",
+        "min": 10,
+        "max": 21
+      }
     ],
-    "delivery": {"label": "Delivery", "min": 2, "max": 7}
+    "delivery": {
+      "label": "Delivery",
+      "min": 2,
+      "max": 7
+    }
   }
 }

@@ -7,7 +7,8 @@ const motion = () => root.dataset.motion;            // full | lite | still
 const mouse = () => root.dataset.input === "mouse";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-const FB = "https://www.facebook.com/PixelateOfficial";
+const FB = "https://www.facebook.com/PixelateOfficial", MSG = "https://m.me/PixelateOfficial", MAIL = "castelmei@gmail.com";
+const chatUrl = () => DATA.settings.messenger || DATA.settings.facebook || MSG;
 let DATA = { settings: { policies: {} }, designs: [], pricing: [], pricingNotes: [], timeframes: null };
 const pol = k => (DATA.settings.policies || {})[k] || { downpayment: "35%", revisions: "2", quoteReply: "1 to 2 days" }[k];
 const isMat = d => /mat/i.test(d.format || "Playmat");
@@ -22,15 +23,15 @@ function copy(text) {
 }
 function orderMessage(el) {
   const k = el.dataset.msg, name = el.dataset.name, price = el.dataset.price;
-  if (k === "quote") return `Hi Pixelate Official! I'd like a quote for a custom CastelMei commission.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nEdge (stitched / non-stitched):\nDesign: (gallery design name / my own art / please design it)\nQuantity:\nNeeded by:\nDelivery or meet-up, my city:`;
-  if (k === "design" && name) return `Hi Pixelate Official! I'd like to order the "${name}" design from CastelMei.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nEdge (stitched / non-stitched):\nQuantity:\nDelivery or meet-up, my city:`;
-  if (name) return `Hi Pixelate Official! I'd like to order from CastelMei:\n\n${name}${price ? " (" + price + ")" : ""}\nDesign: (gallery design name / my own art / please design it)\nQuantity: 1\nDelivery or meet-up, my city:`;
-  return "Hi Pixelate Official! I'd like to order from CastelMei.";
+  if (k === "quote") return "Hi CastelMei! I'd like a custom order.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nMy idea or artwork:\nQuantity:\nShip to (city, country):";
+  if (k === "design" && name) return `Hi CastelMei! I'd like to order the "${name}" design.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nQuantity:\nShip to (city, country):`;
+  if (name) return `Hi CastelMei! I'd like to order:\n\n${name}${price ? " (" + price + ")" : ""}\nDesign (gallery name or my own idea):\nQuantity: 1\nShip to (city, country):`;
+  return "Hi CastelMei! I'd like to create an order.\n\nMy design idea:\nProduct:\nShip to (city, country):";
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-order]"); if (!a) return;
-  a.href = DATA.settings.facebook || FB;
-  copy(orderMessage(a)).then(ok => toast(ok ? "Order message copied. Paste it in Messenger on Pixelate Official." : "Opening Pixelate Official on Facebook."));
+  a.href = chatUrl();
+  copy(orderMessage(a)).then(ok => toast(ok ? "Message copied. Paste it in the chat to start your order." : "Opening our chat."));
 });
 
 /* ---------------- data ---------------- */
@@ -45,15 +46,16 @@ async function load() {
   DATA.settings = DATA.settings || {}; DATA.settings.policies = DATA.settings.policies || {};
   DATA.designs = (DATA.designs || []).filter(d => !d.hidden && d.image);
   DATA.pricing = (DATA.pricing || []).filter(p => !p.hidden && (p.options || []).length);
-  applySettings(); Rift.setSlides(DATA.designs.filter(d => d.featured).length >= 3 ? DATA.designs.filter(d => d.featured) : DATA.designs); Carousel.init(); Gallery.init(); Prices.init(); Times.init(); Walk.init();
+  applySettings(); Rift.setSlides(DATA.designs.filter(d => d.featured).length >= 3 ? DATA.designs.filter(d => d.featured) : DATA.designs); Carousel.init(); Gallery.init(); Prices.init(); Times.init(); How.init();
 }
 function applySettings() {
   const s = DATA.settings;
   $$("[data-p]").forEach(el => el.textContent = pol(el.dataset.p));
   if (s.announcement) { const a = $("#announce"); a.textContent = s.announcement; a.hidden = false; }
-  if (s.deviantart) $("#daLink").href = $("#daLink2").href = s.deviantart;
+  if (s.deviantart) $("#daLink2").href = s.deviantart;
   if (s.partner) $("#partnerLink").href = $("#partnerLink2").href = s.partner;
   if (s.facebook) $("#fbLink").href = s.facebook;
+  const mail = s.email || MAIL; $$("a.mail").forEach(a => { a.href = "mailto:" + mail; if (/@/.test(a.textContent)) a.textContent = a.textContent.replace(/[\w.+-]+@[\w.-]+/, mail); });
 }
 
 
@@ -101,7 +103,7 @@ const Rift = (() => {
     clearTimeout(timer); if (motion() !== "still") timer = setTimeout(() => inView && !document.hidden ? show(si + 1) : (timer = setTimeout(() => show(si), 1500)), 6500);
   }
   function scrolled() {
-    raf = 0; if (motion() !== "full" || !inView) return;
+    raf = 0; if (motion() === "still" || !inView) return;
     const range = hero.offsetHeight - pin.offsetHeight; const p = range > 0 ? clamp(scrollY / range, 0, 1) : 0;
     const sc = 1 + Math.pow(p, 1.6) * 5;
     rift.style.transform = p ? `scaleX(${sc.toFixed(3)})` : ""; inner.style.transform = p ? `scaleX(${(1 / sc).toFixed(4)})` : "";
@@ -385,12 +387,13 @@ const Gallery = (() => {
     $("#gameChips").addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (!b) return; game = b.dataset.game; chips(); apply(); });
     $("#fmtChips").addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (!b) return; fmt = b.dataset.fmt; chips(); apply(); });
     $("#sort").onchange = e => { sort = e.target.value; apply(); };
+    $("#surprise").onclick = () => { const ks = visibleList().length ? visibleList() : DATA.designs.map((d, i) => i); const list = ks.map(i => DATA.designs[i]); Viewer.open(list, Math.floor(Math.random() * list.length)); };
     $("#clearF").onclick = () => { q = ""; $("#q").value = ""; game = fmt = "All"; chips(); apply(); };
     grid.addEventListener("click", e => { const c = e.target.closest(".g-card"); if (!c) return; const ks = visibleList(); Viewer.open(ks.map(k => DATA.designs[k]), ks.indexOf(+c.dataset.k)); });
     grid.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse" || motion() === "still") return; const c = e.target.closest(".g-card"); if (!c) return;
       const f = c.querySelector(".g-frame"), r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      c.classList.add("tilting"); f.style.setProperty("--rx", (-y * 10).toFixed(2) + "deg"); f.style.setProperty("--ry", (x * 12).toFixed(2) + "deg"); f.style.setProperty("--sx", (50 + x * 120) + "%");
+      c.classList.add("tilting"); f.style.setProperty("--rx", (-y * 10).toFixed(2) + "deg"); f.style.setProperty("--ry", (x * 12).toFixed(2) + "deg"); f.style.setProperty("--sx", (50 + x * 120) + "%"); f.style.setProperty("--mx", (-x * 7).toFixed(2) + "%"); f.style.setProperty("--my", (-y * 7).toFixed(2) + "%");
     });
     grid.addEventListener("pointerout", e => { const c = e.target.closest(".g-card"); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove("tilting"); const f = c.querySelector(".g-frame"); f.style.removeProperty("--rx"); f.style.removeProperty("--ry"); });
   }
@@ -413,7 +416,7 @@ const Prices = (() => {
       return `<article class="p-card" style="--i:${k}"><div class="p-media ${esc(p.shape || "mat")}"><img src="${esc(p.image || "")}" alt="" loading="lazy"></div>
         <div class="p-body">${p.size ? `<p class="p-size">${esc(p.size)}</p>` : ""}<h3>${esc(p.title)}</h3><p class="p-sub">${esc(p.subtitle || "")}</p>
         <div class="opts" role="radiogroup" aria-label="${esc(p.title)} options">${p.options.map((op, j) => `<button class="opt" role="radio" aria-checked="${j === sel}" data-p="${esc(p.id)}" data-j="${j}"><span class="box"></span><span class="lbl">${esc(op.label)}</span><span class="amt">${esc(op.price)}</span></button>`).join("")}</div>
-        <div class="p-foot"><a class="btn btn-light block" data-order data-name="${esc(label(p, o))}" data-price="${esc(o.price || "")}" href="${esc(DATA.settings.facebook || FB)}" target="_blank" rel="noopener">${esc(btnText(o))}</a></div></div></article>`;
+        <div class="p-foot"><a class="btn btn-light block" data-order data-name="${esc(label(p, o))}" data-price="${esc(o.price || "")}" href="${esc(chatUrl())}" target="_blank" rel="noopener">${esc(btnText(o))}</a></div></div></article>`;
     }).join("");
   }
   function init() {
@@ -461,53 +464,98 @@ const Times = (() => {
 })();
 
 /* =========================================================
-   HOW ORDERING WORKS — interactive walkthrough
+   HOW TO ORDER — section steps + animated walkthrough
    ========================================================= */
-const Walk = (() => {
-  const I = {
-    pick: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/><circle cx="16" cy="9" r="1.5"/>',
-    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
-    quote: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
-    pay: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
-    proof: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    make: '<path d="M4 20V10l5 3V10l5 3V6h6v14z"/><path d="M8 17h2M13 17h2"/>',
-    box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
-  };
-  const fb = () => esc(DATA.settings.facebook || FB);
-  const steps = () => [
-    { nm: "Pick a design", icon: "pick", h: "Pick a design or bring your idea", p: "Browse the gallery and open any design, or get your own artwork or references ready. You can also mix ideas, like our art styled around your deck.", li: ["Note the design name, or save your reference images", "Choose your product: mat, half mat, 2-player mat or sleeves", "Check the prices and options for your pick"], cta: '<a class="btn btn-ghost" href="#designs">Browse designs</a>' },
-    { nm: "Message us", icon: "chat", h: "Message Pixelate Official", p: "Tap any order button. It opens our Facebook page and copies a message with your choice, so you only have to paste and send it.", li: ["Product, size and edge: stitched or non-stitched", "Quantity and the date you need it", "Your artwork or references, for custom work"], cta: `<a class="btn btn-light" data-order data-msg="quote" href="${fb()}" target="_blank" rel="noopener">Message us now</a>` },
-    { nm: "Get a quote", icon: "quote", h: "Get your quote", p: `We reply within ${pol("quoteReply")} with your total price and expected finish date. Listed prices are starting prices; the total can increase with complex layouts or extra specifications.`, li: ["Itemized total price", "Expected finish date", "Payment details"] },
-    { nm: "Downpayment", icon: "pay", h: `Pay the ${pol("downpayment")} downpayment`, p: `A downpayment of at least ${pol("downpayment")} is required before we start your design. It reserves your slot in our schedule.`, li: ["GCash or bank transfer", "Send a screenshot of your payment in the chat", "The balance is due before shipping or at meet-up"] },
-    { nm: "Approve proof", icon: "proof", h: "Approve your proof", p: `We design your piece and send a digital proof showing the exact layout, crop and colors. Up to ${pol("revisions")} rounds of revisions are included.`, li: ["Check names, zones and text carefully", "Printing starts only after you approve"] },
-    { nm: "Production", icon: "make", h: "We make it", p: "We print, cut and finish your order in-house, and check every piece before it's packed.", li: ["Quality check on every piece", "Photos of your order before it ships"], cta: '<a class="btn btn-ghost" href="#timeframes">See timeframes</a>' },
-    { nm: "Receive", icon: "box", h: "Pay the balance and receive it", p: "Settle the remaining balance, then we ship your order with tracking or meet up with you.", li: ["Tracked delivery or meet-up", "Share a photo at your next event. We love seeing our gear in play"], cta: `<a class="btn btn-light" data-order href="${fb()}" target="_blank" rel="noopener">Start my order</a>` }
+const STEPS = () => {
+  const mail = DATA.settings.email || MAIL;
+  return [
+    { t: "Chat with us", s: "Describe your idea or send your artwork.", b: `Message our Facebook page or email ${mail}. Tell us your idea, or send the artwork you have in mind.`, ico: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>' },
+    { t: "Get a quote", s: "A price and timeline for your design.", b: "We reply with a quote and timeline made for your design.", ico: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>' },
+    { t: "Approve the draft", s: "We refine it until it feels right.", b: "We send a rough design for you to review, and refine it until it feels right.", ico: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>' },
+    { t: "We craft it", s: "Printed, finished and checked.", b: "Confirm your order and we bring it to life: printed, finished and checked piece by piece.", ico: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>' },
+    { t: "Shipped to you", s: "Worldwide through DHL.", b: "Delivered worldwide through DHL, ready for your next duel.", ico: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>' }
   ];
-  let k = 0, S = [];
-  function render(dir) {
-    $$(".w-node").forEach((b, j) => { b.setAttribute("aria-selected", j === k); b.classList.toggle("done", j < k); });
-    const s = S[k], v = $("#walkView");
-    v.innerHTML = `<div class="w-art"><svg viewBox="0 0 24 24">${I[s.icon]}</svg></div><div class="w-text"><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p><ul>${s.li.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${s.cta || ""}</div>`;
-    v.classList.remove("fwd", "back"); void v.offsetWidth; if (dir) v.classList.add(dir > 0 ? "fwd" : "back");
-    $("#wCount").textContent = `Step ${k + 1} of ${S.length}`; $("#wPrev").disabled = k === 0;
-    $("#wNext").textContent = k === S.length - 1 ? "Start over" : "Next step";
-    const rail = $("#walkRail"), node = $$(".w-node")[k];
-    if (node && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: node.offsetLeft - rail.clientWidth / 2 + node.offsetWidth / 2, behavior: motion() === "still" ? "auto" : "smooth" });
-  }
-  const go = j => { const d = Math.sign(j - k); k = (j + S.length) % S.length; render(d || 1); };
+};
+const How = (() => {
   function init() {
-    S = steps();
-    $("#walkRail").innerHTML = S.map((s, j) => `<button class="w-node" role="tab" data-j="${j}" aria-label="Step ${j + 1}: ${esc(s.nm)}"><span class="dot">${j + 1}</span><span class="nm">${esc(s.nm)}</span></button>`).join("");
-    $("#walkRail").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) go(+b.dataset.j); });
-    $("#wNext").onclick = () => go(k === S.length - 1 ? 0 : k + 1); $("#wPrev").onclick = () => go(k - 1);
-    $("#walk").addEventListener("keydown", e => { if (e.key === "ArrowRight") go(Math.min(k + 1, S.length - 1)); if (e.key === "ArrowLeft") go(Math.max(k - 1, 0)); });
-    const v = $("#walkView"); let sx = null, sy = 0;
-    v.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
-    v.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? Math.min(k + 1, S.length - 1) : Math.max(k - 1, 0)); });
-    v.addEventListener("pointercancel", () => sx = null);
-    render();
+    const el = $("#howSteps");
+    el.innerHTML = STEPS().map((x, k) => `<li style="--k:${k}"><span class="how-ico"><svg viewBox="0 0 24 24">${x.ico}</svg></span><div><h3>${esc(x.t)}</h3><p>${esc(x.s)}</p></div></li>`).join("");
+    if ("IntersectionObserver" in window && motion() === "full") { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { el.classList.add("in"); io.disconnect(); } }, { threshold: .3 }); io.observe(el); } else el.classList.add("in");
   }
   return { init };
+})();
+
+const Story = (() => {
+  const dlg = $("#story"), card = $("#storyCard"), DUR = 5200;
+  let k = 0, timer = 0, started = 0, left = DUR, steps = [];
+  const img = () => { const d = DATA.designs.find(x => x.featured && /mat/i.test(x.format || "Playmat")) || DATA.designs[0] || {}; return esc(d.thumb || d.image || ""); };
+  const T = (x, y, txt, o = "") => `<text x="${x}" y="${y}" font-family="Manrope,sans-serif" font-weight="700" ${o}>${txt}</text>`;
+  const art = [
+    () => `<svg class="sa" viewBox="0 0 320 230"><rect x="78" y="8" width="164" height="214" rx="26" fill="#12111d" stroke="#ffffff26"/>
+      <g class="pop" style="animation-delay:.2s"><rect x="92" y="36" width="122" height="32" rx="14" fill="#2a2645"/>${T(102, 57, "Hi! I want a custom mat", 'font-size="9.5" fill="#e9e7f5"')}</g>
+      <g class="pop" style="animation-delay:.9s"><rect x="112" y="80" width="116" height="78" rx="14" fill="#7fe3ff"/><clipPath id="sc1"><rect x="119" y="87" width="102" height="50" rx="8"/></clipPath><image href="${img()}" x="119" y="87" width="102" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#sc1)"/>${T(122, 151, "my_design.png", 'font-size="9" fill="#0a0a14"')}</g>
+      <g class="fade dots" style="animation-delay:1.7s"><rect x="92" y="172" width="56" height="28" rx="14" fill="#2a2645"/><circle cx="108" cy="186" r="3.5" fill="#cfd0e8"/><circle cx="120" cy="186" r="3.5" fill="#cfd0e8"/><circle cx="132" cy="186" r="3.5" fill="#cfd0e8"/></g>
+      <g class="pop float" style="animation-delay:1.2s"><rect x="252" y="40" width="50" height="36" rx="7" fill="#1b1a28" stroke="#7fe3ff"/><path d="M254 44l23 17 23-17" stroke="#7fe3ff" stroke-width="2" fill="none"/></g>
+      <g class="pop float" style="animation-delay:.5s"><circle cx="40" cy="70" r="24" fill="#1b1a28" stroke="#9a7bff"/><path d="M29 64h22v13H38l-7 5z" stroke="#9a7bff" stroke-width="2" fill="none" stroke-linejoin="round"/></g></svg>`,
+    () => `<svg class="sa" viewBox="0 0 320 230"><g class="rise"><rect x="92" y="14" width="136" height="196" rx="12" fill="#f2f6ff"/>${T(110, 44, "QUOTE", 'font-size="13" fill="#0a0a14" letter-spacing="2"')}
+      <rect class="grow" style="animation-delay:.5s" x="110" y="64" width="100" height="8" rx="4" fill="#c9cfe4"/><rect class="grow" style="animation-delay:.65s" x="110" y="82" width="76" height="8" rx="4" fill="#c9cfe4"/><rect class="grow" style="animation-delay:.8s" x="110" y="100" width="88" height="8" rx="4" fill="#c9cfe4"/>
+      <path d="M110 128h100" stroke="#9aa3c2" stroke-dasharray="4 4"/><rect class="grow" style="animation-delay:1.1s" x="110" y="144" width="54" height="12" rx="6" fill="#0a0a14"/><rect class="grow" style="animation-delay:1.25s" x="176" y="144" width="34" height="12" rx="6" fill="#9a7bff"/>
+      <rect class="grow" style="animation-delay:1.4s" x="110" y="170" width="64" height="8" rx="4" fill="#c9cfe4"/></g>
+      <g class="pop" style="animation-delay:1.8s"><circle cx="230" cy="186" r="24" fill="#7fe3ff"/><path d="M219 186l8 8 14-15" stroke="#0a0a14" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="pop float" style="animation-delay:1s"><circle cx="62" cy="64" r="20" fill="#1b1a28" stroke="#9a7bff"/><circle cx="62" cy="64" r="9" fill="none" stroke="#9a7bff" stroke-width="2"/><path d="M62 58v6l4 3" stroke="#9a7bff" stroke-width="2" fill="none"/></g></svg>`,
+    () => `<svg class="sa" viewBox="0 0 320 230"><clipPath id="sc3"><rect x="40" y="44" width="240" height="140" rx="10"/></clipPath>
+      <rect class="draw" pathLength="600" x="40" y="44" width="240" height="140" rx="10" fill="none" stroke="#ffffff70" stroke-width="2"/>
+      <path class="draw" pathLength="600" style="animation-delay:.4s" d="M70 160c30-60 60-90 90-60s60 10 80-40" fill="none" stroke="#7fe3ff" stroke-width="2.5"/>
+      <path class="draw" pathLength="600" style="animation-delay:.7s" d="M120 80c20 10 30 40 10 60M190 70c-10 30 10 60 40 70" fill="none" stroke="#9a7bff" stroke-width="2.5"/>
+      <image class="fade" style="animation-delay:1.7s" href="${img()}" x="40" y="44" width="240" height="140" preserveAspectRatio="xMidYMid slice" clip-path="url(#sc3)" opacity=".92"/>
+      <g class="pop" style="animation-delay:2.3s"><circle cx="276" cy="48" r="20" fill="#8ff0c0"/><path d="M267 48l6 6 12-13" stroke="#0a0a14" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="float" style="animation-delay:.2s"><path d="M30 200l10-28 52-52 18 18-52 52z" fill="#1b1a28" stroke="#e9fbff" stroke-width="2" stroke-linejoin="round"/></g></svg>`,
+    () => `<svg class="sa" viewBox="0 0 320 230"><clipPath id="sc4"><rect x="40" y="50" width="240" height="140" rx="12"/></clipPath>
+      <rect x="40" y="50" width="240" height="140" rx="12" fill="#141320" stroke="#ffffff26"/>
+      <image class="reveal" href="${img()}" x="40" y="50" width="240" height="140" preserveAspectRatio="xMidYMid slice" clip-path="url(#sc4)"/>
+      <rect class="sweep" x="36" y="38" width="10" height="164" rx="4" fill="#e9fbff" opacity=".9"/>
+      <rect class="stitch fade" style="animation-delay:2s" x="47" y="57" width="226" height="126" rx="8" fill="none" stroke="#e9fbff" stroke-width="2"/>
+      <g class="pop" style="animation-delay:2.4s"><path d="M286 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#7fe3ff"/></g><g class="pop" style="animation-delay:2.6s"><path d="M36 192l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#9a7bff"/></g></svg>`,
+    () => `<svg class="sa" viewBox="0 0 320 230"><circle cx="160" cy="118" r="86" fill="#101a26" stroke="#7fe3ff66"/>
+      <g class="spin"><ellipse cx="160" cy="118" rx="40" ry="86" fill="none" stroke="#7fe3ff33"/><ellipse cx="160" cy="118" rx="70" ry="86" fill="none" stroke="#7fe3ff22"/><path d="M74 118h172M86 74h148M86 162h148" stroke="#7fe3ff22"/></g>
+      <path class="draw" pathLength="600" style="animation-delay:.4s" d="M92 160Q150 10 238 86" fill="none" stroke="#e9fbff" stroke-width="2" stroke-dasharray="5 6"/>
+      <circle class="pop" style="animation-delay:.3s" cx="92" cy="160" r="6" fill="#9a7bff"/>
+      <g class="pop" style="animation-delay:2.6s"><path d="M238 70c-9 0-15 7-15 15 0 11 15 24 15 24s15-13 15-24c0-8-6-15-15-15z" fill="#7fe3ff"/><circle cx="238" cy="85" r="5" fill="#0a0a14"/></g>
+      ${motion() === "still" ? `<path d="M232 80l12 6-12 6 3-6z" fill="#e9fbff"/>` : `<path d="M-8-6L10 0-8 6-4 0z" fill="#e9fbff"><animateMotion dur="2.4s" begin=".6s" fill="freeze" rotate="auto" path="M92 160Q150 10 238 86"/></path>`}
+      <g class="pop" style="animation-delay:2.9s"><rect x="186" y="196" width="112" height="28" rx="14" fill="#e9fbff"/>${T(202, 214, "Worldwide via DHL", 'font-size="11" fill="#0a0a14"')}</g></svg>`
+  ];
+  function render(dir) {
+    const st = steps[k];
+    $("#storyArt").innerHTML = art[k]();
+    $("#sNum").textContent = `Step ${k + 1} of ${steps.length}`; $("#sTitle").textContent = st.t; $("#sBody").textContent = st.b;
+    const mail = DATA.settings.email || MAIL;
+    $("#sCta").innerHTML = k === steps.length - 1 ? `<a class="btn btn-light" data-order href="${esc(chatUrl())}" target="_blank" rel="noopener">Chat with us</a><a class="btn btn-ghost" href="mailto:${esc(mail)}">Email us</a>` : k === 0 ? `<a class="btn btn-ghost" data-order href="${esc(chatUrl())}" target="_blank" rel="noopener">Open the chat</a>` : "";
+    const tx = $("#storyText"); tx.classList.remove("swap"); void tx.offsetWidth; tx.classList.add("swap");
+    $("#storyBars").innerHTML = steps.map((_, j) => `<i class="${j < k ? "done" : j === k ? "on" : ""}"></i>`).join("");
+    $("#storyBars").style.setProperty("--dur", DUR + "ms");
+    schedule(DUR);
+  }
+  function schedule(ms) { clearTimeout(timer); if (dlg.classList.contains("manual") || k === steps.length - 1) return; started = performance.now(); left = ms; timer = setTimeout(() => go(k + 1), ms); }
+  function go(j) { if (j < 0 || j >= steps.length) { if (j >= steps.length) return; j = 0; } k = j; render(); }
+  function open(start = 0) {
+    steps = STEPS(); k = start; dlg.classList.toggle("manual", motion() === "still");
+    if (!dlg.open) dlg.showModal(); render(); Carousel.pause();
+  }
+  dlg.addEventListener("close", () => { clearTimeout(timer); Carousel.resume(); });
+  dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+  $("#sPrev").onclick = () => go(Math.max(0, k - 1)); $("#sNext").onclick = () => k < steps.length - 1 ? go(k + 1) : null;
+  dlg.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(Math.min(k + 1, steps.length - 1)); if (e.key === "ArrowLeft") go(Math.max(0, k - 1)); });
+  // hold to pause, swipe to move
+  let px = null, py = 0, t0 = 0;
+  card.addEventListener("pointerdown", e => { if (e.target.closest("a,.story-close")) return; px = e.clientX; py = e.clientY; t0 = performance.now(); clearTimeout(timer); left = Math.max(400, left - (performance.now() - started)); dlg.classList.add("paused"); });
+  const release = e => {
+    if (px == null) return; const dx = e.clientX - px, dy = e.clientY - py, held = performance.now() - t0; px = null; dlg.classList.remove("paused");
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); go(dx < 0 ? Math.min(k + 1, steps.length - 1) : Math.max(0, k - 1)); }
+    else if (held > 300) schedule(left);
+  };
+  card.addEventListener("pointerup", release); card.addEventListener("pointercancel", release);
+  document.addEventListener("click", e => { const b = e.target.closest("[data-story]"); if (!b) return; e.preventDefault(); if ($("#viewer").open) $("#viewer").close(); links.classList.remove("open"); open(0); });
+  return { open };
 })();
 
 /* ---------------- nav, tab bar, reveal ---------------- */
