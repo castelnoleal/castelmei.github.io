@@ -36,29 +36,52 @@ document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: 
 </header>
 
 <main>
-<!-- ============ HERO: interactive mat stage ============ -->
-<section class="hero" id="top" aria-label="Featured designs">
-  <div class="rift-bg" aria-hidden="true"><div class="rift-line"></div><div class="rift-glow"></div><canvas id="motes"></canvas></div>
-  <div class="wrap hero-head">
-    <h1>Playmats and sleeves from the country's leading TCG accessory artisan.</h1>
-    <p class="lede">Drag, swipe or use the arrows to explore our designs. Every piece is designed and made by CastelMei, and every order supports the player communities we're part of.</p>
+<!-- ============ HERO: the rift, with designs living beyond the crack ============ -->
+<section class="hero" id="top" aria-label="CastelMei">
+  <div class="hero-pin">
+    <div class="void" aria-hidden="true"></div>
+    <div class="beyond-full" id="beyondFull" aria-hidden="true"></div>
+    <div class="rift" id="rift" aria-hidden="true">
+      <div class="rift-breathe">
+        <div class="rift-art" id="riftArt"><div class="rift-in" id="riftIn"></div></div>
+        <svg class="rift-edge" id="riftEdge"><path class="glow" id="edgeGlow"/><path class="core" id="edgeCore"/><path class="branch" id="edgeBranch"/></svg>
+      </div>
+    </div>
+    <div class="spill" aria-hidden="true"></div>
+    <canvas class="motes" id="motes" aria-hidden="true"></canvas>
+    <div class="wrap hero-copy" id="heroCopy">
+      <h1>Playmats and sleeves from the country's leading TCG accessory artisan.</h1>
+      <p class="lede">Every design is drawn, printed and finished by CastelMei, and every order supports the player communities we're part of.</p>
+      <div class="cta-row">
+        <a class="btn btn-light" href="#featured">Explore designs</a>
+        <a class="btn btn-ghost" href="#how">How ordering works</a>
+      </div>
+      <button class="now" id="nowBtn" type="button"><span class="now-dot"></span><span id="nowName">Opening the rift</span></button>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">Scroll to step through</div>
   </div>
+</section>
 
-  <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Design carousel. Use left and right arrow keys to browse, Enter to open.">
+<!-- ============ FEATURED: interactive 3D mat stage ============ -->
+<section class="featured" id="featured" aria-label="Featured designs">
+  <div class="wrap feat-head rv">
+    <h2>Featured designs</h2>
+    <p>Drag, swipe or use the arrows. Tap the front mat to open it full screen.</p>
+  </div>
+  <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured designs. Use left and right arrow keys to browse, Enter to open.">
     <div class="track" id="track"></div>
     <button class="stage-arrow prev" id="stPrev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="stage-arrow next" id="stNext" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-
   <div class="wrap stage-info">
     <div class="caption" aria-live="polite">
       <p class="cap-meta"><span id="capGame"></span><span id="capFormat"></span></p>
-      <h2 id="capTitle">Loading designs</h2>
+      <h3 id="capTitle">Loading designs</h3>
       <p class="cap-count"><span id="capIdx">0</span> of <span id="capTotal">0</span></p>
     </div>
     <div class="cta-row">
       <button class="btn btn-light" id="capView">View full art</button>
-      <a class="btn btn-ghost" href="#how">How ordering works</a>
+      <a class="btn btn-ghost" href="#designs">Browse all designs</a>
     </div>
   </div>
   <div class="wrap"><div class="progress" id="stProgress" role="tablist" aria-label="Choose a design"></div></div>

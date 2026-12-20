@@ -45,7 +45,7 @@ async function load() {
   DATA.settings = DATA.settings || {}; DATA.settings.policies = DATA.settings.policies || {};
   DATA.designs = (DATA.designs || []).filter(d => !d.hidden && d.image);
   DATA.pricing = (DATA.pricing || []).filter(p => !p.hidden && (p.options || []).length);
-  applySettings(); Carousel.init(); Gallery.init(); Prices.init(); Times.init(); Walk.init();
+  applySettings(); Rift.setSlides(DATA.designs.filter(d => d.featured).length >= 3 ? DATA.designs.filter(d => d.featured) : DATA.designs); Carousel.init(); Gallery.init(); Prices.init(); Times.init(); Walk.init();
 }
 function applySettings() {
   const s = DATA.settings;
@@ -55,6 +55,69 @@ function applySettings() {
   if (s.partner) $("#partnerLink").href = $("#partnerLink2").href = s.partner;
   if (s.facebook) $("#fbLink").href = s.facebook;
 }
+
+
+/* =========================================================
+   RIFT — the crack in the void with designs living beyond it.
+   Opens once (clip-path transition), breathes (CSS scaleX), and
+   widens as you scroll using compositor transforms only:
+   the crack layer scales out while the art inside is counter-scaled,
+   then the full art fades in and you "pass through".
+   ========================================================= */
+const Rift = (() => {
+  const hero = $(".hero"), pin = $(".hero-pin"), art = $("#riftArt"), inner = $("#riftIn"), full = $("#beyondFull"), rift = $("#rift"), svg = $("#riftEdge"), copyEl = $("#heroCopy");
+  let W = 0, H = 0, cx = 0, wOpen = 56, slides = [], si = -1, timer = 0, raf = 0, inView = true, opened = false;
+  function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function geometry() {
+    W = pin.clientWidth; H = pin.clientHeight; const mobile = W < 820;
+    cx = W * (mobile ? .5 : .68); wOpen = mobile ? 46 : 58;
+    pin.style.setProperty("--cx", (cx / W * 100).toFixed(2) + "%");
+    const R = rng(20211), n = mobile ? 14 : 18, amp = W * (mobile ? .07 : .045), pts = [];
+    for (let i = 0; i <= n; i++) pts.push({ x: cx + (R() - .5) * 2 * amp + Math.sin(i * .9) * W * .008, y: -30 + (H + 60) * i / n, k: .4 + .6 * R() });
+    const L = pts.map(p => [p.x - wOpen * p.k, p.y]), Rr = pts.map(p => [p.x + wOpen * p.k, p.y]).reverse();
+    const poly = a => "polygon(" + a.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",") + ")";
+    art.style.setProperty("--clip-open", poly([...L, ...Rr]));
+    art.style.setProperty("--clip-closed", poly([...pts.map(p => [p.x, p.y]), ...pts.map(p => [p.x, p.y]).reverse()]));
+    const pd = a => "M" + a.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
+    const d = pd(L) + pd(Rr); $("#edgeGlow").setAttribute("d", d); $("#edgeCore").setAttribute("d", d);
+    let b = ""; [3, 6, 10, 13].forEach((i, j) => { const p = pts[Math.min(i, n)], dir = j % 2 ? 1 : -1; let x = p.x + dir * wOpen * p.k, y = p.y; b += `M${x.toFixed(1)} ${y.toFixed(1)}`; for (let k = 0; k < 3; k++) { x += dir * (14 + R() * 30); y += (R() - .4) * 26; b += `L${x.toFixed(1)} ${y.toFixed(1)}`; } });
+    $("#edgeBranch").setAttribute("d", b);
+    try { svg.style.setProperty("--len", Math.ceil($("#edgeCore").getTotalLength() + 10)); } catch (e) {}
+  }
+  function open() {
+    if (motion() === "still") { art.style.transition = "none"; svg.classList.add("drawn"); art.classList.add("open"); opened = true; return; }
+    requestAnimationFrame(() => { svg.classList.add("drawn"); setTimeout(() => { art.classList.add("open"); opened = true; }, 650); });
+  }
+  function setSlides(list) {
+    slides = list.filter(d => d.image && /mat/i.test(d.format || "Playmat")); if (!slides.length) slides = list.filter(d => d.image);
+    const imgs = slides.map((d, i) => `<img src="${esc(d.image)}" alt="" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join("");
+    inner.innerHTML = imgs; full.innerHTML = imgs; si = -1; show(0);
+  }
+  function show(i) {
+    if (!slides.length) return; const a = inner.children, b = full.children;
+    if (si >= 0) { a[si].classList.remove("on"); b[si].classList.remove("on"); }
+    si = (i + slides.length) % slides.length; a[si].classList.add("on"); b[si].classList.add("on");
+    $("#nowName").textContent = "Now showing: " + slides[si].title;
+    clearTimeout(timer); if (motion() !== "still") timer = setTimeout(() => inView && !document.hidden ? show(si + 1) : (timer = setTimeout(() => show(si), 1500)), 6500);
+  }
+  function scrolled() {
+    raf = 0; if (motion() !== "full" || !inView) return;
+    const range = hero.offsetHeight - pin.offsetHeight; const p = range > 0 ? clamp(scrollY / range, 0, 1) : 0;
+    const sc = 1 + Math.pow(p, 1.6) * 5;
+    rift.style.transform = p ? `scaleX(${sc.toFixed(3)})` : ""; inner.style.transform = p ? `scaleX(${(1 / sc).toFixed(4)})` : "";
+    svg.style.opacity = (1 - p * 1.6).toFixed(3);
+    full.style.opacity = clamp((p - .3) / .5, 0, 1).toFixed(3);
+    copyEl.style.opacity = (1 - p * 1.8).toFixed(3); copyEl.style.transform = p ? `translateY(${(-p * 40).toFixed(1)}px)` : "";
+  }
+  function init() {
+    geometry(); open();
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(scrolled); }, { passive: true });
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { art.style.transition = "none"; geometry(); requestAnimationFrame(() => art.style.transition = ""); scrolled(); }, 150); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; }).observe(pin);
+    $("#nowBtn").onclick = () => slides.length && Viewer.open(slides, si);
+  }
+  return { init, setSlides };
+})();
 
 /* =========================================================
    CAROUSEL — 3D swipeable mat stage (mouse, touch, keys, wheel)
@@ -71,7 +134,7 @@ const Carousel = (() => {
     const vw = stage.clientWidth || innerWidth;
     cw = vw < 700 ? Math.round(vw * .8) : Math.round(Math.min(vw * .56, 680));
     spacing = vw < 700 ? cw * .74 : cw * .64;
-    stage.style.setProperty("--cw", cw + "px");
+    stage.style.setProperty("--cw", cw + "px"); $$("img", track).forEach(im => im.sizes = cw + "px");
   }
   function render() {
     const a = idx();
@@ -165,7 +228,7 @@ const Carousel = (() => {
     const feat = DATA.designs.filter(d => d.featured);
     items = feat.length >= 3 ? feat : DATA.designs.slice(0, 10); n = items.length;
     if (!n) { $("#capTitle").textContent = "New designs coming soon"; return; }
-    track.innerHTML = items.map((d, i) => `<div class="slide ${isMat(d) ? "" : "sleeve"}" role="group" aria-roledescription="slide" aria-label="${esc(d.title)}, ${i + 1} of ${n}"><div class="face"><img src="${esc(d.image)}" alt="${esc(d.title)}" ${i < 3 || i > n - 2 ? "" : 'loading="lazy"'} decoding="async" draggable="false"><span class="sheen"></span></div></div>`).join("");
+    track.innerHTML = items.map((d, i) => `<div class="slide ${isMat(d) ? "" : "sleeve"}" role="group" aria-roledescription="slide" aria-label="${esc(d.title)}, ${i + 1} of ${n}"><div class="face"><img src="${esc(d.thumb || d.image)}" srcset="${d.thumb && d.thumb !== d.image ? esc(d.thumb) + " 640w, " : ""}${esc(d.image)} 1600w" sizes="${cw}px" alt="${esc(d.title)}" loading="lazy" decoding="async" draggable="false"><span class="sheen"></span></div></div>`).join("");
     els = $$(".slide", track);
     prog.innerHTML = items.map((d, i) => `<button role="tab" data-i="${i}" aria-label="Show ${esc(d.title)}"></button>`).join("");
     prog.style.setProperty("--dur", AUTO + "ms");
@@ -458,7 +521,7 @@ if ("IntersectionObserver" in window) {
     $$(".links a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
     $$(".tabbar a[data-sec]").forEach(a => a.classList.toggle("active", a.dataset.sec === id));
   }), { rootMargin: "-45% 0px -50% 0px" });
-  ["top", "designs", "prices", "timeframes", "how", "about", "faq"].forEach(id => { const el = document.getElementById(id); el && secIO.observe(el); });
+  ["top", "featured", "designs", "prices", "timeframes", "how", "about", "faq"].forEach(id => { const el = document.getElementById(id); el && secIO.observe(el); });
   const rIO = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); rIO.unobserve(x.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
   $$(".rv").forEach(el => { const sib = [...el.parentElement.children].filter(c => c.classList.contains("rv")); const j = sib.indexOf(el); if (j > 0) el.style.setProperty("--d", Math.min(j, 5) * .07 + "s"); rIO.observe(el); });
 } else $$(".rv").forEach(el => el.classList.add("in"));
@@ -468,22 +531,23 @@ $("#year").textContent = new Date().getFullYear();
 (function motes() {
   const cvs = $("#motes"), ctx = cvs.getContext("2d"); if (!ctx) return;
   let W = 0, H = 0, ps = [], on = true, raf = 0;
-  const target = () => motion() !== "full" ? 0 : innerWidth < 700 ? 26 : 56;
-  function size() { const d = Math.min(devicePixelRatio || 1, 1.5); W = cvs.clientWidth; H = cvs.clientHeight; cvs.width = W * d; cvs.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  const target = () => motion() !== "full" ? 0 : innerWidth < 700 ? 14 : 30;
+  function size() { const d = 1; W = cvs.clientWidth; H = cvs.clientHeight; cvs.width = W * d; cvs.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
   function frame() {
     raf = 0; if (!on || document.hidden) return;
     const t = target(); if (!t) { ctx.clearRect(0, 0, W, H); return; }
     while (ps.length < t) { const dir = Math.random() < .5 ? -1 : 1; ps.push({ x: W / 2 + (Math.random() - .5) * 16, y: Math.random() * H, vx: dir * (.12 + Math.random() * .7), vy: -.05 - Math.random() * .3, l: 0, m: 200 + Math.random() * 260, r: .6 + Math.random() * 1.5, c: Math.random() < .6 ? "233,251,255" : Math.random() < .5 ? "127,227,255" : "154,123,255" }); }
     ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
-    for (let j = ps.length - 1; j >= 0; j--) { const p = ps[j]; p.l++; p.x += p.vx; p.y += p.vy; if (p.l > p.m) { ps.splice(j, 1); continue; } const a = Math.sin(Math.PI * p.l / p.m) * .85; ctx.fillStyle = `rgba(${p.c},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    for (let j = ps.length - 1; j >= 0; j--) { const p = ps[j]; p.l++; p.x += p.vx; p.y += p.vy; if (p.l > p.m) { ps.splice(j, 1); continue; } const a = Math.sin(Math.PI * p.l / p.m) * .85; ctx.fillStyle = `rgba(${p.c},${a.toFixed(3)})`; ctx.fillRect(p.x, p.y, p.r * 1.6, p.r * 1.6); }
     ctx.globalCompositeOperation = "source-over"; raf = requestAnimationFrame(frame);
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   size(); addEventListener("resize", size);
-  if ("IntersectionObserver" in window) new IntersectionObserver(es => { on = es[0].isIntersecting; kick(); }).observe($(".hero"));
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { on = es[0].isIntersecting; kick(); }).observe($(".hero-pin"));
   document.addEventListener("visibilitychange", kick); kick();
 })();
 
+Rift.init();
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", e => { root.dataset.motion = e.matches ? "still" : "full"; });
 load();
 })();
