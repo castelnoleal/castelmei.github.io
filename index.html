@@ -3,235 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CastelMei | Custom TCG playmats, sleeves and deck boxes</title>
-<meta name="description" content="CastelMei designs, produces and manufactures custom TCG playmats, sleeves, deck boxes and accessories in the Philippines. Trusted by the community since 2021 and official NRS prize manufacturer for Meta Insider OCG.">
-<meta property="og:title" content="CastelMei | Custom TCG gear">
-<meta property="og:description" content="Custom playmats, sleeves, deck boxes and accessories, designed and made in the Philippines since 2021.">
+<title>CastelMei | Custom TCG playmats and sleeves</title>
+<meta name="description" content="CastelMei is the leading TCG accessory artisan in the country. Browse our playmat and sleeve designs, see prices and timeframes, and order a custom piece. Trusted since 2021.">
+<meta property="og:title" content="CastelMei | Custom TCG playmats and sleeves">
+<meta property="og:description" content="Swipe through our playmat and sleeve designs, see prices and timeframes, and order a custom piece.">
 <meta property="og:image" content="https://castelmei.com/img/products/mat1.webp">
 <meta name="theme-color" content="#07070c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <script>
-/* Motion tier, decided before paint: full (desktop), lite (phones, tablets, low-power), still (reduced motion) */
-(function(){var m=function(q){return matchMedia(q).matches},n=navigator,c=n.connection||{};
-var weak=(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||c.saveData;
-document.documentElement.dataset.motion=m('(prefers-reduced-motion: reduce)')?'still':(m('(pointer: coarse)')||innerWidth<820||weak)?'lite':'full';})();
+/* Motion: "full" on phones and desktops alike; "lite" only when the device asks to save data or is very low-end; "still" for reduced motion. */
+(function(){var n=navigator,c=n.connection||{},m=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var weak=c.saveData||(n.deviceMemory||8)<=2||(n.hardwareConcurrency||8)<=2;
+document.documentElement.dataset.motion=m?'still':weak?'lite':'full';
+document.documentElement.dataset.input=matchMedia('(hover: hover) and (pointer: fine)').matches?'mouse':'touch';})();
 </script>
 </head>
 <body>
-<a class="skip" href="#products">Skip to products</a>
+<a class="skip" href="#designs">Skip to designs</a>
 <div class="announce" id="announce" hidden></div>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="logo" href="#top" aria-label="CastelMei home"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a>
     <nav class="links" id="links" aria-label="Main">
-      <a href="#products">Products</a><a href="#designs">Designs</a><a href="#custom">Custom orders</a><a href="#quality">Quality</a><a href="#faq">FAQ</a>
+      <a href="#designs">Designs</a><a href="#prices">Prices</a><a href="#timeframes">Timeframes</a><a href="#how">How to order</a><a href="#faq">FAQ</a>
     </nav>
-    <a class="btn btn-light nav-cta" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order on Facebook</a>
+    <a class="btn btn-light nav-cta" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order now</a>
     <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span></button>
   </div>
 </header>
 
 <main>
-<!-- HERO: the rift -->
-<section class="hero" id="top">
-  <div class="hero-stage">
-    <div class="void" aria-hidden="true"></div>
-    <div class="beyond" id="beyond" aria-hidden="true"></div>
-    <div class="spill" id="spill" aria-hidden="true"></div>
-    <svg class="rift-edge" id="riftEdge" aria-hidden="true"><path class="glow" id="edgeGlow"/><path class="core" id="edgeCore"/><path class="branch" id="edgeBranch"/></svg>
-    <canvas class="motes" id="motes" aria-hidden="true"></canvas>
-    <div class="wrap hero-copy" id="heroCopy">
-      <h1>Custom TCG gear, made on our side of the rift.</h1>
-      <p class="lede">Playmats, sleeves, deck boxes and accessories, designed, printed and finished in-house by CastelMei. Trusted by the Philippine TCG community since 2021.</p>
-      <div class="cta-row">
-        <a class="btn btn-light" href="#products">Browse products</a>
-        <a class="btn btn-ghost" href="#quote">Get a custom quote</a>
-      </div>
-      <p class="now" aria-live="polite"><span class="now-dot"></span><span id="nowName">Now showing</span></p>
-    </div>
-    <div class="scroll-hint" aria-hidden="true">Scroll to step through</div>
+<!-- ============ HERO: interactive mat stage ============ -->
+<section class="hero" id="top" aria-label="Featured designs">
+  <div class="rift-bg" aria-hidden="true"><div class="rift-line"></div><div class="rift-glow"></div><canvas id="motes"></canvas></div>
+  <div class="wrap hero-head">
+    <h1>Playmats and sleeves from the country's leading TCG accessory artisan.</h1>
+    <p class="lede">Drag, swipe or use the arrows to explore our designs. Every piece is designed and made by CastelMei, and every order supports the player communities we're part of.</p>
   </div>
+
+  <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Design carousel. Use left and right arrow keys to browse, Enter to open.">
+    <div class="track" id="track"></div>
+    <button class="stage-arrow prev" id="stPrev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="stage-arrow next" id="stNext" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <div class="wrap stage-info">
+    <div class="caption" aria-live="polite">
+      <p class="cap-meta"><span id="capGame"></span><span id="capFormat"></span></p>
+      <h2 id="capTitle">Loading designs</h2>
+      <p class="cap-count"><span id="capIdx">0</span> of <span id="capTotal">0</span></p>
+    </div>
+    <div class="cta-row">
+      <button class="btn btn-light" id="capView">View full art</button>
+      <a class="btn btn-ghost" href="#how">How ordering works</a>
+    </div>
+  </div>
+  <div class="wrap"><div class="progress" id="stProgress" role="tablist" aria-label="Choose a design"></div></div>
 </section>
 
-<!-- TRUST -->
+<!-- ============ TRUST ============ -->
 <section class="trust" aria-label="About CastelMei">
   <div class="wrap trust-in">
-    <div class="rv"><strong>Since 2021</strong><span>Designing and making gear for local players, shops and events.</span></div>
-    <div class="rv"><strong>Official NRS prize manufacturer</strong><span>Playmats and sleeves for Meta Insider OCG's NRS prizes.</span></div>
-    <div class="rv"><strong>Made in-house</strong><span>Design, printing and finishing under one roof, so we control the quality.</span></div>
+    <div class="rv"><strong>Leading TCG accessory artisan</strong><span>Designed, printed and finished in-house, piece by piece.</span></div>
+    <div class="rv"><strong>Community first</strong><span>Prizes, events and stores. We grow with the players we serve.</span></div>
+    <div class="rv"><strong>Official NRS prize manufacturer</strong><span>Mats and sleeves for Meta Insider OCG, trusted since 2021.</span></div>
   </div>
 </section>
 
-<!-- PRODUCTS -->
-<section class="sec" id="products">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <h2>Products</h2>
-      <p>Ready designs and made-to-order pieces. Tap a product for specs, then order through our Facebook page, Pixelate Official.</p>
-    </div>
-    <div class="toolbar rv">
-      <div class="chips" id="chips" role="tablist" aria-label="Product categories"></div>
-      <label class="search"><span class="sr">Search products</span><input id="search" type="search" placeholder="Search products"></label>
-    </div>
-    <div class="grid" id="grid" aria-live="polite"></div>
-    <p class="empty" id="empty" hidden>No products match. Try another category or search.</p>
-  </div>
-</section>
-
-<svg class="fissure" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L180 10 L240 16 L380 8 L470 14 L600 11 L690 18 L820 7 L930 13 L1040 9 L1200 12"/></svg>
-
-<!-- DESIGNS -->
+<!-- ============ GALLERY ============ -->
 <section class="sec" id="designs">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>Design showcase</h2>
-      <p>Original illustrations by CastelMei. Any design here can go on a playmat, sleeves or a deck box.</p>
+      <h2>Design gallery</h2>
+      <p>Search by name, game or style. Tap any design to open it full screen, zoom in, preview card zones or a stitched edge, and order it.</p>
     </div>
-  </div>
-  <div class="rail-wrap rv">
-    <div class="rail" id="rail" tabindex="0" aria-label="Designs"></div>
-    <div class="wrap rail-ctrl">
-      <button class="icon-btn" id="railPrev" aria-label="Previous designs"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="icon-btn" id="railNext" aria-label="Next designs"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <a class="text-link" id="daLink" href="https://www.deviantart.com/castelmei" target="_blank" rel="noopener">More artwork on DeviantArt</a>
+    <div class="filters rv">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search designs</span><input id="q" type="search" placeholder="Search designs, games or styles" autocomplete="off"></label>
+      <div class="filter-row"><span class="f-label" id="gameLbl">Game</span><div class="chips" id="gameChips" role="group" aria-labelledby="gameLbl"></div></div>
+      <div class="filter-row"><span class="f-label" id="fmtLbl">Type</span><div class="chips" id="fmtChips" role="group" aria-labelledby="fmtLbl"></div></div>
+      <div class="filter-foot"><p id="count" aria-live="polite"></p>
+        <label class="sort">Sort <select id="sort"><option value="featured">Featured first</option><option value="new">Newest</option><option value="az">A to Z</option></select></label></div>
     </div>
-  </div>
-</section>
-
-<!-- CUSTOM ORDERS: process -->
-<section class="sec sec-alt" id="custom">
-  <div class="wrap two">
-    <div class="sec-head rv sticky-head">
-      <h2>How custom orders work</h2>
-      <p>From first message to delivery, every custom piece follows the same six steps. You approve the design before anything is printed.</p>
-      <a class="btn btn-light" data-order data-msg="quote" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Start a custom order</a>
-    </div>
-    <ol class="steps">
-      <li class="rv"><h3>Message us your idea</h3><p>Send us a message on Pixelate Official with the product, size, quantity and your artwork or references. No art yet? Describe the cards, characters or colors you want and we'll design it.</p></li>
-      <li class="rv"><h3>Receive your quote</h3><p>We reply within <span data-p="quoteReply">1 to 2 days</span> with an itemized quote: unit price, design fee if any, shipping and the expected finish date.</p></li>
-      <li class="rv"><h3>Design and proof</h3><p>We prepare a print-ready file and send you a digital proof showing exact crop, colors and any zone overlays. Up to <span data-p="revisions">2</span> rounds of revisions are included.</p></li>
-      <li class="rv"><h3>Confirm and pay the downpayment</h3><p>Once you approve the proof, a <span data-p="downpayment">50%</span> downpayment starts production. The balance is due before the order ships or at meet-up.</p></li>
-      <li class="rv"><h3>Production and quality check</h3><p>Standard production takes <span data-p="production">7 to 14 working days</span>; rush orders take <span data-p="rush">3 to 5 working days</span> when the schedule allows. Every piece is inspected before packing.</p></li>
-      <li class="rv"><h3>Delivery or meet-up</h3><p>We ship nationwide through J&amp;T Express or LBC with a tracking number, or arrange a meet-up. You get photos of your finished order before it leaves us.</p></li>
-    </ol>
+    <div class="gallery" id="gallery"></div>
+    <div class="empty" id="empty" hidden><p>No designs match that search.</p><button class="btn btn-ghost" id="clearF">Clear filters</button></div>
+    <p class="more-link rv"><a class="text-link" id="daLink" href="https://www.deviantart.com/castelmei" target="_blank" rel="noopener">See more of our artwork on DeviantArt</a></p>
   </div>
 </section>
 
-<!-- QUOTES -->
-<section class="sec" id="quote">
+<!-- ============ PRICES ============ -->
+<section class="sec sec-alt" id="prices">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>Quotes and pricing</h2>
-      <p>Ready designs have fixed prices. Custom work is quoted per order, and the quote you approve is the price you pay.</p>
+      <h2>Prices per commission</h2>
+      <p>Pick an option to see its starting price, then order it. Every price is a starting point for your design.</p>
     </div>
-    <div class="quote-grid">
-      <div class="panel rv">
-        <h3>What affects the price</h3>
-        <dl class="factors">
-          <dt>Product and size</dt><dd>A single 600 x 350 mm playmat costs less than a two-player mat; 100-pack sleeves cost more than 60-pack.</dd>
-          <dt>Quantity</dt><dd>Orders of <span data-p="bulkFrom">10 pieces</span> or more get bulk pricing. Ideal for shops, teams and tournament prizes.</dd>
-          <dt>Artwork</dt><dd>Print-ready art costs nothing extra. Layout work, upscaling or a new original illustration adds a design fee, which we state upfront.</dd>
-          <dt>Options</dt><dd>Thicker rubber, zone overlays, edge type and full-wrap deck box printing can change the unit price.</dd>
-          <dt>Timeline</dt><dd>Rush production carries a surcharge. Standard timelines never do.</dd>
-        </dl>
-      </div>
-      <div class="panel rv">
-        <h3>Include this in your message</h3>
-        <ul class="checks">
-          <li>Product, size and quantity</li>
-          <li>Your artwork at the highest resolution you have, or reference images</li>
-          <li>Game and card size for sleeves (Japanese or standard)</li>
-          <li>Options you want: zones, edge, thickness</li>
-          <li>When you need it and where it's going</li>
-        </ul>
-        <p class="note">Tap the button and we'll copy a ready-made quote message for you to paste in Messenger.</p>
-        <a class="btn btn-light" data-order data-msg="quote" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Request a quote on Facebook</a>
-      </div>
-      <div class="panel rv">
-        <h3>Your quote includes</h3>
-        <ul class="checks">
-          <li>Itemized unit and total price</li>
-          <li>Design fee, if any, stated separately</li>
-          <li>Shipping cost to your area</li>
-          <li>Expected finish and delivery date</li>
-          <li>Payment details for GCash or bank transfer</li>
-        </ul>
-        <p class="note">Quotes are valid for 7 days. Prices on ready designs are shown on each product.</p>
-      </div>
-    </div>
+    <div class="tabs rv" id="priceTabs" role="tablist" aria-label="Product types"></div>
+    <div class="price-grid" id="priceGrid"></div>
+    <div class="notes rv" id="priceNotes"></div>
   </div>
 </section>
 
-<!-- CUSTOMIZATION -->
-<section class="sec sec-alt" id="options">
+<!-- ============ TIMEFRAMES ============ -->
+<section class="sec" id="timeframes">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>Customization options</h2>
-      <p>Every product can be made to your spec. These are the choices you can make.</p>
+      <h2>How long it takes</h2>
+      <p>Choose what you're ordering to see how long a commission usually takes, from your first message to delivery.</p>
     </div>
-    <div class="opt-grid">
-      <article class="opt rv"><h3>Playmats</h3><ul><li>Sizes: 600 x 350 mm single, or two-player</li><li>Base: 2 mm standard or 3 mm thick rubber</li><li>Zones: none, OCG/TCG zone overlay, or custom layout</li><li>Edge: stitched or clean-cut</li><li>Text: names, team logos, event titles</li></ul></article>
-      <article class="opt rv"><h3>Sleeves</h3><ul><li>Japanese size 62 x 89 mm (Yu-Gi-Oh!)</li><li>Standard size 66 x 91 mm (One Piece, Pokemon, others)</li><li>Packs of 60 or 100</li><li>Matte printed back, clear front</li><li>Matching sets with your playmat art</li></ul></article>
-      <article class="opt rv"><h3>Deck boxes</h3><ul><li>Front-panel or full-wrap print</li><li>Holds up to 100 single-sleeved cards</li><li>Name or deck title on the spine</li><li>Matching sets with sleeves and mat</li></ul></article>
-      <article class="opt rv"><h3>Accessories and events</h3><ul><li>Printed tokens and counters</li><li>Drawstring pouches</li><li>Tournament prize packs with event branding</li><li>Shop and team bundles at bulk pricing</li></ul></article>
+    <div class="estimator rv">
+      <div class="chips" id="tfChips" role="radiogroup" aria-label="What are you ordering?"></div>
+      <div class="est-total"><span>Ready in about</span><strong id="tfTotal">–</strong><span id="tfUnit">working days</span></div>
+      <div class="tl" id="tfBar" aria-hidden="true"></div>
+      <ol class="tl-legend" id="tfLegend"></ol>
+    </div>
+    <div class="tf-table rv">
+      <h3>Production time by product</h3>
+      <div id="tfRows"></div>
+      <p class="note">Timeframes start after your proof is approved, unless noted. Busy seasons and large orders can take longer; we confirm your date in the quote.</p>
     </div>
   </div>
 </section>
 
-<!-- QUALITY -->
-<section class="sec" id="quality">
-  <div class="wrap two">
+<!-- ============ HOW ORDERING WORKS ============ -->
+<section class="sec sec-alt" id="how">
+  <div class="wrap">
     <div class="sec-head rv">
-      <h2>Built for play, made to last</h2>
-      <p>We make gear we'd use at our own tables. The materials and checks below go into every order, ready-made or custom.</p>
+      <h2>How ordering works</h2>
+      <p>Seven steps from idea to your table. Go through them here, or jump straight to messaging us.</p>
     </div>
-    <div class="qual">
-      <div class="q rv"><h3>Playmat surface</h3><p>Smooth microfiber cloth that cards glide over, bonded to natural rubber that grips the table and won't curl. Sublimation printing dyes the ink into the cloth, so colors stay sharp after rolling and repeated play.</p></div>
-      <div class="q rv"><h3>Clean edges</h3><p>Stitched edges stop the cloth from lifting or fraying. Clean-cut edges are trimmed flush for players who prefer them.</p></div>
-      <div class="q rv"><h3>Sleeves that shuffle</h3><p>Acid-free polypropylene with a matte printed back for an even riffle and less glare. Cut to consistent sizes, so a deck stays uniform.</p></div>
-      <div class="q rv"><h3>Color you approved</h3><p>Every custom order gets a proof first. We print at high resolution and check the result against your approved proof.</p></div>
-      <div class="q rv wide"><h3>Before it leaves us</h3><ul class="checks cols"><li>Print checked for color, sharpness and alignment</li><li>Edges and stitching inspected</li><li>Sleeve counts verified per pack</li><li>Photos sent to you before shipping</li><li>Packed flat or rolled to prevent creases</li><li>Printing faults remade at no cost</li></ul></div>
+    <div class="walk rv" id="walk">
+      <div class="walk-rail" role="tablist" aria-label="Ordering steps" id="walkRail"></div>
+      <div class="walk-view" id="walkView" aria-live="polite"></div>
+      <div class="walk-ctrl">
+        <button class="btn btn-ghost" id="wPrev">Previous</button>
+        <span class="walk-count" id="wCount"></span>
+        <button class="btn btn-light" id="wNext">Next step</button>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- PARTNER -->
+<!-- ============ ABOUT ============ -->
 <section class="partner" id="about">
   <div class="partner-rift" aria-hidden="true"></div>
   <div class="wrap partner-in rv">
-    <h2>Trusted by the community since 2021</h2>
-    <p>CastelMei is a local brand. We design, produce and manufacture custom TCG products for players, stores and tournament organizers across the Philippines.</p>
-    <p>We're the official branding manufacturer for Meta Insider OCG's NRS prizes, including the playmats and sleeves awarded at NRS events.</p>
+    <h2>Artisans for the community, since 2021</h2>
+    <p>CastelMei is the leading TCG accessory artisan in the country. We design, produce and manufacture custom playmats, sleeves and accessories, and we put that work back into the scene: tournament prizes, store events and the players who show up every week.</p>
+    <p>We're the official branding manufacturer for Meta Insider OCG's NRS prizes, including the mats and sleeves awarded at NRS events.</p>
     <a class="btn btn-ghost" id="partnerLink" href="https://meiocg.org" target="_blank" rel="noopener">Visit Meta Insider OCG</a>
   </div>
 </section>
 
-<!-- FAQ -->
+<!-- ============ FAQ ============ -->
 <section class="sec" id="faq">
   <div class="wrap narrow">
     <div class="sec-head rv"><h2>Questions</h2></div>
     <div class="faq">
-      <details class="rv"><summary>How do I place an order?</summary><p>Tap any order button on this site. It opens our Facebook page, Pixelate Official, and copies your order details so you can paste them into Messenger. We confirm availability, the total and payment details there.</p></details>
-      <details class="rv"><summary>Is there a minimum order?</summary><p>No. We make single pieces. Bulk pricing starts at <span data-p="bulkFrom">10 pieces</span>.</p></details>
-      <details class="rv"><summary>How do I pay?</summary><p>GCash or bank transfer. Ready designs are paid in full. Custom orders need a <span data-p="downpayment">50%</span> downpayment after you approve the proof, with the balance before shipping or at meet-up.</p></details>
-      <details class="rv"><summary>How long does it take?</summary><p>In-stock items ship in 1 to 3 days. Made-to-order and custom items take <span data-p="production">7 to 14 working days</span> after proof approval, plus shipping time.</p></details>
-      <details class="rv"><summary>Can I use my own artwork?</summary><p>Yes. Send the largest file you have. We check it for print quality and tell you if it needs upscaling or cleanup before you pay anything.</p></details>
-      <details class="rv"><summary>Which sleeve size fits my game?</summary><p>Japanese size (62 x 89 mm) fits Yu-Gi-Oh! and other small-card games. Standard size (66 x 91 mm) fits One Piece, Pokemon, Magic and most others. Not sure? Tell us the game and we'll confirm.</p></details>
-      <details class="rv"><summary>What if something arrives damaged or misprinted?</summary><p>Message us within 3 days of receiving it, with photos. We remake printing faults at no cost and help with shipping damage claims.</p></details>
-      <details class="rv"><summary>Do you make tournament prizes?</summary><p>Yes. We manufacture NRS prizes for Meta Insider OCG and make prize mats and sleeves for stores and organizers. Message us with your event date and quantities.</p></details>
+      <details class="rv"><summary>How do I place an order?</summary><p>Tap any order button. It opens our Facebook page, Pixelate Official, and copies your order details so you can paste them into Messenger. We confirm the price, timeline and payment details there.</p></details>
+      <details class="rv"><summary>Why is a downpayment needed before the design?</summary><p>Each design is made for you. A downpayment of at least <span data-p="downpayment">35%</span> reserves your slot and starts the design work. The balance is paid before your order ships or at meet-up.</p></details>
+      <details class="rv"><summary>Why might my final price be higher than the listed price?</summary><p>Listed prices are starting prices. Complex layouts, extra artwork, custom zones, text and other specifications can raise the total. Your quote shows the full price before you pay anything.</p></details>
+      <details class="rv"><summary>What's the difference between stitched and non-stitched?</summary><p>Stitched mats have a sewn border that protects the edge. Non-stitched mats have a clean, flush edge. Open any playmat in the gallery and switch on "Stitched edge" to compare.</p></details>
+      <details class="rv"><summary>Which sleeve size fits my game?</summary><p>Standard 66 x 91 mm fits most TCGs, including MTG and Pokemon. Small 60 x 90 mm fits Yu-Gi-Oh! and Cardfight!! Vanguard. Not sure? Tell us your game and we'll confirm.</p></details>
+      <details class="rv"><summary>Can I use my own artwork?</summary><p>Yes. Send the largest file you have. We check it for print quality and tell you if it needs work before you pay.</p></details>
+      <details class="rv"><summary>How many revisions do I get?</summary><p>Up to <span data-p="revisions">2</span> rounds of revisions on your proof are included. Major changes after approval may affect the price and timeline.</p></details>
+      <details class="rv"><summary>Do you make tournament and store prizes?</summary><p>Yes. We make NRS prizes for Meta Insider OCG and prize mats and sleeves for stores and organizers. Message us with your event date and quantities.</p></details>
     </div>
   </div>
 </section>
 
-<!-- FINAL CTA -->
 <section class="final">
   <div class="final-crack" aria-hidden="true"></div>
   <div class="wrap final-in rv">
-    <h2>Ready to bring yours through?</h2>
-    <p>Order a ready design or start a custom piece. We'll take it from there on Facebook.</p>
+    <h2>Found the one? Let's make it yours.</h2>
+    <p>Order a design from the gallery or bring your own idea.</p>
     <div class="cta-row center">
       <a class="btn btn-light" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order on Facebook</a>
       <a class="btn btn-ghost" data-order data-msg="quote" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Request a quote</a>
@@ -242,7 +189,7 @@ document.documentElement.dataset.motion=m('(prefers-reduced-motion: reduce)')?'s
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><a class="logo" href="#top"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a><p>Custom TCG products, designed and made in the Philippines since 2021.</p></div>
+    <div><a class="logo" href="#top"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a><p>The leading TCG accessory artisan in the country, supporting player communities since 2021.</p></div>
     <div class="foot-links">
       <a id="fbLink" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Facebook: Pixelate Official</a>
       <a id="daLink2" href="https://www.deviantart.com/castelmei" target="_blank" rel="noopener">DeviantArt</a>
@@ -250,31 +197,47 @@ document.documentElement.dataset.motion=m('(prefers-reduced-motion: reduce)')?'s
       <a href="meinote/">MeiNote</a>
     </div>
   </div>
-  <p class="wrap copy">© <span id="year">2026</span> CastelMei. Product names and prices may change; confirm on Facebook when ordering.</p>
+  <p class="wrap copy">© <span id="year">2026</span> CastelMei. Prices are starting prices and may change; your quote confirms the final amount.</p>
 </footer>
 
-<dialog class="modal" id="productDlg" aria-labelledby="pdName">
-  <div class="modal-in">
-    <button class="icon-btn close" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="pd-media"><img id="pdImg" alt=""><div class="pd-thumbs" id="pdThumbs"></div></div>
-    <div class="pd-body">
-      <p class="pd-cat" id="pdCat"></p>
-      <h2 id="pdName"></h2>
-      <p class="pd-price"><span id="pdPrice"></span><span class="pill" id="pdStatus"></span></p>
-      <p id="pdSummary"></p>
-      <h3>Specifications</h3>
-      <ul class="checks" id="pdSpecs"></ul>
-      <a class="btn btn-light block" id="pdOrder" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order on Facebook</a>
-      <p class="note">We'll copy your order message. Paste it in Messenger on Pixelate Official to confirm availability and payment.</p>
-    </div>
-  </div>
-</dialog>
+<!-- mobile app-style navigation -->
+<nav class="tabbar" id="tabbar" aria-label="Quick navigation">
+  <a href="#designs" data-sec="designs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>Designs</a>
+  <a href="#prices" data-sec="prices"><svg viewBox="0 0 24 24"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Prices</a>
+  <a href="#timeframes" data-sec="timeframes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Time</a>
+  <a href="#how" data-sec="how"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How to</a>
+  <a class="tb-order" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Order</a>
+</nav>
 
-<dialog class="modal viewer" id="viewDlg" aria-labelledby="vName">
-  <div class="viewer-in">
-    <div class="viewer-top"><h2 id="vName"></h2><button class="icon-btn close" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <img id="vImg" alt="">
-    <div class="cta-row"><a class="btn btn-light" id="vOrder" data-order href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order this design</a></div>
+<!-- full-screen viewer -->
+<dialog class="viewer" id="viewer" aria-labelledby="vTitle">
+  <div class="v-top">
+    <div><p class="v-meta" id="vMeta"></p><h2 id="vTitle"></h2></div>
+    <button class="icon-btn" data-close aria-label="Close viewer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="v-stage" id="vStage">
+    <div class="v-table" id="vTable">
+      <div class="v-mat" id="vMat">
+        <img id="vImg" alt="" draggable="false">
+        <svg class="v-zones" id="vZones" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="v-stitch" aria-hidden="true"></div>
+      </div>
+    </div>
+    <button class="stage-arrow prev" id="vPrev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="stage-arrow next" id="vNext" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="v-hint" id="vHint">Pinch or scroll to zoom. Double-tap to zoom in.</p>
+  </div>
+  <div class="v-bar">
+    <div class="toggles" id="vToggles">
+      <button class="tgl" data-tgl="zones" aria-pressed="false">Card zones</button>
+      <button class="tgl" data-tgl="stitch" aria-pressed="false">Stitched edge</button>
+      <button class="tgl" data-tgl="table" aria-pressed="false">On the table</button>
+      <button class="tgl" id="vZoomReset" hidden>Reset zoom</button>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-ghost" href="#how" data-close>How ordering works</a>
+      <a class="btn btn-light" id="vOrder" data-order data-msg="design" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Order this design</a>
+    </div>
   </div>
 </dialog>
 

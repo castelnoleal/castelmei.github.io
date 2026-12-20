@@ -1,281 +1,489 @@
-/* CastelMei site script. Content comes from data/catalog.json (edited through /admin). */
+/* CastelMei site. All content comes from data/catalog.json, edited through /admin. */
 (() => {
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
-let tier = root.dataset.motion;                       // full | lite | still
-let DATA = { settings: {}, categories: [], products: [], designs: [] };
-const FB_DEFAULT = "https://www.facebook.com/PixelateOfficial";
+const motion = () => root.dataset.motion;            // full | lite | still
+const mouse = () => root.dataset.input === "mouse";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const peso = n => "₱" + Number(n).toLocaleString("en-PH");
-const priceText = p => !Number(p.price) ? "Quote on request" : (p.status === "Custom" ? "From " : "") + peso(p.price);
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const FB = "https://www.facebook.com/PixelateOfficial";
+let DATA = { settings: { policies: {} }, designs: [], pricing: [], pricingNotes: [], timeframes: null };
+const pol = k => (DATA.settings.policies || {})[k] || { downpayment: "35%", revisions: "2", quoteReply: "1 to 2 days" }[k];
+const isMat = d => /mat/i.test(d.format || "Playmat");
 
-/* ---------- motion tier: re-evaluate on resize / setting changes ---------- */
-function computeTier() {
-  const m = q => matchMedia(q).matches, n = navigator, c = n.connection || {};
-  const weak = (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || c.saveData;
-  return m("(prefers-reduced-motion: reduce)") ? "still" : (m("(pointer: coarse)") || innerWidth < 820 || weak) ? "lite" : "full";
-}
-
-/* ---------- toast + clipboard + Facebook ordering ---------- */
+/* ---------------- toast, clipboard, ordering ---------------- */
 let toastT;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3800); }
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3800); }
 function copy(text) {
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => fallback());
+  const fallback = () => { try { const a = document.createElement("textarea"); a.value = text; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); return ok; } catch (e) { return false; } };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, fallback);
   return Promise.resolve(fallback());
-  function fallback() { try { const a = document.createElement("textarea"); a.value = text; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); return ok; } catch (e) { return false; } }
 }
 function orderMessage(el) {
-  const kind = el.dataset.msg, name = el.dataset.name, price = el.dataset.price;
-  if (kind === "quote") return "Hi Pixelate Official! I'd like a quote for a custom CastelMei order.\n\nProduct:\nSize:\nQuantity:\nArtwork: (attaching / please design it)\nOptions (zones, edge, thickness):\nNeeded by:\nDelivery: (J&T / LBC / meet-up), my city:";
-  if (kind === "design") return `Hi Pixelate Official! I'd like the "${name}" design from CastelMei on:\n(playmat / sleeves / deck box)\n\nQuantity:\nDelivery: (J&T / LBC / meet-up), my city:`;
-  if (name) return `Hi Pixelate Official! I'd like to order from CastelMei:\n\n${name}${price ? " (" + price + ")" : ""}\nQuantity: 1\nDelivery: (J&T / LBC / meet-up), my city:`;
+  const k = el.dataset.msg, name = el.dataset.name, price = el.dataset.price;
+  if (k === "quote") return `Hi Pixelate Official! I'd like a quote for a custom CastelMei commission.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nEdge (stitched / non-stitched):\nDesign: (gallery design name / my own art / please design it)\nQuantity:\nNeeded by:\nDelivery or meet-up, my city:`;
+  if (k === "design" && name) return `Hi Pixelate Official! I'd like to order the "${name}" design from CastelMei.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nEdge (stitched / non-stitched):\nQuantity:\nDelivery or meet-up, my city:`;
+  if (name) return `Hi Pixelate Official! I'd like to order from CastelMei:\n\n${name}${price ? " (" + price + ")" : ""}\nDesign: (gallery design name / my own art / please design it)\nQuantity: 1\nDelivery or meet-up, my city:`;
   return "Hi Pixelate Official! I'd like to order from CastelMei.";
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-order]"); if (!a) return;
-  a.href = DATA.settings.facebook || FB_DEFAULT;
+  a.href = DATA.settings.facebook || FB;
   copy(orderMessage(a)).then(ok => toast(ok ? "Order message copied. Paste it in Messenger on Pixelate Official." : "Opening Pixelate Official on Facebook."));
 });
 
-/* ---------- data ---------- */
+/* ---------------- data ---------------- */
 async function load() {
   try {
     const r = await fetch("data/catalog.json?v=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
-    DATA = await r.json();
+    DATA = Object.assign(DATA, await r.json());
   } catch (e) {
-    $("#grid").innerHTML = `<p class="empty">Products couldn't load. Refresh the page, or browse them on <a class="text-link" href="${FB_DEFAULT}" target="_blank" rel="noopener">our Facebook page</a>.</p>`;
+    $("#gallery").innerHTML = `<p class="empty">Designs couldn't load. Refresh the page, or see them on <a class="text-link" href="${FB}" target="_blank" rel="noopener">our Facebook page</a>.</p>`;
   }
-  DATA.products = (DATA.products || []).filter(p => !p.hidden);
-  DATA.designs = (DATA.designs || []).filter(d => !d.hidden);
-  applySettings(); renderChips(); renderGrid(); renderRail(); Rift.setSlides(DATA.designs);
-  const m = location.hash.match(/^#p-(.+)$/); if (m) openProduct(decodeURIComponent(m[1]));
+  DATA.settings = DATA.settings || {}; DATA.settings.policies = DATA.settings.policies || {};
+  DATA.designs = (DATA.designs || []).filter(d => !d.hidden && d.image);
+  DATA.pricing = (DATA.pricing || []).filter(p => !p.hidden && (p.options || []).length);
+  applySettings(); Carousel.init(); Gallery.init(); Prices.init(); Times.init(); Walk.init();
 }
 function applySettings() {
-  const s = DATA.settings || {}, pol = s.policies || {};
-  $$("[data-p]").forEach(el => { if (pol[el.dataset.p]) el.textContent = pol[el.dataset.p]; });
+  const s = DATA.settings;
+  $$("[data-p]").forEach(el => el.textContent = pol(el.dataset.p));
   if (s.announcement) { const a = $("#announce"); a.textContent = s.announcement; a.hidden = false; }
   if (s.deviantart) $("#daLink").href = $("#daLink2").href = s.deviantart;
   if (s.partner) $("#partnerLink").href = $("#partnerLink2").href = s.partner;
   if (s.facebook) $("#fbLink").href = s.facebook;
 }
 
-/* ---------- products ---------- */
-let cat = "All", query = "";
-function renderChips() {
-  const cats = ["All", ...(DATA.categories || []).filter(c => DATA.products.some(p => p.category === c))];
-  $("#chips").innerHTML = cats.map(c => `<button class="chip" role="tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
-}
-function renderGrid() {
-  const q = query.trim().toLowerCase();
-  const list = DATA.products.filter(p => (cat === "All" || p.category === cat) && (!q || (p.name + " " + p.summary + " " + p.category).toLowerCase().includes(q)));
-  $("#grid").innerHTML = list.map((p, i) => {
-    const img = (p.images && p.images[0]) || {};
-    return `<article class="card" style="--i:${i}" data-cat="${esc(p.category)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${esc(priceText(p))}. View details">
-      <div class="media">${p.status ? `<span class="pill" data-s="${esc(p.status)}">${esc(p.status)}</span>` : ""}<img src="${esc(img.thumb || img.src || "")}" alt="" loading="lazy" decoding="async"></div>
-      <div class="body"><h3>${esc(p.name)}</h3><p class="sum">${esc(p.summary)}</p>
-      <div class="row"><span class="price">${esc(priceText(p))}</span><span class="more" aria-hidden="true">Details</span></div></div></article>`;
-  }).join("");
-  $("#empty").hidden = list.length > 0 || !DATA.products.length;
-}
-$("#chips").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; cat = b.dataset.cat; renderChips(); renderGrid(); });
-$("#search").addEventListener("input", e => { query = e.target.value; renderGrid(); });
-$("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openProduct(c.dataset.id); });
-$("#grid").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card")) { e.preventDefault(); openProduct(e.target.dataset.id); } });
+/* =========================================================
+   CAROUSEL — 3D swipeable mat stage (mouse, touch, keys, wheel)
+   ========================================================= */
+const Carousel = (() => {
+  const stage = $("#stage"), track = $("#track"), prog = $("#stProgress");
+  let items = [], els = [], n = 0, pos = 0, target = 0, raf = 0, last = 0, spacing = 400, cw = 640;
+  let drag = null, autoT = 0, resumeT = 0, inView = true, hovering = false;
+  const AUTO = 5500;
+  const wrap = d => n < 3 ? d : ((d % n) + n * 1.5) % n - n / 2;
+  const idx = () => ((Math.round(pos) % n) + n) % n;
 
-function openProduct(id) {
-  const p = DATA.products.find(x => x.id === id); if (!p) return;
-  const imgs = p.images || [];
-  const setImg = i => { $("#pdImg").src = imgs[i]?.src || ""; $$("#pdThumbs button").forEach((b, j) => b.setAttribute("aria-current", j === i)); };
-  $("#pdCat").textContent = p.category; $("#pdName").textContent = p.name;
-  $("#pdPrice").textContent = priceText(p);
-  const st = $("#pdStatus"); st.textContent = p.status || ""; st.dataset.s = p.status || ""; st.hidden = !p.status;
-  $("#pdSummary").textContent = [p.summary, p.description].filter(Boolean).join(" ");
-  $("#pdSpecs").innerHTML = (p.specs || []).map(s => `<li>${esc(s)}</li>`).join("");
-  $("#pdThumbs").innerHTML = imgs.length > 1 ? imgs.map((im, i) => `<button data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(im.thumb || im.src)}" alt=""></button>`).join("") : "";
-  $("#pdThumbs").onclick = e => { const b = e.target.closest("[data-i]"); if (b) setImg(+b.dataset.i); };
-  $("#pdImg").alt = p.name; setImg(0);
-  const o = $("#pdOrder"); o.dataset.name = p.name; o.dataset.price = priceText(p);
-  history.replaceState(null, "", "#p-" + encodeURIComponent(p.id));
-  $("#productDlg").showModal();
-}
-$("#productDlg").addEventListener("close", () => { if (location.hash.startsWith("#p-")) history.replaceState(null, "", location.pathname + location.search); });
+  function size() {
+    const vw = stage.clientWidth || innerWidth;
+    cw = vw < 700 ? Math.round(vw * .8) : Math.round(Math.min(vw * .56, 680));
+    spacing = vw < 700 ? cw * .74 : cw * .64;
+    stage.style.setProperty("--cw", cw + "px");
+  }
+  function render() {
+    const a = idx();
+    els.forEach((el, i) => {
+      const d = wrap(i - pos), ad = Math.abs(d);
+      if (ad > 3.2) { el.style.visibility = "hidden"; return; }
+      el.style.visibility = "";
+      const rot = -Math.sign(d) * Math.min(ad, 1) * 38;
+      el.style.transform = `translate3d(${(d * spacing).toFixed(1)}px,0,${(-ad * 220).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg) scale(${(1 - Math.min(ad, 2) * .06).toFixed(3)})`;
+      el.style.opacity = (ad < 2.6 ? 1 - Math.max(0, ad - 1) * .55 : 0).toFixed(3);
+      el.style.zIndex = 100 - Math.round(ad * 10);
+      el.classList.toggle("active", i === a && ad < .5);
+    });
+  }
+  function caption() {
+    if (!n) return; const d = items[idx()], c = $(".caption");
+    if (c.dataset.k === String(idx())) return; c.dataset.k = idx();
+    $("#capTitle").textContent = d.title; $("#capGame").textContent = d.game || ""; $("#capFormat").textContent = d.format || "";
+    $("#capIdx").textContent = idx() + 1; $("#capTotal").textContent = n;
+    c.classList.remove("swap"); void c.offsetWidth; c.classList.add("swap");
+    $$("button", prog).forEach((b, i) => { b.classList.toggle("on", i === idx()); b.setAttribute("aria-selected", i === idx()); });
+  }
+  function tick(now) {
+    raf = 0; const dt = Math.min(64, now - (last || now)); last = now;
+    if (!drag) { const k = motion() === "still" ? 1 : 1 - Math.pow(1 - .14, Math.max(dt, 1) / 16.7); pos += (target - pos) * k; if (Math.abs(target - pos) < .0008) pos = target; }
+    render(); caption();
+    if (drag || pos !== target) raf = requestAnimationFrame(tick); else last = 0;
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function go(t, user = true) { target = n < 3 ? clamp(t, 0, n - 1) : t; kick(); if (user) pauseAuto(); else scheduleAuto(); }
+  const next = () => go(Math.round(target) + 1), prev = () => go(Math.round(target) - 1);
 
-/* ---------- designs ---------- */
-function renderRail() {
-  $("#rail").innerHTML = DATA.designs.map((d, i) => `<button class="design" data-i="${i}" aria-label="View ${esc(d.title)}"><figure><div class="frame"><img src="${esc(d.thumb || d.image)}" alt="${esc(d.title)}" loading="lazy" decoding="async"></div><figcaption><b>${esc(d.title)}</b><span>${esc(d.note || "")}</span></figcaption></figure></button>`).join("");
-}
-$("#rail").addEventListener("click", e => {
-  const b = e.target.closest(".design"); if (!b) return; const d = DATA.designs[b.dataset.i];
-  $("#vName").textContent = d.title; $("#vImg").src = d.image; $("#vImg").alt = d.title;
-  const o = $("#vOrder"); o.dataset.msg = "design"; o.dataset.name = d.title;
-  $("#viewDlg").showModal();
-});
-const railStep = dir => { const r = $("#rail"), card = r.querySelector(".design"); r.scrollBy({ left: dir * ((card?.offsetWidth || 400) + 18), behavior: tier === "still" ? "auto" : "smooth" }); };
-$("#railPrev").onclick = () => railStep(-1); $("#railNext").onclick = () => railStep(1);
-$("#rail").addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); railStep(1); } if (e.key === "ArrowLeft") { e.preventDefault(); railStep(-1); } });
+  /* autoplay with progress bar */
+  function scheduleAuto() {
+    clearTimeout(autoT);
+    const ok = motion() !== "still" && inView && !hovering && !drag && !document.hidden && !$("#viewer").open && n > 1;
+    prog.classList.toggle("paused", !ok);
+    if (ok) { $$("button.on", prog).forEach(b => { b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); }); autoT = setTimeout(() => go(Math.round(target) + 1, false), AUTO); }
+  }
+  function pauseAuto() { clearTimeout(autoT); clearTimeout(resumeT); prog.classList.add("paused"); resumeT = setTimeout(scheduleAuto, 7000); }
 
-/* ---------- dialogs ---------- */
-$$("dialog").forEach(d => {
-  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
-});
+  /* pointer drag / swipe */
+  stage.addEventListener("pointerdown", e => {
+    if (e.button > 0 || e.target.closest(".stage-arrow")) return;
+    drag = { x: e.clientX, y: e.clientY, p: pos, t: performance.now(), v: 0, lx: e.clientX, id: e.pointerId, slide: e.target.closest(".slide") };
+    clearTimeout(autoT);
+  });
+  stage.addEventListener("pointermove", e => {
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x;
+      if (!drag.cap && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) { drag.cap = true; try { stage.setPointerCapture(e.pointerId); } catch (x) {} stage.classList.add("dragging"); resetTilt(); }
+      if (drag.cap) {
+        const now = performance.now(), ddx = e.clientX - drag.lx; drag.v = ddx / Math.max(1, now - drag.t); drag.t = now; drag.lx = e.clientX;
+        let p = drag.p - dx / spacing; if (n < 3) p = clamp(p, -.3, n - .7); pos = p; kick();
+      }
+    } else if (e.pointerType === "mouse") tilt(e);
+  });
+  function end(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null; stage.classList.remove("dragging");
+    if (d.cap) { const fling = clamp(-d.v * 4.5, -2.5, 2.5); go(Math.round(pos + fling)); }
+    else if (e && e.type === "pointerup" && d.slide) {
+      const i = els.indexOf(d.slide);
+      if (i === idx()) Viewer.open(items, i); else go(Math.round(pos) + wrap(i - pos));
+    } else pauseAuto();
+    kick();
+  }
+  stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+  stage.addEventListener("wheel", e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 12) { e.preventDefault(); if (!stage._wl) { e.deltaX > 0 ? next() : prev(); stage._wl = setTimeout(() => stage._wl = 0, 420); } } }, { passive: false });
+  stage.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); next(); } else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); } else if (e.key === "Enter") Viewer.open(items, idx()); });
+  stage.addEventListener("mouseenter", () => { hovering = true; scheduleAuto(); });
+  stage.addEventListener("mouseleave", () => { hovering = false; resetTilt(); scheduleAuto(); });
+  $("#stNext").onclick = next; $("#stPrev").onclick = prev;
+  $("#capView").onclick = () => n && Viewer.open(items, idx());
+  prog.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(Math.round(target) + wrap(+b.dataset.i - Math.round(target))); });
 
-/* ---------- nav ---------- */
+  /* tilt + holo sheen on the active mat (mouse; gyroscope where it's available without a prompt) */
+  function setTilt(rx, ry) { const el = els[idx()]; if (!el) return; const f = el.querySelector(".face"); f.style.setProperty("--rx", rx.toFixed(2) + "deg"); f.style.setProperty("--ry", ry.toFixed(2) + "deg"); el.querySelector(".sheen").style.setProperty("--sx", (50 + ry * 6) + "%"); }
+  function tilt(e) { if (motion() === "still" || drag) return; const el = els[idx()]; if (!el) return; const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; setTilt(clamp(-y * 14, -10, 10), clamp(x * 18, -12, 12)); }
+  function resetTilt() { els.forEach(el => { const f = el.querySelector(".face"); f.style.removeProperty("--rx"); f.style.removeProperty("--ry"); }); }
+  if (!mouse() && "DeviceOrientationEvent" in window && typeof DeviceOrientationEvent.requestPermission !== "function") {
+    let base = null, lastG = 0;
+    addEventListener("deviceorientation", e => {
+      if (motion() !== "full" || e.beta == null || !inView || drag) return; const now = performance.now(); if (now - lastG < 40) return; lastG = now;
+      if (!base) base = { b: e.beta, g: e.gamma };
+      setTilt(clamp((e.beta - base.b) * -.4, -8, 8), clamp((e.gamma - base.g) * .5, -10, 10));
+    });
+  }
+
+  function init() {
+    const feat = DATA.designs.filter(d => d.featured);
+    items = feat.length >= 3 ? feat : DATA.designs.slice(0, 10); n = items.length;
+    if (!n) { $("#capTitle").textContent = "New designs coming soon"; return; }
+    track.innerHTML = items.map((d, i) => `<div class="slide ${isMat(d) ? "" : "sleeve"}" role="group" aria-roledescription="slide" aria-label="${esc(d.title)}, ${i + 1} of ${n}"><div class="face"><img src="${esc(d.image)}" alt="${esc(d.title)}" ${i < 3 || i > n - 2 ? "" : 'loading="lazy"'} decoding="async" draggable="false"><span class="sheen"></span></div></div>`).join("");
+    els = $$(".slide", track);
+    prog.innerHTML = items.map((d, i) => `<button role="tab" data-i="${i}" aria-label="Show ${esc(d.title)}"></button>`).join("");
+    prog.style.setProperty("--dur", AUTO + "ms");
+    size(); render(); caption(); scheduleAuto();
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); render(); }, 120); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; scheduleAuto(); }).observe(stage);
+    document.addEventListener("visibilitychange", scheduleAuto);
+  }
+  return { init, resume: scheduleAuto, pause: () => { clearTimeout(autoT); prog.classList.add("paused"); } };
+})();
+
+/* =========================================================
+   VIEWER — full screen, pinch/scroll zoom, pan, swipe,
+   card-zone overlay, stitched edge, on-the-table view
+   ========================================================= */
+const Viewer = (() => {
+  const dlg = $("#viewer"), stageEl = $("#vStage"), table = $("#vTable"), mat = $("#vMat"), img = $("#vImg");
+  let list = [], i = 0, s = 1, tx = 0, ty = 0, ptrs = new Map(), gesture = null, lastTap = 0;
+  const opts = { zones: false, stitch: false, table: false };
+
+  // Yu-Gi-Oh! OCG field layout on a 600 x 350 mm mat (one player)
+  (function zones() {
+    const w = 62, h = 88, gx = 12, gy = 12, x0 = (600 - (7 * w + 6 * gx)) / 2, y0 = (350 - (3 * h + 2 * gy)) / 2;
+    const cell = (c, r, label) => { const x = x0 + c * (w + gx), y = y0 + r * (h + gy); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + w / 2}" y="${y + h / 2 + 3}">${label}</text>`; };
+    let svg = cell(2, 0, "EMZ") + cell(4, 0, "EMZ") + cell(6, 0, "Banish") + cell(0, 1, "Field") + cell(6, 1, "GY") + cell(0, 2, "Extra") + cell(6, 2, "Deck");
+    for (let c = 1; c <= 5; c++) svg += cell(c, 1, "Monster") + cell(c, 2, c === 1 || c === 5 ? "P / S/T" : "S/T");
+    $("#vZones").innerHTML = svg;
+  })();
+
+  function apply(anim) { mat.classList.toggle("anim", !!anim); mat.style.transform = s === 1 && !tx && !ty ? "" : `translate(${tx}px,${ty}px) scale(${s})`; stageEl.classList.toggle("zoomed", s > 1.01); $("#vZoomReset").hidden = s <= 1.01; }
+  function bound() { const w = mat.offsetWidth, h = mat.offsetHeight; tx = clamp(tx, w - w * s, 0); ty = clamp(ty, h - h * s, 0); }
+  function zoomAt(ns, cx, cy, anim) {   // cx, cy in the mat's untransformed box
+    ns = clamp(ns, 1, 5); const k = ns / s; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s = ns; if (s === 1) tx = ty = 0; bound(); apply(anim);
+  }
+  const reset = anim => { s = 1; tx = ty = 0; apply(anim); };
+  function toBox(e) { const r = mat.getBoundingClientRect(); return { x: e.clientX - (r.left - tx), y: e.clientY - (r.top - ty) }; }
+
+  function show(k, dir) {
+    i = (k + list.length) % list.length; const d = list[i];
+    const swap = () => {
+      reset(false); img.src = d.image; img.alt = d.title;
+      $("#vTitle").textContent = d.title; $("#vMeta").textContent = [d.game, d.format].filter(Boolean).join(", ");
+      const m = isMat(d), playmat = (d.format || "Playmat") === "Playmat";
+      mat.classList.toggle("sleeve", !m);
+      $('#vToggles [data-tgl=zones]').disabled = !playmat; $('#vToggles [data-tgl=stitch]').disabled = !m;
+      mat.classList.toggle("zones", playmat && opts.zones); mat.classList.toggle("stitch", m && opts.stitch);
+      const o = $("#vOrder"); o.dataset.name = d.title; o.dataset.msg = "design";
+      $("#vPrev").hidden = $("#vNext").hidden = list.length < 2;
+    };
+    if (dir && motion() === "full" && table.animate) {
+      table.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${-dir * 18}%)`, opacity: 0 }], { duration: 160, easing: "ease-in" }).onfinish = () => {
+        swap(); table.animate([{ transform: `translateX(${dir * 18}%)`, opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.7,.2,1)" });
+      };
+    } else swap();
+  }
+  function open(l, k) {
+    list = l; if (!list.length) return; show(k);
+    if (!dlg.open) dlg.showModal(); Carousel.pause();
+    const h = $("#vHint"); h.classList.remove("gone"); clearTimeout(h._t); h._t = setTimeout(() => h.classList.add("gone"), 3200);
+    h.textContent = mouse() ? "Scroll to zoom, drag to move, double-click to zoom in." : "Pinch to zoom, swipe for the next design, double-tap to zoom in.";
+  }
+  dlg.addEventListener("close", () => { reset(false); Carousel.resume(); });
+  dlg.addEventListener("click", e => { if (e.target.closest("[data-close]")) dlg.close(); });
+  $("#vNext").onclick = () => show(i + 1, 1); $("#vPrev").onclick = () => show(i - 1, -1);
+  $("#vZoomReset").onclick = () => reset(true);
+  dlg.addEventListener("keydown", e => { if (e.key === "ArrowRight") show(i + 1, 1); else if (e.key === "ArrowLeft") show(i - 1, -1); else if (e.key === "+" || e.key === "=") zoomAt(s * 1.4, mat.offsetWidth / 2, mat.offsetHeight / 2, true); else if (e.key === "-") zoomAt(s / 1.4, mat.offsetWidth / 2, mat.offsetHeight / 2, true); else if (e.key === "0") reset(true); });
+
+  $("#vToggles").addEventListener("click", e => {
+    const b = e.target.closest("[data-tgl]"); if (!b) return; const k = b.dataset.tgl; opts[k] = !opts[k]; b.setAttribute("aria-pressed", opts[k]);
+    if (k === "zones") mat.classList.toggle("zones", opts.zones);
+    if (k === "stitch") mat.classList.toggle("stitch", opts.stitch);
+    if (k === "table") { reset(false); table.classList.toggle("table", opts.table); stageEl.classList.toggle("table", opts.table); }
+  });
+
+  /* gestures */
+  stageEl.addEventListener("wheel", e => { if (opts.table || !dlg.open) return; e.preventDefault(); const p = toBox(e); zoomAt(s * Math.exp(-e.deltaY * .0022), p.x, p.y, false); }, { passive: false });
+  stageEl.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    try { stageEl.setPointerCapture(e.pointerId); } catch (x) {}
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2 && !opts.table) { const [a, b] = [...ptrs.values()]; table.style.transform = ""; table.style.opacity = ""; gesture = { type: "pinch", d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s, mid: toBox({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }) }; }
+    else if (ptrs.size === 1) gesture = { type: s > 1.01 ? "pan" : "swipe", x: e.clientX, y: e.clientY, tx, ty, dx: 0 };
+  });
+  stageEl.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!gesture) return;
+    if (gesture.type === "pinch" && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const ns = clamp(gesture.s * Math.hypot(a.x - b.x, a.y - b.y) / gesture.d, 1, 5); const k = ns / s; tx = gesture.mid.x - (gesture.mid.x - tx) * k; ty = gesture.mid.y - (gesture.mid.y - ty) * k; s = ns; bound(); apply(false); }
+    else if (gesture.type === "pan") { tx = gesture.tx + e.clientX - gesture.x; ty = gesture.ty + e.clientY - gesture.y; bound(); apply(false); }
+    else if (gesture.type === "swipe" && list.length > 1 && !opts.table) { gesture.dx = e.clientX - gesture.x; table.style.transform = `translateX(${gesture.dx * .6}px)`; table.style.opacity = 1 - Math.min(.5, Math.abs(gesture.dx) / 600); }
+  });
+  function up(e) {
+    if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
+    const g = gesture, now = performance.now();
+    if (g && g.type === "swipe") {
+      table.style.transform = ""; table.style.opacity = "";
+      if (Math.abs(g.dx) > 60) g.dx < 0 ? show(i + 1, 1) : show(i - 1, -1);
+      else if (Math.abs(g.dx) < 8 && e.type === "pointerup" && !opts.table) {          // double-tap / double-click to zoom
+        if (now - lastTap < 320) { const p = toBox(e); zoomAt(2.5, p.x, p.y, true); lastTap = 0; } else lastTap = now;
+      }
+    } else if (g && g.type === "pan" && e.type === "pointerup" && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) {
+      if (now - lastTap < 320) { reset(true); lastTap = 0; } else lastTap = now;
+    }
+    const rest = [...ptrs.values()][0];
+    gesture = rest ? { type: s > 1.01 ? "pan" : "swipe", x: rest.x, y: rest.y, tx, ty, dx: 0 } : null;
+  }
+  stageEl.addEventListener("pointerup", up); stageEl.addEventListener("pointercancel", up);
+  return { open };
+})();
+
+/* =========================================================
+   GALLERY — search, game and type filters, sort, FLIP motion
+   ========================================================= */
+const Gallery = (() => {
+  const grid = $("#gallery");
+  let cards = [], q = "", game = "All", fmt = "All", sort = "featured";
+  const hay = d => [d.title, d.game, d.format, ...(d.tags || [])].join(" ").toLowerCase();
+  function chips() {
+    const games = ["All", ...new Set(DATA.designs.map(d => d.game).filter(Boolean))];
+    const known = (DATA.formats || []).filter(f => DATA.designs.some(d => d.format === f));
+    const fmts = ["All", ...known, ...new Set(DATA.designs.map(d => d.format).filter(f => f && !known.includes(f)))];
+    const cnt = g => DATA.designs.filter(d => g === "All" || d.game === g).length;
+    $("#gameChips").innerHTML = games.map(g => `<button class="chip" aria-pressed="${g === game}" data-game="${esc(g)}">${esc(g)}<small>${cnt(g)}</small></button>`).join("");
+    $("#fmtChips").innerHTML = fmts.map(f => `<button class="chip" aria-pressed="${f === fmt}" data-fmt="${esc(f)}">${esc(f === "All" ? "All types" : f)}</button>`).join("");
+  }
+  function build() {
+    grid.innerHTML = DATA.designs.map((d, k) => `<button class="g-card" data-k="${k}" data-format="${esc(d.format || "Playmat")}" aria-label="Open ${esc(d.title)}"><div class="g-frame">${d.featured ? '<span class="g-badge">Featured</span>' : ""}<img src="${esc(d.thumb || d.image)}" alt="" loading="lazy" decoding="async"></div><div class="g-info"><b>${esc(d.title)}</b><span>${esc([d.game, d.format].filter(Boolean).join(", "))}</span></div></button>`).join("");
+    cards = $$(".g-card", grid);
+  }
+  function visibleList() {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean), D = DATA.designs;
+    const ks = D.map((d, k) => k).filter(k => { const d = D[k]; return (game === "All" || d.game === game) && (fmt === "All" || d.format === fmt) && words.every(w => hay(d).includes(w)); });
+    if (sort === "az") ks.sort((a, b) => D[a].title.localeCompare(D[b].title));
+    else if (sort === "featured") ks.sort((a, b) => (!!D[b].featured - !!D[a].featured) || a - b);
+    return ks;   // "new" keeps catalog order (newest first, as arranged in admin)
+  }
+  function apply() {
+    const before = new Map(); cards.forEach(c => { if (!c.hidden) before.set(c, c.getBoundingClientRect()); });
+    const ks = visibleList(), set = new Set(ks);
+    cards.forEach((c, k) => { c.hidden = !set.has(k); c.classList.remove("enter"); });
+    ks.forEach(k => grid.appendChild(cards[k]));
+    let n = 0;
+    if (motion() === "full") ks.forEach(k => {
+      const c = cards[k], b = before.get(c);
+      if (b) { const a = c.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top; if ((dx || dy) && c.animate) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,.7,.2,1)" }); }
+      else { c.style.setProperty("--i", n++); void c.offsetWidth; c.classList.add("enter"); }
+    });
+    const total = DATA.designs.length;
+    $("#count").textContent = ks.length === total ? `${total} designs` : `Showing ${ks.length} of ${total} designs`;
+    $("#empty").hidden = ks.length > 0;
+  }
+  function init() {
+    if (!DATA.designs.length) { $("#count").textContent = "New designs coming soon."; return; }
+    chips(); build(); apply();
+    let t; $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value.trim(); apply(); }, 120); });
+    $("#gameChips").addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (!b) return; game = b.dataset.game; chips(); apply(); });
+    $("#fmtChips").addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (!b) return; fmt = b.dataset.fmt; chips(); apply(); });
+    $("#sort").onchange = e => { sort = e.target.value; apply(); };
+    $("#clearF").onclick = () => { q = ""; $("#q").value = ""; game = fmt = "All"; chips(); apply(); };
+    grid.addEventListener("click", e => { const c = e.target.closest(".g-card"); if (!c) return; const ks = visibleList(); Viewer.open(ks.map(k => DATA.designs[k]), ks.indexOf(+c.dataset.k)); });
+    grid.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse" || motion() === "still") return; const c = e.target.closest(".g-card"); if (!c) return;
+      const f = c.querySelector(".g-frame"), r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.classList.add("tilting"); f.style.setProperty("--rx", (-y * 10).toFixed(2) + "deg"); f.style.setProperty("--ry", (x * 12).toFixed(2) + "deg"); f.style.setProperty("--sx", (50 + x * 120) + "%");
+    });
+    grid.addEventListener("pointerout", e => { const c = e.target.closest(".g-card"); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove("tilting"); const f = c.querySelector(".g-frame"); f.style.removeProperty("--rx"); f.style.removeProperty("--ry"); });
+  }
+  return { init };
+})();
+
+/* =========================================================
+   PRICES — tabs per group, pick an option, order it
+   ========================================================= */
+const Prices = (() => {
+  let group = null; const picked = {};
+  const label = (p, o) => `${p.title}${p.size ? " (" + p.size + ")" : ""}${p.options.length > 1 ? ", " + o.label : ""}`;
+  const btnText = o => /\d/.test(o.price || "") ? "Order, from " + o.price : "Ask for a quote";
+  function render() {
+    const groups = [...new Set(DATA.pricing.map(p => p.group))];
+    if (!group || !groups.includes(group)) group = groups[0];
+    $("#priceTabs").innerHTML = groups.map(g => `<button class="tab" role="tab" aria-selected="${g === group}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+    $("#priceGrid").innerHTML = DATA.pricing.filter(p => p.group === group).map((p, k) => {
+      const sel = picked[p.id] ?? 0, o = p.options[sel] || {};
+      return `<article class="p-card" style="--i:${k}"><div class="p-media ${esc(p.shape || "mat")}"><img src="${esc(p.image || "")}" alt="" loading="lazy"></div>
+        <div class="p-body">${p.size ? `<p class="p-size">${esc(p.size)}</p>` : ""}<h3>${esc(p.title)}</h3><p class="p-sub">${esc(p.subtitle || "")}</p>
+        <div class="opts" role="radiogroup" aria-label="${esc(p.title)} options">${p.options.map((op, j) => `<button class="opt" role="radio" aria-checked="${j === sel}" data-p="${esc(p.id)}" data-j="${j}"><span class="box"></span><span class="lbl">${esc(op.label)}</span><span class="amt">${esc(op.price)}</span></button>`).join("")}</div>
+        <div class="p-foot"><a class="btn btn-light block" data-order data-name="${esc(label(p, o))}" data-price="${esc(o.price || "")}" href="${esc(DATA.settings.facebook || FB)}" target="_blank" rel="noopener">${esc(btnText(o))}</a></div></div></article>`;
+    }).join("");
+  }
+  function init() {
+    if (!DATA.pricing.length) { $("#prices").hidden = true; return; }
+    render();
+    const notes = DATA.pricingNotes || [];
+    $("#priceNotes").innerHTML = notes.map(t => `<p>${esc(t)}</p>`).join(""); $("#priceNotes").hidden = !notes.length;
+    $("#priceTabs").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b && b.dataset.g !== group) { group = b.dataset.g; render(); } });
+    $("#priceGrid").addEventListener("click", e => {
+      const b = e.target.closest(".opt"); if (!b) return; picked[b.dataset.p] = +b.dataset.j;
+      const card = b.closest(".p-card"), p = DATA.pricing.find(x => x.id === b.dataset.p), o = p.options[+b.dataset.j];
+      $$(".opt", card).forEach(x => x.setAttribute("aria-checked", x === b));
+      const a = card.querySelector("[data-order]"); a.dataset.name = label(p, o); a.dataset.price = o.price; a.textContent = btnText(o);
+    });
+  }
+  return { init };
+})();
+
+/* =========================================================
+   TIMEFRAMES — estimator + production chart
+   ========================================================= */
+const Times = (() => {
+  let sel = 0;
+  const C = ["#78758d", "#9a7bff", "#7fe3ff", "#e9fbff"];
+  const fmt = (a, b) => a === b ? `${a}` : `${a} to ${b}`;
+  function render() {
+    const T = DATA.timeframes, prod = T.production[sel], unit = T.unit || "working days";
+    const segs = [...(T.stages || []), { label: "Production", min: prod.min, max: prod.max }, T.delivery].filter(Boolean);
+    const lo = segs.reduce((a, s) => a + (+s.min || 0), 0), hi = segs.reduce((a, s) => a + (+s.max || 0), 0);
+    $("#tfTotal").textContent = fmt(lo, hi); $("#tfUnit").textContent = unit + " from your first message";
+    const bar = $("#tfBar"); bar.classList.remove("anim"); void bar.offsetWidth;
+    bar.innerHTML = segs.map((s, k) => `<i style="--w:${((+s.min + +s.max) / 2).toFixed(1)};--c:${C[Math.min(k, 3)]};--k:${k}"></i>`).join(""); bar.classList.add("anim");
+    $("#tfLegend").innerHTML = segs.map((s, k) => `<li style="--c:${C[Math.min(k, 3)]}"><b>${esc(s.label.split(",")[0])}</b>${fmt(+s.min, +s.max)} ${esc(unit)}</li>`).join("");
+    $$("#tfChips .chip").forEach((c, k) => c.setAttribute("aria-checked", k === sel));
+  }
+  function init() {
+    const T = DATA.timeframes; if (!T || !(T.production || []).length) { $("#timeframes").hidden = true; return; }
+    $("#tfChips").innerHTML = T.production.map((p, k) => `<button class="chip" role="radio" aria-checked="${k === sel}" data-k="${k}">${esc(p.label)}</button>`).join("");
+    $("#tfChips").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { sel = +b.dataset.k; render(); } });
+    const max = Math.max(...T.production.map(p => +p.max)) * 1.08, unit = T.unit || "working days";
+    $("#tfRows").innerHTML = T.production.map(p => `<div class="tf-row"><span>${esc(p.label)}</span><div class="rng"><i style="--a:${(p.min / max * 100).toFixed(1)}%;--b:${Math.max(2, (p.max - p.min) / max * 100).toFixed(1)}%"></i></div><b>${fmt(+p.min, +p.max)} ${esc(unit)}</b></div>`).join("");
+    render();
+  }
+  return { init };
+})();
+
+/* =========================================================
+   HOW ORDERING WORKS — interactive walkthrough
+   ========================================================= */
+const Walk = (() => {
+  const I = {
+    pick: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/><circle cx="16" cy="9" r="1.5"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+    quote: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    pay: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
+    proof: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    make: '<path d="M4 20V10l5 3V10l5 3V6h6v14z"/><path d="M8 17h2M13 17h2"/>',
+    box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
+  };
+  const fb = () => esc(DATA.settings.facebook || FB);
+  const steps = () => [
+    { nm: "Pick a design", icon: "pick", h: "Pick a design or bring your idea", p: "Browse the gallery and open any design, or get your own artwork or references ready. You can also mix ideas, like our art styled around your deck.", li: ["Note the design name, or save your reference images", "Choose your product: mat, half mat, 2-player mat or sleeves", "Check the prices and options for your pick"], cta: '<a class="btn btn-ghost" href="#designs">Browse designs</a>' },
+    { nm: "Message us", icon: "chat", h: "Message Pixelate Official", p: "Tap any order button. It opens our Facebook page and copies a message with your choice, so you only have to paste and send it.", li: ["Product, size and edge: stitched or non-stitched", "Quantity and the date you need it", "Your artwork or references, for custom work"], cta: `<a class="btn btn-light" data-order data-msg="quote" href="${fb()}" target="_blank" rel="noopener">Message us now</a>` },
+    { nm: "Get a quote", icon: "quote", h: "Get your quote", p: `We reply within ${pol("quoteReply")} with your total price and expected finish date. Listed prices are starting prices; the total can increase with complex layouts or extra specifications.`, li: ["Itemized total price", "Expected finish date", "Payment details"] },
+    { nm: "Downpayment", icon: "pay", h: `Pay the ${pol("downpayment")} downpayment`, p: `A downpayment of at least ${pol("downpayment")} is required before we start your design. It reserves your slot in our schedule.`, li: ["GCash or bank transfer", "Send a screenshot of your payment in the chat", "The balance is due before shipping or at meet-up"] },
+    { nm: "Approve proof", icon: "proof", h: "Approve your proof", p: `We design your piece and send a digital proof showing the exact layout, crop and colors. Up to ${pol("revisions")} rounds of revisions are included.`, li: ["Check names, zones and text carefully", "Printing starts only after you approve"] },
+    { nm: "Production", icon: "make", h: "We make it", p: "We print, cut and finish your order in-house, and check every piece before it's packed.", li: ["Quality check on every piece", "Photos of your order before it ships"], cta: '<a class="btn btn-ghost" href="#timeframes">See timeframes</a>' },
+    { nm: "Receive", icon: "box", h: "Pay the balance and receive it", p: "Settle the remaining balance, then we ship your order with tracking or meet up with you.", li: ["Tracked delivery or meet-up", "Share a photo at your next event. We love seeing our gear in play"], cta: `<a class="btn btn-light" data-order href="${fb()}" target="_blank" rel="noopener">Start my order</a>` }
+  ];
+  let k = 0, S = [];
+  function render(dir) {
+    $$(".w-node").forEach((b, j) => { b.setAttribute("aria-selected", j === k); b.classList.toggle("done", j < k); });
+    const s = S[k], v = $("#walkView");
+    v.innerHTML = `<div class="w-art"><svg viewBox="0 0 24 24">${I[s.icon]}</svg></div><div class="w-text"><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p><ul>${s.li.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${s.cta || ""}</div>`;
+    v.classList.remove("fwd", "back"); void v.offsetWidth; if (dir) v.classList.add(dir > 0 ? "fwd" : "back");
+    $("#wCount").textContent = `Step ${k + 1} of ${S.length}`; $("#wPrev").disabled = k === 0;
+    $("#wNext").textContent = k === S.length - 1 ? "Start over" : "Next step";
+    const rail = $("#walkRail"), node = $$(".w-node")[k];
+    if (node && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: node.offsetLeft - rail.clientWidth / 2 + node.offsetWidth / 2, behavior: motion() === "still" ? "auto" : "smooth" });
+  }
+  const go = j => { const d = Math.sign(j - k); k = (j + S.length) % S.length; render(d || 1); };
+  function init() {
+    S = steps();
+    $("#walkRail").innerHTML = S.map((s, j) => `<button class="w-node" role="tab" data-j="${j}" aria-label="Step ${j + 1}: ${esc(s.nm)}"><span class="dot">${j + 1}</span><span class="nm">${esc(s.nm)}</span></button>`).join("");
+    $("#walkRail").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) go(+b.dataset.j); });
+    $("#wNext").onclick = () => go(k === S.length - 1 ? 0 : k + 1); $("#wPrev").onclick = () => go(k - 1);
+    $("#walk").addEventListener("keydown", e => { if (e.key === "ArrowRight") go(Math.min(k + 1, S.length - 1)); if (e.key === "ArrowLeft") go(Math.max(k - 1, 0)); });
+    const v = $("#walkView"); let sx = null, sy = 0;
+    v.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
+    v.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? Math.min(k + 1, S.length - 1) : Math.max(k - 1, 0)); });
+    v.addEventListener("pointercancel", () => sx = null);
+    render();
+  }
+  return { init };
+})();
+
+/* ---------------- nav, tab bar, reveal ---------------- */
 const nav = $("#nav"), menuBtn = $("#menuBtn"), links = $("#links");
 menuBtn.onclick = () => { const o = links.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", o); };
 links.addEventListener("click", e => { if (e.target.closest("a")) { links.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); } });
-addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > 30), { passive: true });
+addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > 20), { passive: true });
 if ("IntersectionObserver" in window) {
-  const navIO = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) $$(".links a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + x.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
-  ["products", "designs", "custom", "quality", "faq"].forEach(id => navIO.observe(document.getElementById(id)));
-}
-
-/* ---------- reveal on scroll (style depends on tier, set in CSS) ---------- */
-const revealIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); revealIO.unobserve(x.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" }) : null;
-$$(".rv,.fissure").forEach((el, i) => { if (!el.style.getPropertyValue("--d") && el.parentElement) { const sib = [...el.parentElement.children].filter(c => c.classList.contains("rv")); const k = sib.indexOf(el); if (k > 0) el.style.setProperty("--d", Math.min(k, 5) * 0.07 + "s"); } revealIO ? revealIO.observe(el) : el.classList.add("in"); });
-
+  const secIO = new IntersectionObserver(es => es.forEach(x => {
+    if (!x.isIntersecting) return; const id = x.target.id;
+    $$(".links a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+    $$(".tabbar a[data-sec]").forEach(a => a.classList.toggle("active", a.dataset.sec === id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["top", "designs", "prices", "timeframes", "how", "about", "faq"].forEach(id => { const el = document.getElementById(id); el && secIO.observe(el); });
+  const rIO = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); rIO.unobserve(x.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+  $$(".rv").forEach(el => { const sib = [...el.parentElement.children].filter(c => c.classList.contains("rv")); const j = sib.indexOf(el); if (j > 0) el.style.setProperty("--d", Math.min(j, 5) * .07 + "s"); rIO.observe(el); });
+} else $$(".rv").forEach(el => el.classList.add("in"));
 $("#year").textContent = new Date().getFullYear();
 
-/* =====================================================================
-   THE RIFT — a jagged tear in the hero; the art lives "beyond" it.
-   full: draws in, opens, breathes, reacts to the pointer, widens as you
-         scroll until you pass through, light motes drift out (canvas).
-   lite: draws and opens once, then stays still (no loop, no canvas).
-   still: shown open, no animation, no auto-advancing slideshow.
-   ===================================================================== */
-const Rift = (() => {
-  const stage = $(".hero-stage"), hero = $(".hero"), beyond = $("#beyond"), copyEl = $("#heroCopy");
-  const glow = $("#edgeGlow"), core = $("#edgeCore"), branch = $("#edgeBranch"), spill = $("#spill");
-  const cvs = $("#motes"), ctx = cvs.getContext("2d");
-  let W = 0, H = 0, cx = 0, pts = [], wOpen = 50, openT = 0, mx = -1e4, my = 0, scrollP = 0;
-  let running = false, visible = true, raf = 0, start = performance.now(), slides = [], slideI = 0, slideTimer = 0;
-  const motes = [];
-  const inner = document.createElement("div"); inner.className = "bi"; beyond.appendChild(inner);
-
-  function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-  function geometry() {
-    const r = stage.getBoundingClientRect(); W = r.width; H = r.height;
-    const mobile = W < 820; cx = W * (mobile ? .5 : .68); wOpen = mobile ? 44 : 52;
-    stage.style.setProperty("--cx", (cx / W * 100) + "%");
-    const R = rng(20211), n = mobile ? 14 : 18, amp = W * (mobile ? .07 : .045);
-    pts = [];
-    for (let i = 0; i <= n; i++) {
-      const y = -30 + (H + 60) * i / n;
-      const x = cx + (R() - .5) * 2 * amp + Math.sin(i * .9) * W * .008;
-      pts.push({ x, y, k: .4 + .6 * R() });
-    }
-    // small side fissures
-    let b = "";
-    [3, 6, 10, 13].forEach((i, j) => {
-      const p = pts[Math.min(i, pts.length - 1)], dir = j % 2 ? 1 : -1; let x = p.x, y = p.y; b += `M${x.toFixed(1)} ${y.toFixed(1)}`;
-      for (let s = 0; s < 3; s++) { x += dir * (14 + R() * 30); y += (R() - .4) * 26; b += `L${x.toFixed(1)} ${y.toFixed(1)}`; }
-    });
-    branch.setAttribute("d", b);
-    if (cvs.width !== Math.round(W * dpr())) { cvs.width = Math.round(W * dpr()); cvs.height = Math.round(H * dpr()); }
+/* ---------------- light motes drifting out of the rift (phones get fewer) ---------------- */
+(function motes() {
+  const cvs = $("#motes"), ctx = cvs.getContext("2d"); if (!ctx) return;
+  let W = 0, H = 0, ps = [], on = true, raf = 0;
+  const target = () => motion() !== "full" ? 0 : innerWidth < 700 ? 26 : 56;
+  function size() { const d = Math.min(devicePixelRatio || 1, 1.5); W = cvs.clientWidth; H = cvs.clientHeight; cvs.width = W * d; cvs.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  function frame() {
+    raf = 0; if (!on || document.hidden) return;
+    const t = target(); if (!t) { ctx.clearRect(0, 0, W, H); return; }
+    while (ps.length < t) { const dir = Math.random() < .5 ? -1 : 1; ps.push({ x: W / 2 + (Math.random() - .5) * 16, y: Math.random() * H, vx: dir * (.12 + Math.random() * .7), vy: -.05 - Math.random() * .3, l: 0, m: 200 + Math.random() * 260, r: .6 + Math.random() * 1.5, c: Math.random() < .6 ? "233,251,255" : Math.random() < .5 ? "127,227,255" : "154,123,255" }); }
+    ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+    for (let j = ps.length - 1; j >= 0; j--) { const p = ps[j]; p.l++; p.x += p.vx; p.y += p.vy; if (p.l > p.m) { ps.splice(j, 1); continue; } const a = Math.sin(Math.PI * p.l / p.m) * .85; ctx.fillStyle = `rgba(${p.c},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    ctx.globalCompositeOperation = "source-over"; raf = requestAnimationFrame(frame);
   }
-  const dpr = () => Math.min(devicePixelRatio || 1, 1.5);
-  function shape(w) {
-    const L = [], Rr = [];
-    for (const p of pts) { const d = w * p.k; L.push([p.x - d, p.y]); Rr.push([p.x + d, p.y]); }
-    const f = a => a.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`);
-    beyond.style.clipPath = `polygon(${f(L).join(",")},${f(Rr.reverse()).join(",")})`;
-    const pd = a => "M" + a.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
-    const d = pd(L) + pd(Rr); glow.setAttribute("d", d); core.setAttribute("d", d);
-    spill.style.setProperty("--spill", Math.min(1, .25 + w / 90).toFixed(2));
-  }
-  const ease = t => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
-  function drawIn(dur) {
-    // stroke "tears" downward before opening
-    [core, glow, branch].forEach(p => { const len = p.getTotalLength ? p.getTotalLength() || 3000 : 3000; p.style.transition = "none"; p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.getBoundingClientRect(); p.style.transition = `stroke-dashoffset ${dur}ms cubic-bezier(.6,.05,.3,1)`; p.style.strokeDashoffset = 0; });
-    setTimeout(() => [core, glow, branch].forEach(p => { p.style.strokeDasharray = ""; p.style.strokeDashoffset = ""; p.style.transition = ""; }), dur + 60);
-  }
-
-  /* full tier loop */
-  function frame(now) {
-    raf = 0; if (!running || !visible || document.hidden) return;
-    const t = (now - start) / 1000;
-    const o = ease((t - .9) / 1.5);                        // opening after the tear draws
-    const breath = Math.sin(t * 1.2) * 2.5 * o;
-    const near = Math.max(0, 1 - Math.abs(mx - cx) / (W * .35)) * 16 * o;
-    const sc = Math.pow(scrollP, 1.7) * W * .8;
-    const w = wOpen * o + breath + near + sc;
-    shape(Math.max(0, w));
-    copyEl.style.opacity = (1 - scrollP * 1.8).toFixed(3);
-    copyEl.style.transform = `translateY(${(-scrollP * 40).toFixed(1)}px)`;
-    if (mx > -1e3) inner.style.transform = `translate(${((cx - mx) / W * 14).toFixed(1)}px,${((H / 2 - my) / H * 10).toFixed(1)}px)`;
-    drawMotes(o, w);
-    raf = requestAnimationFrame(frame);
-  }
-  function drawMotes(o, w) {
-    const d = dpr(); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
-    if (o <= 0) return;
-    const target = 70;
-    while (motes.length < target * o) {
-      const i = Math.floor(Math.random() * (pts.length - 1)), a = pts[i], b = pts[i + 1], f = Math.random();
-      const dir = Math.random() < .5 ? -1 : 1;
-      motes.push({ x: a.x + (b.x - a.x) * f + dir * w * .3, y: a.y + (b.y - a.y) * f, vx: dir * (.15 + Math.random() * .9), vy: -.05 - Math.random() * .35, life: 0, max: 180 + Math.random() * 220, r: .6 + Math.random() * 1.6, c: Math.random() < .6 ? "233,251,255" : Math.random() < .5 ? "127,227,255" : "154,123,255" });
-    }
-    ctx.globalCompositeOperation = "lighter";
-    for (let i = motes.length - 1; i >= 0; i--) {
-      const m = motes[i]; m.life++; m.x += m.vx; m.y += m.vy; m.vx *= .997;
-      const a = Math.sin(Math.PI * m.life / m.max) * .9;
-      if (m.life >= m.max) { motes.splice(i, 1); continue; }
-      ctx.fillStyle = `rgba(${m.c},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
-    }
-    ctx.globalCompositeOperation = "source-over";
-  }
-  function kick() { if (running && visible && !raf) raf = requestAnimationFrame(frame); }
-
-  /* lite tier: one short opening tween, then idle */
-  function openOnce() {
-    const t0 = performance.now(), dur = 1300, delay = 700;
-    const step = now => { const k = ease((now - t0 - delay) / dur); shape(wOpen * k); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }
-
-  function onScroll() {
-    if (tier !== "full") return;
-    const range = hero.offsetHeight - H; scrollP = range > 0 ? Math.min(Math.max(scrollY / range, 0), 1) : 0; kick();
-  }
-
-  function setSlides(list) {
-    slides = (list || []).filter(d => d.image);
-    inner.innerHTML = slides.map((d, i) => `<img src="${esc(d.image)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">`).join("");
-    slideI = -1; show(0);
-  }
-  function show(i) {
-    if (!slides.length) return;
-    const imgs = inner.children; if (slideI >= 0) imgs[slideI]?.classList.remove("on");
-    slideI = (i + slides.length) % slides.length; const im = imgs[slideI]; void im.offsetWidth; im.classList.add("on");
-    $("#nowName").textContent = "Now showing: " + slides[slideI].title;
-    clearTimeout(slideTimer);
-    if (tier !== "still") slideTimer = setTimeout(() => show(slideI + 1), tier === "full" ? 6500 : 7500);
-  }
-
-  function apply() {
-    geometry(); running = tier === "full";
-    cvs.style.display = running ? "" : "none";
-    copyEl.style.opacity = ""; copyEl.style.transform = ""; inner.style.transform = "";
-    if (tier === "full") { onScroll(); kick(); }
-    else shape(wOpen);
-  }
-  function init() {
-    geometry();
-    if (tier === "full") { running = true; drawIn(1100); start = performance.now(); onScroll(); kick(); }
-    else if (tier === "lite") { cvs.style.display = "none"; drawIn(900); openOnce(); }
-    else { cvs.style.display = "none"; shape(wOpen); }
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }).observe(hero);
-    document.addEventListener("visibilitychange", kick);
-    addEventListener("scroll", onScroll, { passive: true });
-    stage.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = stage.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-    stage.addEventListener("pointerleave", () => { mx = -1e4; inner.style.transform = ""; });
-    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const nt = computeTier(); if (nt !== tier) { tier = nt; root.dataset.motion = nt; } apply(); }, 150); });
-    matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => { tier = computeTier(); root.dataset.motion = tier; apply(); show(slideI); });
-  }
-  return { init, setSlides };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  size(); addEventListener("resize", size);
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { on = es[0].isIntersecting; kick(); }).observe($(".hero"));
+  document.addEventListener("visibilitychange", kick); kick();
 })();
 
-Rift.init();
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", e => { root.dataset.motion = e.matches ? "still" : "full"; });
 load();
 })();
