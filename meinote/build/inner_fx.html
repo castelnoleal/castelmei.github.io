@@ -35,18 +35,54 @@
 "use strict";
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function at(hm){ var p=String(hm).split(":").map(Number), d=new Date(); d.setHours(p[0]||0,p[1]||0,0,0); return d; }
-function today(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
-function once(key){ var k="meinote.fx."+today()+"."+key; try{ if(localStorage.getItem(k)) return false; localStorage.setItem(k,"1"); }catch(e){} return true; }
-function chime(notes){ try{ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var ctx=new C(), t=ctx.currentTime;
-  notes.forEach(function(f,i){ var o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
-    var s=t+i*0.16; g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(0.18,s+0.02); g.gain.exponentialRampToValueAtTime(0.001,s+0.5); o.start(s); o.stop(s+0.55); }); }catch(e){} }
+var lastEvent = Object.create(null);
+function atMinute(target, kind, show){
+  var stamp = target.getTime(), key = "meinote.shiftAlarm." + MEINOTE.shiftStart + "." + MEINOTE.shiftEnd + "." + kind;
+  var elapsed = Date.now() - stamp;
+  if(elapsed < 0 || elapsed >= 60000 || lastEvent[key] === stamp) return;
+  lastEvent[key] = stamp;
+  function claim(){
+    if(Date.now() < stamp || Date.now() >= stamp + 60000) return;
+    try {
+      if(localStorage.getItem(key) === String(stamp)) return;
+      localStorage.setItem(key, String(stamp));
+    } catch(e) { /* The in-memory guard also works offline with storage disabled. */ }
+    show();
+  }
+  try {
+    if(navigator.locks){ navigator.locks.request(key, claim).catch(claim); return; }
+  } catch(e) {}
+  claim();
+}
+var shiftAudio = null;
+function muteShiftAlarm(){
+  var ctx = shiftAudio;
+  shiftAudio = null;
+  if(ctx && ctx.state !== "closed") ctx.close().catch(function(){});
+}
+function chime(notes){
+  muteShiftAlarm();
+  var C = window.AudioContext || window.webkitAudioContext;
+  if(!C) return;
+  try {
+    var ctx = shiftAudio = new C(), t = ctx.currentTime;
+    notes.forEach(function(f,i){
+      var o=ctx.createOscillator(), g=ctx.createGain(), s=t+i*0.16;
+      o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(0.18,s+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,s+0.5); o.start(s); o.stop(s+0.55);
+    });
+    setTimeout(function(){ if(shiftAudio===ctx) muteShiftAlarm(); }, notes.length*160+600);
+  } catch(e){ muteShiftAlarm(); }
+}
+window.addEventListener("pagehide",muteShiftAlarm);
 
 /* ---- banner ---- */
-function banner(text,cls,ms){
+function banner(text,cls,ms,alarm){
   var old=document.getElementById("meiFxBanner"); if(old) old.remove();
   var b=document.createElement("div"); b.id="meiFxBanner"; if(cls) b.className=cls;
   var s=document.createElement("span"); s.textContent=text; b.appendChild(s);
-  var x=document.createElement("button"); x.type="button"; x.textContent="OK"; x.onclick=function(){ b.remove(); }; b.appendChild(x);
+  var x=document.createElement("button"); x.type="button"; x.textContent=alarm?"Mute alarm":"OK"; x.onclick=function(){ if(alarm) muteShiftAlarm(); b.remove(); }; b.appendChild(x);
   document.body.appendChild(b); if(ms) setTimeout(function(){ if(b.parentNode) b.remove(); }, ms);
 }
 
@@ -84,17 +120,16 @@ function particles(kind,seconds){
 function card(icon,title,text,cls){
   var old=document.getElementById("meiFxCard"); if(old) old.remove();
   var w=document.createElement("div"); w.id="meiFxCard";
-  w.innerHTML='<div class="c '+(cls||"")+'"><div class="big"></div><h2></h2><p></p><button type="button">Thank you! ✨</button></div>';
+  w.innerHTML='<div class="c '+(cls||"")+'"><div class="big"></div><h2></h2><p></p><button type="button">Mute alarm</button></div>';
   w.querySelector(".big").textContent=icon; w.querySelector("h2").textContent=title; w.querySelector("p").textContent=text;
-  w.querySelector("button").onclick=function(){ w.remove(); };
+  w.querySelector("button").onclick=function(){ muteShiftAlarm(); w.remove(); };
   document.body.appendChild(w); setTimeout(function(){ if(w.parentNode) w.remove(); }, 14000);
 }
-function celebrateEnd(){ particles("fireworks",9); card("🎉","Shift complete!","Great work today — time to rest. See you next shift! 🌙"); banner("🎆 That's a wrap! Your shift has ended.","green",12000); chime([523,659,784,1047]); }
+function celebrateEnd(){ particles("fireworks",9); card("🎉","Shift complete!","Great work today — time to rest. See you next shift! 🌙"); banner("🎆 That's a wrap! Your shift has ended.","green",12000,true); chime([523,659,784,1047]); }
 function celebrateStart(){ particles("confetti",3.5); card("☀️","Your shift has started","Let's have a great one — you've got this! 💪","sun"); chime([392,523,659]); }
 window.meiFxPreview=function(which){ which==="start"?celebrateStart():celebrateEnd(); };
 
 /* ---- the ticker ---- */
-var prev=null;
 function tick(){
   if(!window.MEINOTE) return;
   var el=document.getElementById("workCountdown"); if(!el) return;
@@ -102,11 +137,12 @@ function tick(){
   if(toS>0){ if(toS<=60000) cls="mei-go"; else if(toS<=15*60000) cls="mei-soon"; }
   else if(toE>0){ cls=toE<=60000?"mei-final":(toE<=5*60000?"mei-ending":"mei-live"); }
   ["mei-soon","mei-go","mei-live","mei-ending","mei-final"].forEach(function(c){ el.classList.toggle(c,c===cls); });
-  if(toS>0&&toS<=5*60000&&once("soon")) banner("⏰ Your shift starts in 5 minutes — get ready! ☕","gold",15000);
-  if(toS<=0&&toS>-10*60000&&once("start")) celebrateStart();
-  if(toE>0&&toE<=5*60000&&toS<=0&&once("ending")){ banner("🏁 5 minutes left in your shift — time to wrap up!","red",15000); chime([880,660]); }
-  if(toE<=0&&toE>-30*60000&&once("end")) celebrateEnd();
-  prev=cls;
+  if(window.MEINOTE_NOFEATURES || /[?&]nofeatures\b/.test(location.search)) return;
+  atMinute(new Date(s.getTime()-5*60000), "before", function(){
+    banner("⏰ Your shift starts in 5 minutes — get ready! ☕","gold",15000,true);
+    chime([392,523,659]);
+  });
+  atMinute(e, "end", celebrateEnd);
 }
 setInterval(tick,1000); setTimeout(tick,600);
 

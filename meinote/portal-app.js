@@ -87,20 +87,31 @@ function show(id){ SCREENS.forEach(function(s){ $(s).hidden=s!==id; }); $("wrap"
 /* ---------- announcement notifications ---------- */
 var pollTimer=null, chatTimer=null, hbTimer=null, mySchedule=null, annToasts={};
 function ping(){ try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.35,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.5);o.start();o.stop(a.currentTime+.52);}catch(e){} }
-function beepTwice(){ try{ var a=new (window.AudioContext||window.webkitAudioContext)(); [0,0.26].forEach(function(off){ var o=a.createOscillator(),g=a.createGain(); o.connect(g); g.connect(a.destination); o.type="sine"; o.frequency.value=880; var t0=a.currentTime+off; g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.4,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+.17); o.start(t0); o.stop(t0+.19); }); }catch(e){} }
+function beepTwice(){ try{ var a=new (window.AudioContext||window.webkitAudioContext)(); [0,0.26].forEach(function(off){ var o=a.createOscillator(),g=a.createGain(); o.connect(g); g.connect(a.destination); o.type="sine"; o.frequency.value=880; var t0=a.currentTime+off; g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.4,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+.17); o.start(t0); o.stop(t0+.19); }); var timer=setTimeout(stop,550);
+  function stop(){ clearTimeout(timer); if(a.state!=="closed") a.close().catch(function(){}); }
+  return stop;
+}catch(e){} }
 function annDismissed(){ try{return JSON.parse(localStorage.getItem("meinote.portal.anndismiss"))||{};}catch(e){return {};} }
 function markDismissed(id){ var d=annDismissed(); d[id]=1; try{localStorage.setItem("meinote.portal.anndismiss",JSON.stringify(d));}catch(e){} }
-function removeAnn(id){ var r=annToasts[id]; if(r){ if(r.timer)clearTimeout(r.timer); if(r.el&&r.el.parentNode)r.el.remove(); delete annToasts[id]; } }
+function removeAnn(id){ var r=annToasts[id]; if(r){ if(r.timer)clearTimeout(r.timer); if(r.stopSound)r.stopSound(); if(r.el&&r.el.parentNode)r.el.remove(); delete annToasts[id]; } }
 function annSeen(){ try{return JSON.parse(localStorage.getItem("meinote.portal.annseen"))||{};}catch(e){return {};} }
 function saveSeen(s){ try{localStorage.setItem("meinote.portal.annseen",JSON.stringify(s));}catch(e){} }
-function showAnn(a, firstSeen){
-  beepTwice(); try{ if(window.Notification&&Notification.permission==="granted") new Notification("MeiNote announcement",{body:a.message}); }catch(e){}
+function showAnn(a, firstSeen, isNew){
+  var stopSound=isNew?beepTwice():null;
+  try{ if(isNew&&window.Notification&&Notification.permission==="granted") new Notification("MeiNote announcement",{body:a.message,silent:true}); }catch(e){}
   var t=document.createElement("div"); t.className="toast";
   var b=document.createElement("b"); b.textContent="Announcement"; t.appendChild(b);
   t.appendChild(document.createTextNode(a.message));
   if(a.closable){ var x=document.createElement("button"); x.className="x"; x.setAttribute("aria-label","Dismiss"); x.innerHTML="&times;"; x.onclick=function(){ markDismissed(a.id); removeAnn(a.id); }; t.appendChild(x); }
   $("toasts").appendChild(t);
-  var rec={el:t,timer:null};
+  var rec={el:t,timer:null,stopSound:stopSound};
+  if(stopSound){
+    var mute=document.createElement("button");
+    mute.type="button"; mute.textContent="Mute alert";
+    mute.style.cssText="display:block;margin-top:8px;padding:4px 8px;border:1px solid currentColor;border-radius:6px";
+    mute.onclick=function(){ stopSound(); rec.stopSound=null; mute.remove(); };
+    t.appendChild(mute);
+  }
   if(a.duration>0){ rec.timer=setTimeout(function(){ removeAnn(a.id); }, Math.max(1000,((firstSeen||Date.now())+a.duration*1000)-Date.now())); }
   annToasts[a.id]=rec;
 }
@@ -114,9 +125,10 @@ function poll(){
       live[a.id]=1;
       var sch=a.schedule||"all"; if(sch!=="all"&&sch!==mySchedule) return;
       if(a.closable && dismissed[a.id]) return;                          // this agent closed it
-      if(!seen[a.id]){ seen[a.id]=now; changed=true; }                   // first time THIS device sees it
+      var isNew=!seen[a.id];
+      if(isNew){ seen[a.id]=now; changed=true; }                   // first time THIS device sees it
       if(a.duration>0 && (now-seen[a.id])>a.duration*1000) return;       // expired — timed from first view here, so a wrong device clock can't hide it
-      active[a.id]=1; if(!annToasts[a.id]) showAnn(a, seen[a.id]);
+      active[a.id]=1; if(!annToasts[a.id]) showAnn(a, seen[a.id], isNew);
     });
     Object.keys(seen).forEach(function(id){ if(!live[id]){ delete seen[id]; changed=true; } });        // admin deleted it -> forget bookkeeping
     if(changed) saveSeen(seen);

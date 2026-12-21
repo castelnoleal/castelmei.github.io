@@ -7051,14 +7051,24 @@ function tone(c,f,t0,dur,type,g){
   var o=c.createOscillator(), v=c.createGain(); o.type=type||"sine"; o.frequency.value=f;
   v.gain.setValueAtTime(0.0001,t0); v.gain.exponentialRampToValueAtTime(Math.max(.001,g*ALARM_VOLUME),t0+.02); v.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
   o.connect(v); v.connect(c.destination); o.start(t0); o.stop(t0+dur+.05);
+  return o;
 }
 var SOUNDS={
-  chime:function(c,t){ [880,1108.7,1318.5,1760].forEach(function(f,i){ tone(c,f,t+i*.16,.9,"sine",.35); }); },
-  bell:function(c,t){ tone(c,659,t,1.6,"sine",.4); tone(c,1318,t,1.1,"sine",.15); tone(c,659,t+.8,1.6,"sine",.35); },
-  pulse:function(c,t){ for(var i=0;i<3;i++) tone(c,988,t+i*.28,.18,"square",.12); },
-  urgent:function(c,t){ for(var i=0;i<6;i++) tone(c,i%2?740:988,t+i*.15,.13,"sawtooth",.1); }
+  chime:function(t){ [880,1108.7,1318.5,1760].forEach(function(f,i){ t(f,i*.16,.9,"sine",.35); }); },
+  bell:function(t){ t(659,0,1.6,"sine",.4); t(1318,0,1.1,"sine",.15); t(659,.8,1.6,"sine",.35); },
+  pulse:function(t){ for(var i=0;i<3;i++) t(988,i*.28,.18,"square",.12); },
+  urgent:function(t){ for(var i=0;i<6;i++) t(i%2?740:988,i*.15,.13,"sawtooth",.1); }
 };
-window.MeiSound={ play:function(name){ var c=audio(); if(c) (SOUNDS[name]||SOUNDS.chime)(c,c.currentTime+.05); } };
+window.MeiSound={ play:function(name){
+  var c=audio(), notes=[];
+  if(c && c.state==="running"){
+    var start=c.currentTime+.05;
+    (SOUNDS[name]||SOUNDS.chime)(function(f,offset,duration,type,volume){
+      notes.push(tone(c,f,start+offset,duration,type,volume));
+    });
+  }
+  return function(){ notes.forEach(function(o){ o.disconnect(); }); notes=[]; };
+} };
 
 /* Time zones */
 var ZONES=[["","My time"],["America/New_York","Eastern (ET)"],["America/Chicago","Central (CT)"],["America/Denver","Mountain (MT)"],["America/Phoenix","Arizona (MST)"],["America/Los_Angeles","Pacific (PT)"],["America/Anchorage","Alaska (AKT)"],["Pacific/Honolulu","Hawaii (HT)"]];
@@ -7125,7 +7135,7 @@ $("maForm").addEventListener("submit",function(e){
   var note=$("maNote").value.trim();
   if($("maAttach").checked && out.value) note=(note?note+"\n\n":"")+safeText(out.value);
   var a={id:editing||uid(), label:label, ref:$("maRef").value.trim(), at:ts, early:+$("maEarly").value, tz:$("maTz").value, sound:$("maSound").value, note:note, status:"pending"};
-  alarms=alarms.filter(function(x){ return x.id!==a.id; }); alarms.push(a); alarms.sort(function(x,y){ return x.at-y.at; });
+  stopRing(a.id); alarms=alarms.filter(function(x){ return x.id!==a.id; }); alarms.push(a); alarms.sort(function(x,y){ return x.at-y.at; });
   settings.sound=a.sound; saveSettings(); saveAlarms();
   toast("⏰ Callback set for "+fmtClock(a.at,a.tz||undefined)+" "+zoneShort(a.tz));
   editing=null; $("maSave").textContent="Set Alarm"; resetForm(); renderAlarmList(); askPermission();
@@ -7154,7 +7164,7 @@ function renderAlarmList(){
 $("maList").addEventListener("click",function(e){
   var b=e.target.closest("[data-a]"); if(!b) return;
   var id=b.closest("[data-id]").dataset.id, a=alarms.find(function(x){ return x.id===id; });
-  if(b.dataset.a==="del"){ alarms=alarms.filter(function(x){ return x.id!==id; }); saveAlarms(); renderAlarmList(); }
+  if(b.dataset.a==="del"){ stopRing(id); alarms=alarms.filter(function(x){ return x.id!==id; }); saveAlarms(); renderAlarmList(); }
   if(b.dataset.a==="edit" && a){
     editing=id; $("maLabel").value=a.label; $("maRef").value=a.ref||""; $("maTz").value=a.tz; $("maDate").value=dateIn(a.at,a.tz); $("maTime").value=timeIn(a.at,a.tz);
     $("maSound").value=a.sound; $("maEarly").value=String(a.early||0); $("maNote").value=a.note||""; $("maSave").textContent="Save Changes"; describeWhen();
@@ -7174,38 +7184,46 @@ function askPermission(){ try{ if("Notification" in window && Notification.permi
 
 /* Ringing */
 var ringHost=document.createElement("div"); ringHost.id="meiRinging"; ringHost.setAttribute("role","alert"); document.body.appendChild(ringHost);
-var ringing={}, ringLoop=null, titleLoop=null, baseTitle=document.title;
+var ringing={}, titleLoop=null, baseTitle=document.title;
 function ring(a){
   if(ringing[a.id]) return;
+  var due=a.at-(a.early||0)*60000;
+  var fresh=a.status==="pending" && Date.now()-due < 2*60000;
+  var missed=!fresh && Date.now()-due >= 2*60000;
   a.status="ringing"; saveAlarms();
-  var missed=Date.now()-a.at > 2*60000;
   var el=document.createElement("div");
   el.className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl overflow-hidden";
   el.innerHTML='<div class="bg-blue-900 text-white px-4 py-2 flex items-center gap-2"><i class="fas fa-bell mei-bell text-yellow-300"></i><b>'+(missed?"Missed callback":"Callback")+'</b><span class="ml-auto text-blue-200 text-sm">'+fmtClock(a.at,a.tz||undefined)+' '+zoneShort(a.tz)+'</span></div>'+
     '<div class="p-4"><div class="font-semibold">'+esc(a.label)+(a.ref?' <span class="text-slate-500 font-normal">· '+esc(a.ref)+'</span>':'')+'</div>'+
     (a.note?'<pre class="mei-hprev mt-2" style="max-height:120px;overflow:auto">'+esc(a.note)+'</pre>':'')+
-    '<div class="mei-acts mt-3"><button type="button" data-s="5">Snooze 5 min</button><button type="button" data-s="10">10 min</button>'+(a.note?'<button type="button" data-c="1">Copy note</button>':'')+'<button type="button" data-d="1" class="p ml-auto">Dismiss</button></div></div>';
-  ringHost.appendChild(el); ringing[a.id]=el;
+    '<div class="mei-acts mt-3">'+(fresh?'<button type="button" data-m="1">Mute alarm</button>':'')+'<button type="button" data-s="5">Snooze 5 min</button><button type="button" data-s="10">10 min</button>'+(a.note?'<button type="button" data-c="1">Copy note</button>':'')+'<button type="button" data-d="1" class="p ml-auto">Dismiss</button></div></div>';
+  var alert={el:el,label:a.label,stopSound:fresh?MeiSound.play(a.sound):null,notification:null};
+  ringHost.appendChild(el); ringing[a.id]=alert;
   el.addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return;
     if(b.dataset.c){ copyText(a.note); return; }
+    if(b.dataset.m){ alert.stopSound(); alert.stopSound=null; b.remove(); return; }
     if(b.dataset.s){ a.at=Date.now()+(+b.dataset.s)*60000; a.early=0; a.status="pending"; toast("Snoozed "+b.dataset.s+" min"); }
     else a.status="done";
     saveAlarms(); stopRing(a.id); renderAlarmList();
   });
-  MeiSound.play(a.sound);
-  if(!ringLoop) ringLoop=setInterval(function(){ var id=Object.keys(ringing)[0], x=alarms.find(function(y){ return y.id===id; }); if(id) MeiSound.play(x?x.sound:"chime"); },3200);
-  if(!titleLoop){ var on=false; titleLoop=setInterval(function(){ on=!on; document.title=on ? "⏰ CALLBACK: "+a.label : baseTitle; },900); }
+  if(!titleLoop){ var on=false; titleLoop=setInterval(function(){
+    var next=ringing[Object.keys(ringing)[0]];
+    on=!on; document.title=on && next ? "⏰ CALLBACK: "+next.label : baseTitle;
+  },900); }
   try{
-    if("Notification" in window && Notification.permission==="granted"){
-      var n=new Notification("Callback: "+a.label,{body:(a.ref?a.ref+" · ":"")+fmtClock(a.at,a.tz||undefined)+" "+zoneShort(a.tz)+(a.note?"\n"+a.note.slice(0,120):""),tag:"meinote-"+a.id,requireInteraction:true});
+    if(fresh && "Notification" in window && Notification.permission==="granted"){
+      var n=alert.notification=new Notification("Callback: "+a.label,{body:(a.ref?a.ref+" · ":"")+fmtClock(a.at,a.tz||undefined)+" "+zoneShort(a.tz)+(a.note?"\n"+a.note.slice(0,120):""),tag:"meinote-"+a.id,requireInteraction:true,silent:true});
       n.onclick=function(){ window.focus(); n.close(); };
     }
   }catch(e){}
 }
 function stopRing(id){
-  if(ringing[id]) ringing[id].remove(); delete ringing[id];
-  if(!Object.keys(ringing).length){ clearInterval(ringLoop); ringLoop=null; clearInterval(titleLoop); titleLoop=null; document.title=baseTitle; }
+  var alert=ringing[id]; if(!alert) return;
+  if(alert.stopSound) alert.stopSound();
+  if(alert.notification) alert.notification.close();
+  alert.el.remove(); delete ringing[id];
+  if(!Object.keys(ringing).length){ clearInterval(titleLoop); titleLoop=null; document.title=baseTitle; }
 }
 function renderAlarmBadge(){
   var up=alarms.filter(function(a){ return a.status==="pending"; });
@@ -7418,11 +7436,14 @@ function ping(){
     o.connect(g); g.connect(ac.destination); o.type = "sine"; o.frequency.value = 880;
     g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.4, ac.currentTime+.02);
     g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+.6); o.start(); o.stop(ac.currentTime+.62);
+    var timeout=setTimeout(stop,700);
+    function stop(){ clearTimeout(timeout); if(ac.state!=="closed") ac.close().catch(function(){}); }
+    return stop;
   }catch(e){}
 }
 function notify(title, body){
   try{
-    if(window.Notification && Notification.permission === "granted") new Notification(title, {body: body});
+    if(window.Notification && Notification.permission === "granted") new Notification(title, {body: body, silent:true});
     else if(window.Notification && Notification.permission !== "denied") Notification.requestPermission();
   }catch(e){}
 }
@@ -7437,10 +7458,12 @@ var viewerPC = null, shareOverlay = null;
 /* --- Announcement notification, with admin-set duration & "keep showing" --- */
 function showAnnouncement(text, who, opts){
   opts = opts || {};
-  ping(); notify("MeiNote announcement", text);
+  var stopSound=ping(); notify("MeiNote announcement", text);
   var rec = {opts: opts, el: null, chip: null, timer: null};
   toasts.push(rec);
+  function mute(){ if(stopSound){ stopSound(); stopSound=null; } }
   function removeRec(){
+    mute();
     if(rec.timer) clearTimeout(rec.timer);
     if(rec.el) rec.el.remove(); if(rec.chip) rec.chip.remove();
     toasts = toasts.filter(function(x){ return x !== rec; });
@@ -7451,10 +7474,19 @@ function showAnnouncement(text, who, opts){
     t.innerHTML = '<button class="x" aria-label="Dismiss">&times;</button><b>Announcement</b>' + esc(text)
       + (who ? '<div style="margin-top:6px;color:#94a3b8;font-size:12px">' + esc(who) + '</div>' : "");
     t.querySelector(".x").onclick = onClose;
+    if(stopSound){
+      var button=document.createElement("button");
+      button.type="button"; button.className="mc-btn g"; button.textContent="Mute alert";
+      button.style.display="block"; button.style.marginTop="8px";
+      button.onclick=function(){ mute(); button.remove(); };
+      t.appendChild(button);
+    }
     document.body.appendChild(t); rec.el = t;
     if(opts.dur > 0){ rec.timer = setTimeout(removeRec, opts.dur * 1000); }
   }
   function onClose(){
+    mute();
+    clearTimeout(rec.timer);
     // "If the agents recently closed it, it can stay longer": when keep is on,
     // closing only tucks it into a chip that re-opens after 'reshow' seconds.
     if(opts.keep){
@@ -7970,18 +8002,54 @@ window.addEventListener("message",function(e){ var d=e&&e.data; if(!d||d.type!==
 "use strict";
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function at(hm){ var p=String(hm).split(":").map(Number), d=new Date(); d.setHours(p[0]||0,p[1]||0,0,0); return d; }
-function today(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
-function once(key){ var k="meinote.fx."+today()+"."+key; try{ if(localStorage.getItem(k)) return false; localStorage.setItem(k,"1"); }catch(e){} return true; }
-function chime(notes){ try{ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var ctx=new C(), t=ctx.currentTime;
-  notes.forEach(function(f,i){ var o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
-    var s=t+i*0.16; g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(0.18,s+0.02); g.gain.exponentialRampToValueAtTime(0.001,s+0.5); o.start(s); o.stop(s+0.55); }); }catch(e){} }
+var lastEvent = Object.create(null);
+function atMinute(target, kind, show){
+  var stamp = target.getTime(), key = "meinote.shiftAlarm." + MEINOTE.shiftStart + "." + MEINOTE.shiftEnd + "." + kind;
+  var elapsed = Date.now() - stamp;
+  if(elapsed < 0 || elapsed >= 60000 || lastEvent[key] === stamp) return;
+  lastEvent[key] = stamp;
+  function claim(){
+    if(Date.now() < stamp || Date.now() >= stamp + 60000) return;
+    try {
+      if(localStorage.getItem(key) === String(stamp)) return;
+      localStorage.setItem(key, String(stamp));
+    } catch(e) { /* The in-memory guard also works offline with storage disabled. */ }
+    show();
+  }
+  try {
+    if(navigator.locks){ navigator.locks.request(key, claim).catch(claim); return; }
+  } catch(e) {}
+  claim();
+}
+var shiftAudio = null;
+function muteShiftAlarm(){
+  var ctx = shiftAudio;
+  shiftAudio = null;
+  if(ctx && ctx.state !== "closed") ctx.close().catch(function(){});
+}
+function chime(notes){
+  muteShiftAlarm();
+  var C = window.AudioContext || window.webkitAudioContext;
+  if(!C) return;
+  try {
+    var ctx = shiftAudio = new C(), t = ctx.currentTime;
+    notes.forEach(function(f,i){
+      var o=ctx.createOscillator(), g=ctx.createGain(), s=t+i*0.16;
+      o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(0.18,s+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,s+0.5); o.start(s); o.stop(s+0.55);
+    });
+    setTimeout(function(){ if(shiftAudio===ctx) muteShiftAlarm(); }, notes.length*160+600);
+  } catch(e){ muteShiftAlarm(); }
+}
+window.addEventListener("pagehide",muteShiftAlarm);
 
 /* ---- banner ---- */
-function banner(text,cls,ms){
+function banner(text,cls,ms,alarm){
   var old=document.getElementById("meiFxBanner"); if(old) old.remove();
   var b=document.createElement("div"); b.id="meiFxBanner"; if(cls) b.className=cls;
   var s=document.createElement("span"); s.textContent=text; b.appendChild(s);
-  var x=document.createElement("button"); x.type="button"; x.textContent="OK"; x.onclick=function(){ b.remove(); }; b.appendChild(x);
+  var x=document.createElement("button"); x.type="button"; x.textContent=alarm?"Mute alarm":"OK"; x.onclick=function(){ if(alarm) muteShiftAlarm(); b.remove(); }; b.appendChild(x);
   document.body.appendChild(b); if(ms) setTimeout(function(){ if(b.parentNode) b.remove(); }, ms);
 }
 
@@ -8019,17 +8087,16 @@ function particles(kind,seconds){
 function card(icon,title,text,cls){
   var old=document.getElementById("meiFxCard"); if(old) old.remove();
   var w=document.createElement("div"); w.id="meiFxCard";
-  w.innerHTML='<div class="c '+(cls||"")+'"><div class="big"></div><h2></h2><p></p><button type="button">Thank you! ✨</button></div>';
+  w.innerHTML='<div class="c '+(cls||"")+'"><div class="big"></div><h2></h2><p></p><button type="button">Mute alarm</button></div>';
   w.querySelector(".big").textContent=icon; w.querySelector("h2").textContent=title; w.querySelector("p").textContent=text;
-  w.querySelector("button").onclick=function(){ w.remove(); };
+  w.querySelector("button").onclick=function(){ muteShiftAlarm(); w.remove(); };
   document.body.appendChild(w); setTimeout(function(){ if(w.parentNode) w.remove(); }, 14000);
 }
-function celebrateEnd(){ particles("fireworks",9); card("🎉","Shift complete!","Great work today — time to rest. See you next shift! 🌙"); banner("🎆 That's a wrap! Your shift has ended.","green",12000); chime([523,659,784,1047]); }
+function celebrateEnd(){ particles("fireworks",9); card("🎉","Shift complete!","Great work today — time to rest. See you next shift! 🌙"); banner("🎆 That's a wrap! Your shift has ended.","green",12000,true); chime([523,659,784,1047]); }
 function celebrateStart(){ particles("confetti",3.5); card("☀️","Your shift has started","Let's have a great one — you've got this! 💪","sun"); chime([392,523,659]); }
 window.meiFxPreview=function(which){ which==="start"?celebrateStart():celebrateEnd(); };
 
 /* ---- the ticker ---- */
-var prev=null;
 function tick(){
   if(!window.MEINOTE) return;
   var el=document.getElementById("workCountdown"); if(!el) return;
@@ -8037,11 +8104,12 @@ function tick(){
   if(toS>0){ if(toS<=60000) cls="mei-go"; else if(toS<=15*60000) cls="mei-soon"; }
   else if(toE>0){ cls=toE<=60000?"mei-final":(toE<=5*60000?"mei-ending":"mei-live"); }
   ["mei-soon","mei-go","mei-live","mei-ending","mei-final"].forEach(function(c){ el.classList.toggle(c,c===cls); });
-  if(toS>0&&toS<=5*60000&&once("soon")) banner("⏰ Your shift starts in 5 minutes — get ready! ☕","gold",15000);
-  if(toS<=0&&toS>-10*60000&&once("start")) celebrateStart();
-  if(toE>0&&toE<=5*60000&&toS<=0&&once("ending")){ banner("🏁 5 minutes left in your shift — time to wrap up!","red",15000); chime([880,660]); }
-  if(toE<=0&&toE>-30*60000&&once("end")) celebrateEnd();
-  prev=cls;
+  if(window.MEINOTE_NOFEATURES || /[?&]nofeatures\b/.test(location.search)) return;
+  atMinute(new Date(s.getTime()-5*60000), "before", function(){
+    banner("⏰ Your shift starts in 5 minutes — get ready! ☕","gold",15000,true);
+    chime([392,523,659]);
+  });
+  atMinute(e, "end", celebrateEnd);
 }
 setInterval(tick,1000); setTimeout(tick,600);
 

@@ -175,11 +175,14 @@ function ping(){
     o.connect(g); g.connect(ac.destination); o.type = "sine"; o.frequency.value = 880;
     g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.4, ac.currentTime+.02);
     g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+.6); o.start(); o.stop(ac.currentTime+.62);
+    var timeout=setTimeout(stop,700);
+    function stop(){ clearTimeout(timeout); if(ac.state!=="closed") ac.close().catch(function(){}); }
+    return stop;
   }catch(e){}
 }
 function notify(title, body){
   try{
-    if(window.Notification && Notification.permission === "granted") new Notification(title, {body: body});
+    if(window.Notification && Notification.permission === "granted") new Notification(title, {body: body, silent:true});
     else if(window.Notification && Notification.permission !== "denied") Notification.requestPermission();
   }catch(e){}
 }
@@ -194,10 +197,12 @@ var viewerPC = null, shareOverlay = null;
 /* --- Announcement notification, with admin-set duration & "keep showing" --- */
 function showAnnouncement(text, who, opts){
   opts = opts || {};
-  ping(); notify("MeiNote announcement", text);
+  var stopSound=ping(); notify("MeiNote announcement", text);
   var rec = {opts: opts, el: null, chip: null, timer: null};
   toasts.push(rec);
+  function mute(){ if(stopSound){ stopSound(); stopSound=null; } }
   function removeRec(){
+    mute();
     if(rec.timer) clearTimeout(rec.timer);
     if(rec.el) rec.el.remove(); if(rec.chip) rec.chip.remove();
     toasts = toasts.filter(function(x){ return x !== rec; });
@@ -208,10 +213,19 @@ function showAnnouncement(text, who, opts){
     t.innerHTML = '<button class="x" aria-label="Dismiss">&times;</button><b>Announcement</b>' + esc(text)
       + (who ? '<div style="margin-top:6px;color:#94a3b8;font-size:12px">' + esc(who) + '</div>' : "");
     t.querySelector(".x").onclick = onClose;
+    if(stopSound){
+      var button=document.createElement("button");
+      button.type="button"; button.className="mc-btn g"; button.textContent="Mute alert";
+      button.style.display="block"; button.style.marginTop="8px";
+      button.onclick=function(){ mute(); button.remove(); };
+      t.appendChild(button);
+    }
     document.body.appendChild(t); rec.el = t;
     if(opts.dur > 0){ rec.timer = setTimeout(removeRec, opts.dur * 1000); }
   }
   function onClose(){
+    mute();
+    clearTimeout(rec.timer);
     // "If the agents recently closed it, it can stay longer": when keep is on,
     // closing only tucks it into a chip that re-opens after 'reshow' seconds.
     if(opts.keep){
