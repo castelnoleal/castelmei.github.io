@@ -8014,7 +8014,6 @@ window.addEventListener("message",function(e){ var d=e&&e.data; if(!d||d.type!==
 #meiFxCard button{border:0;background:#fff;color:#0f172a;border-radius:10px;padding:9px 18px;font-weight:800;cursor:pointer}
 #meiGameHint{display:none;margin:-4px 0 10px;gap:8px;flex-wrap:wrap}
 #meiGameHint button{border:0;border-radius:12px;padding:10px 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,#312e81,#6366f1);box-shadow:0 8px 20px rgba(67,56,202,.3)}
-#meiGameHint button.lb{background:linear-gradient(135deg,#92400e,#f59e0b)}
 #meiGameHint button.fx{background:linear-gradient(135deg,#9d174d,#f97316)}
 @media (prefers-reduced-motion:reduce){#workCountdown.mei-ending,#workCountdown.mei-final,#workCountdown.mei-go,#workCountdown.mei-soon{animation:none}}
 </style>
@@ -8134,33 +8133,23 @@ function tick(){
 }
 setInterval(tick,1000); setTimeout(tick,600);
 
-/* ---- hidden games: only reachable by typing a keyword in the search box ---- */
-var KW={games:["chess","dama","checkers","tic tac toe","tictactoe","tic-tac-toe","games","game","play","play chess","play dama","bot","bots","play bot","vs bot","computer","sudoku","soduku","sodoku","puzzle","scrabble","word tiles","words","connect four","connect 4","connect4","reversi","othello","2048","minesweeper","mines","word guess","wordle","memory","memory match","solo"],
-        lb:["leaderboard","leaderboards","ranking","rankings","scoreboard"], fx:["fireworks","celebrate"]};
+/* ---- hidden: type "fireworks" or "celebrate" in the search box to preview the end-of-shift celebration ---- */
+var KW={fx:["fireworks","celebrate"]};
 function hint(){
   var inp=document.getElementById("kbSearch"); if(!inp) return null;
   var h=document.getElementById("meiGameHint"); if(h) return h;
   h=document.createElement("div"); h.id="meiGameHint"; inp.parentNode.insertBefore(h,inp.nextSibling); return h;
 }
-function post(m){ try{ if(window.parent&&window.parent!==window){ window.parent.postMessage(m,"*"); return true; } }catch(e){} return false; }
 function onSearch(){
   var inp=document.getElementById("kbSearch"), h=hint(); if(!inp||!h) return;
   var v=(inp.value||"").trim().toLowerCase(), html="";
-  var game=v.indexOf("chess")>=0?"chess":(v.indexOf("dama")>=0||v.indexOf("checker")>=0)?"dama":(v.indexOf("tac")>=0)?"ttt":(/scrabble|word tiles/.test(v))?"scr":(/connect/.test(v))?"c4":(/reversi|othello/.test(v))?"rev":"";
-  var sdk=/^s[ou]d[ou]ku$|^puzzle$/.test(v);
-  var SOLOK={"2048":"2048",minesweeper:"mines",mines:"mines","word guess":"words",wordle:"words",memory:"memory","memory match":"memory"}, sk=SOLOK[v];
-  if(sk) html+='<button type="button" data-v="solo" data-g="'+sk+'">🧩 Play '+({"2048":"2048",mines:"Minesweeper",words:"Word Guess",memory:"Memory Match"})[sk]+'</button>';
-  if(sdk) html+='<button type="button" data-v="sudoku" data-g="">🔢 Play Sudoku</button>';
-  if(KW.games.indexOf(v)>=0) html+='<button type="button" data-v="lobby" data-g="'+game+'">🎮 MeiNote Games — Word Tiles · Chess · Dama · Connect Four · Reversi · solo games · vs Bot</button>';
-  if(KW.lb.indexOf(v)>=0) html+='<button type="button" class="lb" data-v="leaderboard">🏆 Open the Games Leaderboard</button>';
   if(KW.fx.indexOf(v)>=0) html+='<button type="button" class="fx" data-v="fx">🎆 Preview the end-of-shift celebration</button>';
   h.innerHTML=html; h.style.display=html?"flex":"none";
 }
 document.addEventListener("input",function(e){ if(e.target&&e.target.id==="kbSearch") onSearch(); },true);
 document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("#meiGameHint [data-v]"); if(!b) return;
-  if(b.dataset.v==="fx"){ celebrateEnd(); return; }
-  if(!post({type:"meinote-games",view:b.dataset.v,game:b.dataset.g||""})) banner("Games open from your MeiNote portal — sign in there to play.","",6000);
+  if(b.dataset.v==="fx"){ celebrateEnd(); }
 });
 })();
 </script>
