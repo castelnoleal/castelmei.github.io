@@ -39,6 +39,10 @@ def build():
             rest = ttl[len("Talking Point - "):]
             grp, _, topic = rest.partition(": ")
             put("Talking Points", grp.strip() or "General", (topic or rest).strip(), a["text"], a["id"])
+        elif ttl.startswith("Required Item - "):
+            import re as _re
+            lv = _re.search(r"^LEVEL:\s*(.+)$", a["text"], _re.M)
+            put("Required Items", (lv.group(1).strip() if lv else "Start here"), ttl[len("Required Item - "):].strip(), a["text"], a["id"])
         elif a["id"] in ("nb-ack", "nb-emp"):
             put("Empathy", "Statements (copy-ready)", strip_prefix(ttl, "Script - "), a["text"], a["id"])
         elif t == "script":

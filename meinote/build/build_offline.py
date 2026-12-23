@@ -2,6 +2,7 @@ import base64, re, pathlib
 R = pathlib.Path(__file__).resolve().parents[1]
 import subprocess, sys
 subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "sync_castools.py")], check=True)   # keep CasTools text in step with the library
+subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "make_quiz.py")], check=True)       # rebuild the quiz question bank from the library
 TOOLS = ["MeiScript_V.0.1.0.html","ccast-calculator.html","ccast-us-tz.html","missed-interaction-tracker.html"]
 SHIFTS = [
  ("index_openers.html","legacy/index_openers.html"),
