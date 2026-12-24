@@ -159,8 +159,10 @@ var quizAck=false;
 window.addEventListener("message",function(e){ if(e.data&&e.data.type==="meinote-quiz-ack") quizAck=true; });
 window.meiQuiz=function(view){
   quizAck=false;
-  var inPortal=false; try{ inPortal=window.parent&&window.parent!==window; }catch(x){}
+  var inPortal=false, portalQuiz=false; try{ inPortal=window.parent&&window.parent!==window; }catch(x){}
+  try{ portalQuiz=inPortal&&!!window.parent.document.getElementById("qzPanel"); }catch(x){}
   if(inPortal){ try{ window.parent.postMessage({type:"meinote-quiz",view:view},"*"); }catch(x){ inPortal=false; } }
+  if(portalQuiz) return;                                   // the portal has the quiz: let it open (avoids two windows)
   setTimeout(function(){ if(quizAck) return; try{ if(view==="leaderboard") qzLeaderboard(); else qzOpen(); }catch(x){ banner("The quiz couldn't open — please reopen MeiNote.","",6000); } }, inPortal?700:0);
 };
 /* ---- hidden: type "fireworks" or "celebrate" in the search box to preview the end-of-shift celebration ---- */
