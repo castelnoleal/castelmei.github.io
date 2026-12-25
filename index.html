@@ -27,9 +27,9 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
-    <a class="logo" href="#top" aria-label="CastelMei home"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a>
+    <a class="logo" href="#top" aria-label="CastelMei home"><img src="img/brand/castelmei-logo-sm.png" alt="CastelMei" width="120" height="28"></a>
     <nav class="links" id="links" aria-label="Main">
-      <a href="#designs">Gallery</a><a href="#showroom">3D table</a><a href="#prices">Pricing</a><a href="#timeframes">Timeframes</a><a href="#how" data-story>How to order</a><a href="#faq">FAQ</a>
+      <a href="#designs">Gallery</a><a href="#showroom">3D table</a><a href="#studio">Design yours</a><a href="#prices">Pricing</a><a href="#how" data-story>How to order</a><a href="#affiliate">Partner with us</a>
     </nav>
     <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span></button>
   </div>
@@ -116,6 +116,50 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
           </div>
         </div>
         <a class="btn btn-light block" id="srOrder" data-order data-msg="combo" href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Order this set</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESIGN STUDIO ============ -->
+<section class="sec studio" id="studio" aria-label="Design your own">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Design your own</h2>
+      <p>Upload any picture and see it as your mat or sleeves in 3D. Pick your favorite angles, save the preview, and send it to us.</p>
+    </div>
+    <div class="st rv">
+      <div class="st-stage" id="stStage">
+        <canvas id="stCanvas" aria-label="3D preview of your design. Drag to turn, pinch or scroll to zoom."></canvas>
+        <div class="st-empty" id="stEmpty"><p>Upload a picture to begin.<br><span>Your image stays on your device.</span></p></div>
+        <p class="st-pose-name" id="stPoseName">Hero angle</p>
+      </div>
+      <div class="st-panel">
+        <div class="st-tabs" role="tablist" aria-label="Product">
+          <button class="st-tab" role="tab" data-slot="mat" aria-selected="true">Mat</button>
+          <button class="st-tab" role="tab" data-slot="sleeve" aria-selected="false">Sleeves</button>
+        </div>
+        <div class="st-step">
+          <h3><span>1</span>Upload your picture</h3>
+          <label class="st-drop" id="stDrop"><input type="file" id="stFile" accept="image/*"><img id="stThumb" alt="" hidden><span id="stDropText">Choose or drop an image</span></label>
+          <p class="note" id="stTip">Best with a wide image, around 7 x 4. Large photos work best.</p>
+        </div>
+        <div class="st-step" id="stAdjust">
+          <h3><span>2</span>Adjust</h3>
+          <canvas class="st-crop" id="stCrop" aria-label="Drag to move your picture inside the frame"></canvas>
+          <div class="st-row"><label class="st-range">Zoom<input type="range" id="stZoom" min="1" max="3" step="0.01" value="1"></label></div>
+          <div class="st-row st-btns">
+            <button class="chip" id="stFit" aria-pressed="false">Fit whole picture</button>
+            <button class="chip" id="stRotate">Rotate</button>
+            <button class="chip st-mat-only" data-opt="zones" aria-pressed="false">Card zones</button>
+            <button class="chip st-mat-only" data-opt="stitch" aria-pressed="false">Stitched edge</button>
+          </div>
+        </div>
+        <div class="st-step">
+          <h3><span>3</span>Choose your poses</h3>
+          <div class="st-poses" id="stPoses"></div>
+          <div class="cta-row"><button class="btn btn-light" id="stRender">Save preview image</button></div>
+        </div>
       </div>
     </div>
   </div>
@@ -214,6 +258,52 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
   </div>
 </section>
 
+<!-- ============ PARTNERS ============ -->
+<section class="partners" id="partners" aria-label="Official partners and affiliates">
+  <div class="wrap">
+    <h2 class="rv">Official partners and affiliates</h2>
+    <div class="p-logos" id="partnerLogos"></div>
+  </div>
+</section>
+
+<!-- ============ AFFILIATE PROGRAM ============ -->
+<section class="sec sec-alt" id="affiliate" aria-label="Partner with us">
+  <div class="wrap aff">
+    <div class="aff-copy rv">
+      <h2>Partner with us</h2>
+      <p class="aff-lede">Shops, communities and organizers: make CastelMei your main producer of exclusive products.</p>
+      <ul class="aff-perks">
+        <li><strong><span data-p="affiliate">25%</span> off mats and sleeves</strong><span>Applied automatically to every affiliated shop order.</span></li>
+        <li><strong>Exclusive products</strong><span>Mats, sleeves and prizes made only for your shop or event.</span></li>
+        <li><strong>Featured as an affiliate</strong><span>Your logo among our official partners.</span></li>
+      </ul>
+    </div>
+    <form class="aff-form rv" id="affForm" novalidate>
+      <h3>Apply to be an affiliate</h3>
+      <div class="f-grid">
+        <label>Shop or community name<input name="shop" required autocomplete="organization"></label>
+        <label>Your name<input name="name" required autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Facebook page or website<input name="link" type="text" placeholder="facebook.com/yourshop"></label>
+        <label>City and country<input name="place" autocomplete="address-level2"></label>
+        <label>You are a<select name="type"><option>Card shop</option><option>Community or club</option><option>Tournament organizer</option><option>Content creator</option><option>Other</option></select></label>
+      </div>
+      <fieldset class="f-chips"><legend>Interested in</legend>
+        <label><input type="checkbox" name="want" value="Mats" checked><span>Mats</span></label>
+        <label><input type="checkbox" name="want" value="Sleeves" checked><span>Sleeves</span></label>
+        <label><input type="checkbox" name="want" value="Tournament prizes"><span>Tournament prizes</span></label>
+        <label><input type="checkbox" name="want" value="Pins, photo cards, keychains"><span>Pins, photo cards, keychains</span></label>
+      </fieldset>
+      <label>Message<textarea name="msg" rows="3" placeholder="Tell us about your shop or events"></textarea></label>
+      <p class="f-err" id="affErr" role="alert"></p>
+      <div class="cta-row">
+        <button class="btn btn-light" type="submit" data-via="chat">Send in chat</button>
+        <button class="btn btn-ghost" type="submit" data-via="email">Send by email</button>
+      </div>
+    </form>
+  </div>
+</section>
+
 <!-- ============ FAQ ============ -->
 <section class="sec" id="faq">
   <div class="wrap narrow">
@@ -245,13 +335,12 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><a class="logo" href="#top"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a><p>The ultimate accessories for the ultimate version of you.</p></div>
+    <div><a class="logo" href="#top"><img src="img/brand/castelmei-logo-sm.png" alt="CastelMei" width="120" height="28"></a><p>The ultimate accessories for the ultimate version of you.</p></div>
     <div class="foot-links">
       <a id="fbLink" href="https://www.facebook.com/PixelateOfficial" target="_blank" rel="noopener">Facebook</a>
       <a class="mail" href="mailto:castelmei@gmail.com">castelmei@gmail.com</a>
       <a id="daLink2" href="https://www.deviantart.com/castelmei" target="_blank" rel="noopener">DeviantArt</a>
       <a id="partnerLink2" href="https://meiocg.org" target="_blank" rel="noopener">Meta Insider OCG</a>
-      <a href="meinote/">MeiNote</a>
     </div>
   </div>
   <p class="wrap copy">© <span id="year">2026</span> CastelMei. The Ultimate TCG Artisan.</p>
@@ -310,6 +399,21 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
     <div class="story-text" id="storyText"><p class="story-n" id="sNum"></p><h2 id="sTitle"></h2><p id="sBody"></p><div class="cta-row" id="sCta"></div></div>
     <button class="story-tap prev" id="sPrev" aria-label="Previous step"></button>
     <button class="story-tap next" id="sNext" aria-label="Next step"></button>
+  </div>
+</dialog>
+
+<!-- design preview result -->
+<dialog class="modal shot" id="shotDlg" aria-labelledby="shotTitle">
+  <div class="shot-in">
+    <div class="shot-top"><h2 id="shotTitle">Your design preview</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <img id="shotImg" alt="Your design preview">
+    <p class="note">Save the image, then send it to us in the chat or by email so we can quote your design.</p>
+    <div class="cta-row">
+      <a class="btn btn-light" id="shotDl" download="castelmei-design-preview.png">Download image</a>
+      <button class="btn btn-ghost" id="shotShare" hidden>Share</button>
+      <a class="btn btn-ghost" data-order data-msg="studio" href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Send in chat</a>
+      <a class="btn btn-ghost mail" id="shotMail" href="mailto:castelmei@gmail.com">Email us</a>
+    </div>
   </div>
 </dialog>
 

@@ -9,7 +9,8 @@
     "policies": {
       "downpayment": "35%",
       "revisions": "2",
-      "quoteReply": "1 to 2 days"
+      "quoteReply": "1 to 2 days",
+      "affiliate": "25%"
     },
     "email": "castelmei@gmail.com",
     "shipping": "Worldwide via DHL"
@@ -514,7 +515,8 @@
   ],
   "pricingNotes": [
     "A downpayment of at least 35% is required before we start your design.",
-    "Overall price may vary or increase depending on the design layout and your specifications."
+    "Overall price may vary or increase depending on the design layout and your specifications.",
+    "Affiliated shops get 25% off mats and sleeves."
   ],
   "timeframes": {
     "unit": "days",
@@ -552,5 +554,35 @@
     "Duelist Pass (Exclusive)",
     "NRS Season 0",
     "NRS Season 1"
+  ],
+  "partners": [
+    {
+      "id": "meiocg",
+      "name": "Meta Insider OCG",
+      "role": "Official NRS partner",
+      "url": "https://meiocg.org",
+      "logo": "img/partners/meiocg.png"
+    },
+    {
+      "id": "kodex",
+      "name": "Duel Synapse: KodeX",
+      "role": "Card and rulings app",
+      "url": "https://meiocg.org/duelsynapse",
+      "logo": "img/partners/kodex.png"
+    },
+    {
+      "id": "instapped",
+      "name": "instApped",
+      "role": "App partner",
+      "url": "https://instapped.com",
+      "logo": "img/partners/instapped.png"
+    },
+    {
+      "id": "aster",
+      "name": "Aster",
+      "role": "AI partner",
+      "url": "",
+      "logo": "img/partners/aster.png"
+    }
   ]
 }
