@@ -122,6 +122,21 @@ DROP = ('<symbol id="meiTulip" viewBox="0 0 64 72">'
     '<circle cx="47" cy="16" r="3.4" fill="#b91c1c" opacity=".8"/><circle cx="17" cy="22" r="2.2" fill="#b91c1c" opacity=".7"/>'
     '</symbol>')
 
+
+SAKURA = ('<symbol id="meiTulip" viewBox="0 0 64 72">'
+    + "".join('<path transform="rotate(%d 32 34)" d="M32 34 C25 26 24 15 29 9 L32 13 L35 9 C40 15 39 26 32 34 Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.4"/>' % a for a in (0,72,144,216,288))
+    + '<circle cx="32" cy="34" r="4.5" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/>'
+    + "".join('<line x1="32" y1="34" x2="%.1f" y2="%.1f" stroke="#db2777" stroke-width="1"/>' % (32+9*__import__("math").cos(__import__("math").radians(a)),34+9*__import__("math").sin(__import__("math").radians(a))) for a in (18,90,162,234,306))
+    + '</symbol>')
+LANTERN = ('<symbol id="meiTulip" viewBox="0 0 64 72">'
+    '<defs><radialGradient id="lnG" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff7cc"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea7a12"/></radialGradient></defs>'
+    '<ellipse cx="32" cy="38" rx="22" ry="26" fill="#fde68a" opacity=".25"/>'
+    '<rect x="25" y="10" width="14" height="5" rx="2" fill="#7c3aed"/><rect x="25" y="60" width="14" height="5" rx="2" fill="#7c3aed"/>'
+    '<path d="M22 15 H42 C49 24 49 51 42 60 H22 C15 51 15 24 22 15 Z" fill="url(#lnG)" stroke="#b45309" stroke-width="1.2"/>'
+    '<path d="M32 15 V60 M26 16 C22 30 22 45 26 59 M38 16 C42 30 42 45 38 59" stroke="#b45309" stroke-width=".9" opacity=".5" fill="none"/>'
+    '<path d="M27 6 C29 2 35 2 37 6 L32 9 Z M27 6 L24 3 M37 6 L40 3" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>'
+    '</symbol>')
+
 # Skin-specific style layers (added just before </head>)
 EGG_PINK = (EGG.replace("#f3d27a","#f9b8d3").replace("#fff4c9","#ffe8f2").replace("#e5a91a","#ec4f96")
             .replace("#f6b73c","#f9a8d4").replace("#d98a0b","#db2777"))
@@ -249,6 +264,101 @@ select option{background:#121014;color:#e7dfe1}
 @media (prefers-reduced-motion:reduce){body::before,#meiHeader::after,#meiHeader h1,#meiHeader .text-2xl,#meiHeader .text-xl,#meiGenerate,#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{animation:none!important}}
 </style>"""
 
+EXTRA_CSS["sakura"] = """<style id="mei-skin-sakura">
+/* Sakura Breeze skin: blush & deep-rose palette, petal-shaped controls, falling/sliding petals, swaying branch */
+:root{--sk-ink:#5b1a3a;--sk-rose:#db2777;--sk-blush:#fbcfe8;--sk-mist:#fff5f8;--sk-bark:#6b3a2a}
+body{font-family:"Quicksand","Nunito","Segoe UI Rounded","Segoe UI",system-ui,sans-serif!important;background:linear-gradient(170deg,#fff1f6,#fde7ef 45%,#fbe4ee)!important}
+#meiRight,.bg-slate-50{background:var(--sk-mist)!important}
+#meiHeader{background:linear-gradient(120deg,#9d174d,#db2777 50%,#f9a8d4)!important;position:relative;overflow:hidden}
+#meiHeader::before{content:"";position:absolute;right:-10px;top:-6px;width:300px;height:110%;pointer-events:none;opacity:.9;transform-origin:100% 0;animation:skSway 7s ease-in-out infinite;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 90'%3E%3Cpath d='M300 6 C240 10 200 22 150 30 C110 36 80 52 40 58' stroke='%236b3a2a' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M210 18 C200 34 190 40 176 46 M120 34 C118 48 110 56 98 62' stroke='%236b3a2a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cg fill='%23fde2ec' stroke='%23f9a8d4'%3E%3Ccircle cx='60' cy='54' r='7'/%3E%3Ccircle cx='96' cy='60' r='6'/%3E%3Ccircle cx='140' cy='30' r='8'/%3E%3Ccircle cx='176' cy='46' r='7'/%3E%3Ccircle cx='205' cy='20' r='6'/%3E%3Ccircle cx='245' cy='12' r='8'/%3E%3Ccircle cx='280' cy='8' r='6'/%3E%3C/g%3E%3Cg fill='%23f472b6'%3E%3Ccircle cx='60' cy='54' r='2'/%3E%3Ccircle cx='140' cy='30' r='2.4'/%3E%3Ccircle cx='245' cy='12' r='2.4'/%3E%3Ccircle cx='176' cy='46' r='2'/%3E%3C/g%3E%3C/svg%3E") no-repeat right top/contain}
+@keyframes skSway{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.5deg)}}
+.inp,input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:14px 4px 14px 4px!important;border:2px solid #f9c6dc!important;background:#fffafc!important;transition:box-shadow .3s,border-color .3s,border-radius .3s!important}
+.inp:focus,input:focus,select:focus,textarea:focus{border-color:#ec4899!important;border-radius:4px 14px 4px 14px!important;box-shadow:0 0 0 4px rgba(244,114,182,.22)!important;outline:none}
+#meiGenerate,button.rounded-lg,button.rounded,button.rounded-xl{position:relative;overflow:hidden;border-radius:18px 5px 18px 5px!important;font-weight:700!important;box-shadow:0 4px 0 #be185d,0 8px 16px rgba(219,39,119,.22)!important;transition:transform .1s,box-shadow .1s,border-radius .35s!important}
+#meiGenerate:hover,button.rounded-lg:hover,button.rounded:hover,button.rounded-xl:hover{border-radius:5px 18px 5px 18px!important}
+#meiGenerate:active,button.rounded-lg:active,button.rounded:active,button.rounded-xl:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #be185d!important}
+#meiGenerate::after,button.rounded-lg::after,button.rounded::after,button.rounded-xl::after{content:"🌸";position:absolute;left:50%;top:50%;font-size:14px;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+#meiGenerate:active::after,button.rounded-lg:active::after,button.rounded:active::after,button.rounded-xl:active::after{animation:skBloom .6s ease-out}
+@keyframes skBloom{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}100%{transform:translate(-50%,-90%) scale(2.2) rotate(90deg);opacity:0}}
+#meiGenerate{background:linear-gradient(110deg,#db2777,#f472b6 45%,#fbcfe8 50%,#f472b6 55%,#db2777)!important;background-size:240% 100%!important;color:#fff!important;font-size:16px!important;animation:skShine 5s ease-in-out infinite}
+@keyframes skShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{background:radial-gradient(circle at 35% 30%,#fbcfe8,#ec4899 75%)!important;color:#fff!important;box-shadow:0 4px 0 #be185d,0 10px 20px rgba(219,39,119,.3)!important;animation:skFloat 5s ease-in-out infinite}
+#meiHistoryBtn{animation-delay:-1.6s}#meiHelpBtn{animation-delay:-3.2s}
+@keyframes skFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(4deg)}}
+.mei-guide{background:#fff0f6!important;border:2px dashed #f9a8d4;border-radius:16px 4px 16px 4px!important}
+.mei-section{color:#be185d!important}
+::selection{background:#fbcfe8}
+#skPetals{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#skPetals i{position:absolute;top:-30px;width:14px;height:11px;background:radial-gradient(ellipse at 30% 30%,#fff 0,#fbcfe8 35%,#f9a8d4 75%);border-radius:14px 0 14px 0;opacity:.9;box-shadow:0 1px 2px rgba(190,24,93,.15);animation:skFall linear infinite}
+@keyframes skFall{0%{transform:translate(0,0) rotate(0) rotateX(0)}25%{transform:translate(var(--dx1),25vh) rotate(90deg) rotateX(60deg)}50%{transform:translate(var(--dx2),50vh) rotate(180deg) rotateX(0)}75%{transform:translate(var(--dx3),75vh) rotate(270deg) rotateX(60deg)}100%{transform:translate(var(--dx4),106vh) rotate(360deg) rotateX(0)}}
+#skPetals i.slide{animation-name:skSlide;top:auto}
+@keyframes skSlide{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx4),-30px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#skPetals,#meiHeader::before,#meiGenerate,#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{animation:none!important}#skPetals{display:none}}
+</style>
+<script>(function(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function go(){ var box=document.createElement("div"); box.id="skPetals"; document.body.appendChild(box);
+    function petal(slide){ var p=document.createElement("i"), w=window.innerWidth, d=9+Math.random()*9, s=.7+Math.random()*.7;
+      p.style.left=(slide?-20:Math.random()*w)+"px"; if(slide){ p.className="slide"; p.style.bottom=(Math.random()*40)+"px"; }
+      p.style.width=(14*s)+"px"; p.style.height=(11*s)+"px"; p.style.animationDuration=(slide?6+Math.random()*4:d)+"s";
+      var drift=slide?w*.9:(Math.random()*240-120); ["--dx1","--dx2","--dx3","--dx4"].forEach(function(k,i){ p.style.setProperty(k,(slide?drift*(i+1)/4:drift*(i%2?1:-.6)*(i+1)/4)+"px"); });
+      box.appendChild(p); setTimeout(function(){ p.remove(); },(slide?10:d)*1000+500); }
+    for(var i=0;i<6;i++) setTimeout(function(){ petal(false); },i*700);
+    setInterval(function(){ if(document.hidden) return; if(box.childNodes.length<14) petal(false); },1600);          // a few petals drifting down
+    setInterval(function(){ if(document.hidden) return; var n=4+Math.floor(Math.random()*4); for(var j=0;j<n;j++) setTimeout(function(){ petal(true); },j*260); },22000);   // the occasional breeze sliding petals across
+  }
+  if(document.body) go(); else document.addEventListener("DOMContentLoaded",go);
+})();</script>"""
+
+EXTRA_CSS["lantern"] = """<style id="mei-skin-lantern">
+/* Lantern Ribbon skin: lavender & royal purple, gold braid trim, pastel bows, floating lanterns, twinkles */
+:root{--ln-ink:#3b1d5e;--ln-purple:#7c3aed;--ln-lav:#ede4ff;--ln-gold:#f5b942;--ln-gold2:#fde68a;--ln-bow:#f9a8d4;--ln-bow2:#ec4899}
+body{font-family:"Nunito","Quicksand","Segoe UI Rounded","Segoe UI",system-ui,sans-serif!important;background:radial-gradient(ellipse at 50% 0,#f5efff,#ece3ff 55%,#e6dcfb)!important}
+#meiRight,.bg-slate-50{background:#faf7ff!important}
+#meiHeader{background:linear-gradient(135deg,#3b1d5e,#6d28d9 55%,#a78bfa)!important;position:relative;overflow:hidden;padding-bottom:14px!important}
+#meiHeader::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M0 6 C5 0 15 0 20 6 S35 12 40 6' stroke='%23f5b942' stroke-width='3.2' fill='none'/%3E%3Cpath d='M0 6 C5 12 15 12 20 6 S35 0 40 6' stroke='%23fde68a' stroke-width='3.2' fill='none'/%3E%3C/svg%3E") repeat-x;background-size:40px 12px;animation:lnBraid 10s linear infinite}
+@keyframes lnBraid{to{background-position:40px 0}}
+.inp,input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:14px!important;border:2px solid #d8c8fb!important;background:#fffdff!important;transition:box-shadow .3s,border-color .3s!important}
+.inp:focus,input:focus,select:focus,textarea:focus{border-color:var(--ln-gold)!important;box-shadow:0 0 0 4px rgba(245,185,66,.25),0 0 14px rgba(167,139,250,.35)!important;outline:none}
+#meiGenerate,button.rounded-lg,button.rounded,button.rounded-xl{position:relative;border-radius:999px!important;font-weight:800!important;box-shadow:0 4px 0 #5b21b6,0 8px 16px rgba(91,33,182,.22)!important;transition:transform .1s,box-shadow .1s!important}
+#meiGenerate:active,button.rounded-lg:active,button.rounded:active,button.rounded-xl:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #5b21b6!important}
+#meiGenerate::before,button.rounded-lg::before,button.rounded-xl::before{content:"";position:absolute;top:-7px;right:10px;width:22px;height:13px;pointer-events:none;transition:transform .25s;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cpath d='M11 6.5 C7 1 1 0 1 4 S7 12 11 6.5 Z M11 6.5 C15 1 21 0 21 4 S15 12 11 6.5 Z' fill='%23f9a8d4' stroke='%23db2777' stroke-width='1'/%3E%3Ccircle cx='11' cy='6.5' r='2.4' fill='%23ec4899'/%3E%3C/svg%3E") no-repeat center/contain}
+#meiGenerate:hover::before,button.rounded-lg:hover::before,button.rounded-xl:hover::before{transform:rotate(-12deg) scale(1.15)}
+#meiGenerate{background:linear-gradient(110deg,#7c3aed,#a78bfa 40%,#fde68a 50%,#a78bfa 60%,#7c3aed)!important;background-size:250% 100%!important;color:#fff!important;font-size:16px!important;text-shadow:0 1px 0 rgba(59,29,94,.4);animation:lnGlow 5.5s ease-in-out infinite}
+@keyframes lnGlow{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{background:radial-gradient(circle at 35% 30%,#c4b5fd,#7c3aed 72%)!important;color:#fff!important;box-shadow:0 4px 0 #4c1d95,0 0 0 3px rgba(245,185,66,.55),0 10px 20px rgba(76,29,149,.3)!important;animation:lnSway 4.6s ease-in-out infinite}
+#meiHistoryBtn{animation-delay:-1.5s}#meiHelpBtn{animation-delay:-3s}
+@keyframes lnSway{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.mei-guide{background:#f6f0ff!important;border:2px dashed #c4b5fd;border-radius:16px!important}
+.mei-section{color:#7c3aed!important}
+::selection{background:#fde68a}
+#lnSky{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#lnSky .ln{position:absolute;bottom:-60px;width:22px;height:30px;border-radius:40% 40% 45% 45%;background:radial-gradient(ellipse at 50% 45%,#fff7cc 0,#fbbf24 45%,#ea7a12 100%);box-shadow:0 0 14px 4px rgba(251,191,36,.55);opacity:.85;animation:lnRise linear infinite}
+#lnSky .ln::before{content:"";position:absolute;left:4px;right:4px;top:-3px;height:4px;border-radius:2px;background:#7c3aed}
+#lnSky .ln::after{content:"";position:absolute;inset:0;border-radius:inherit;animation:lnFlicker 1.6s ease-in-out infinite alternate;background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.65),transparent 60%)}
+@keyframes lnRise{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:.85}100%{transform:translate(var(--dx),-115vh) scale(.6);opacity:0}}
+@keyframes lnFlicker{from{opacity:.4}to{opacity:1}}
+#lnSky .tw{position:absolute;width:10px;height:10px;background:radial-gradient(circle,#fff 0,#fde68a 40%,transparent 70%);animation:lnTwinkle 2.4s ease-in-out forwards}
+@keyframes lnTwinkle{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1.4) rotate(45deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){#lnSky{display:none}#meiHeader::after,#meiGenerate,#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{animation:none!important}}
+</style>
+<script>(function(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function go(){ var sky=document.createElement("div"); sky.id="lnSky"; document.body.appendChild(sky);
+    function lantern(){ var l=document.createElement("i"), s=.6+Math.random()*.8, d=16+Math.random()*12; l.className="ln";
+      l.style.left=(Math.random()*96)+"vw"; l.style.transform="scale("+s+")"; l.style.width=(22*s)+"px"; l.style.height=(30*s)+"px";
+      l.style.animationDuration=d+"s"; l.style.setProperty("--dx",(Math.random()*160-80)+"px"); sky.appendChild(l); setTimeout(function(){ l.remove(); },d*1000+400); }
+    function twinkle(){ var t=document.createElement("i"); t.className="tw"; t.style.left=(Math.random()*98)+"vw"; t.style.top=(Math.random()*90)+"vh"; sky.appendChild(t); setTimeout(function(){ t.remove(); },2600); }
+    for(var i=0;i<3;i++) setTimeout(lantern,i*2500);
+    setInterval(function(){ if(!document.hidden&&sky.querySelectorAll(".ln").length<7) lantern(); },4200);
+    setInterval(function(){ if(!document.hidden) twinkle(); },1300);
+  }
+  if(document.body) go(); else document.addEventListener("DOMContentLoaded",go);
+})();</script>"""
+
 FLOWERS = {
  "pink":   TULIP,
  "red":    rose("#e2566e","#c42f49","#7a0e1f"),
@@ -259,6 +369,8 @@ FLOWERS = {
  "strawberry": EGG_PINK,
  "swamp": LILY,
  "crimson": DROP,
+ "sakura": SAKURA,
+ "lantern": LANTERN,
  "blue":   FORGETMENOT,
 }
 
@@ -307,10 +419,12 @@ OUT = {  # theme -> output filename
  "strawberry":"index_openers_strawberrydino.html",
  "swamp":"index_openers_swampsplash.html",
  "crimson":"index_openers_crimsoneclipse.html",
+ "sakura":"index_openers_sakurabreeze.html",
+ "lantern":"index_openers_lanternribbon.html",
 }
 for theme,fname in OUT.items():
     t = BASE[:CONTAINER_SPAN[0]] + flower_block(theme) + BASE[CONTAINER_SPAN[1]:]
-    t = swap_ramp(t, {"strawberry":"pink","crimson":"red"}.get(theme, theme))      # identity for pink (and the pink playful skin)
+    t = swap_ramp(t, {"strawberry":"pink","crimson":"red","sakura":"pink","lantern":"purple"}.get(theme, theme))      # identity for pink (and the pink playful skin)
     t = css_bigger(t)
     if theme in EXTRA_CSS:
         k = t.index("</head>"); t = t[:k] + EXTRA_CSS[theme] + "\n" + t[k:]

@@ -49,6 +49,16 @@
       "label": "Crimson Eclipse 🩸 (dark, blood red)",
       "file": "index_openers_crimsoneclipse_offline.html",
       "bar": "CRIMSON ECLIPSE 🩸"
+    },
+    "sakura": {
+      "label": "Sakura Breeze 🌸 (pink, falling petals)",
+      "file": "index_openers_sakurabreeze_offline.html",
+      "bar": "SAKURA BREEZE 🌸"
+    },
+    "lantern": {
+      "label": "Lantern Ribbon 🏮 (lavender & gold, bows)",
+      "file": "index_openers_lanternribbon_offline.html",
+      "bar": "LANTERN RIBBON 🏮"
     }
   }
 }

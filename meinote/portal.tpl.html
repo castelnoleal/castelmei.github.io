@@ -184,10 +184,11 @@ input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         <label for="rgSched">Your schedule</label>
         <select id="rgSched">
           <option value="openers">Openers · 09:00 – 18:30</option>
-          <option value="midshift">Midshift · 10:00 – 19:30</option>
+          <option value="midshift">Midshifters A · 10:00 – 19:30</option>
+          <option value="midshiftb">Midshifters B · 10:30 – 20:00</option>
           <option value="closers">Closers · 11:30 – 21:00</option>
         </select>
-        <div class="hint">This is set once. It decides which MeiNote opens for you.</div>
+        <div class="hint">You can change this later — click your name at the top of MeiNote.</div>
         <label for="rgPw">Create a password</label><input id="rgPw" type="password" autocomplete="new-password">
         <label for="rgPw2">Repeat password</label><input id="rgPw2" type="password" autocomplete="new-password">
         <button class="btn" id="btnReg">Create account</button>
@@ -213,7 +214,7 @@ input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         <textarea id="apSendTxt" placeholder="Type the announcement…"></textarea>
         <div class="adm-grid">
           <div><label for="apSendSched">Who sees it</label>
-            <select id="apSendSched"><option value="all">Everyone</option><option value="openers">Openers only</option><option value="midshift">Midshift only</option><option value="closers">Closers only</option></select></div>
+            <select id="apSendSched"><option value="all">Everyone</option><option value="openers">Openers only</option><option value="midshift">Midshifters (A and B)</option><option value="midshiftb">Midshifters B only</option><option value="closers">Closers only</option></select></div>
           <div><label for="apSendDur">Show for</label>
             <select id="apSendDur"><option value="20">20 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option><option value="1800">30 minutes</option><option value="0">Until I remove it</option></select></div>
         </div>
@@ -360,10 +361,18 @@ input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
 <!-- ===== NICKNAME ===== -->
 <div id="nickModal" hidden style="position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px">
   <div class="chatcard" style="max-width:380px">
-    <div class="chathead"><b>Your nickname</b><button type="button" class="x" id="nickClose" aria-label="Close">&times;</button></div>
+    <div class="chathead"><b>Your profile</b><button type="button" class="x" id="nickClose" aria-label="Close">&times;</button></div>
     <div style="padding:16px">
-      <label for="nickInput" style="color:var(--muted)">We’ll greet you with this when you log in</label>
+      <label for="nickInput" style="color:var(--muted)">Nickname — we’ll greet you with this when you log in</label>
       <input id="nickInput" placeholder="Nickname">
+      <label for="nickSched" style="color:var(--muted);margin-top:12px;display:block">Your schedule — sets your shift countdown and reminders</label>
+      <select id="nickSched">
+          <option value="openers">Openers · 09:00 – 18:30</option>
+          <option value="midshift">Midshifters A · 10:00 – 19:30</option>
+          <option value="midshiftb">Midshifters B · 10:30 – 20:00</option>
+          <option value="closers">Closers · 11:30 – 21:00</option>
+      </select>
+      <div class="hint" id="nickSchedHint">Your design stays the same when you change your schedule.</div>
       <button class="btn" id="nickSave" style="margin-top:12px">Save</button>
     </div>
   </div>
@@ -377,12 +386,13 @@ input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
 var CFG = JSON.parse(document.getElementById("portal-cfg").textContent);
 var MEI = JSON.parse(document.getElementById("portal-mei").textContent);
 var LS_USERS="meinote.portal.users", LS_SESS="meinote.portal.session", LS_CFG="meinote.portal.localcfg", LS_SEEN="meinote.portal.seen";
-var SCHED={openers:"OPENERS · 09:00–18:30",midshift:"MIDSHIFT · 10:00–19:30",closers:"CLOSERS · 11:30–21:00"};
+var SCHED={openers:"OPENERS · 09:00–18:30",midshift:"MIDSHIFTERS A · 10:00–19:30",midshiftb:"MIDSHIFTERS B · 10:30–20:00",closers:"CLOSERS · 11:30–21:00"};
 // A skin (colour/flower) is independent of the schedule. This drives the real shift label + countdown,
 // injected into whichever skin the agent is given, so any skin works on any schedule.
 var SCHEDINFO={
  openers:{name:"Openers", start:"09:00", end:"18:30", legacy:"index_openers.html"},
- midshift:{name:"Midshift", start:"10:00", end:"19:30", legacy:"index_midshift.html"},
+ midshift:{name:"Midshifters A", start:"10:00", end:"19:30", legacy:"index_midshift.html"},
+ midshiftb:{name:"Midshifters B", start:"10:30", end:"20:00", legacy:"index_midshift.html", std:"midshift"},
  closers:{name:"Closers", start:"11:30", end:"21:00", legacy:"index_closers.html"}
 };
 function schedOf(user){ var s=(user&&user.schedule)||"openers"; return SCHEDINFO[s]?s:"openers"; }
@@ -492,7 +502,8 @@ function poll(){
     d.announcements.forEach(function(a){
       if(!a||!a.id||!a.message) return;
       live[a.id]=1;
-      var sch=a.schedule||"all"; if(sch!=="all"&&sch!==mySchedule) return;
+      var sch=a.schedule||"all", mySch=curUser?schedOf(curUser):"";        // match the agent's design OR their real schedule
+      if(sch!=="all"&&sch!==mySchedule&&sch!==mySch&&!(sch==="midshift"&&mySch==="midshiftb")) return;
       if(a.closable && dismissed[a.id]) return;                          // this agent closed it
       var isNew=!seen[a.id];
       if(isNew){ seen[a.id]=now; changed=true; }                   // first time THIS device sees it
@@ -686,7 +697,7 @@ function openMei(shift,user,html){
   setTimeout(signalChat, 400);
   bgAppliedSig=""; setTimeout(function(){ (bgConf?Promise.resolve():loadBackgrounds(false)).then(applyBackground); }, 450);   // admin-set background picture
 }
-$("meiWho").onclick=function(){ if(!curUser)return; $("nickInput").value=curUser.nick||""; $("nickModal").hidden=false; $("nickInput").focus(); };
+$("meiWho").onclick=function(){ if(!curUser)return; $("nickInput").value=curUser.nick||""; $("nickSched").value=schedOf(curUser); $("nickModal").hidden=false; $("nickInput").focus(); };
 /* ---- offline cache of the latest pulled copy (IndexedDB) ---- */
 function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open("meinotePortal",1);r.onupgradeneeded=function(){r.result.createObjectStore("content");};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});}
 function idbGet(k){return idb().then(function(db){return new Promise(function(res){var t=db.transaction("content").objectStore("content").get(k);t.onsuccess=function(){res(t.result||null);};t.onerror=function(){res(null);};});}).catch(function(){return null;});}
@@ -698,7 +709,7 @@ async function getContent(shift){
   if(url){ try{ var r=await fetch(url,{cache:"no-store"}); if(r.ok){ var t=await r.text(); if(t.indexOf("MEINOTE")>=0){ await idbSet(shift,{html:t,hash:await sha256hex(t),ts:Date.now()}); return t; } } }catch(e){} }
   return null;
 }
-function shiftOf(user){ return (user.design && user.design!=="standard") ? user.design : (user.schedule||"openers"); }
+function shiftOf(user){ if(user.design && user.design!=="standard") return user.design; var s=schedOf(user); return (SCHEDINFO[s]&&SCHEDINFO[s].std)||s; }
 async function enterMei(user){
   var shift=shiftOf(user);
   var html=await getContent(shift);
@@ -747,10 +758,13 @@ function maybePromptNick(user){
   lsSetRaw(nickPromptedKey(user.eid),"1");
   setTimeout(function(){ $("nickInput").value=""; $("nickModal").hidden=false; try{$("nickInput").focus();}catch(e){} }, 800);
 }
-function setNickname(nick){
+function setNickname(nick,newSched){
   var s=jget(LS_SESS,null); if(!s||!s.eid) return;
   var users=jget(LS_USERS,{}), key=s.eid.toLowerCase(), u=users[key]; if(!u) return;
-  u.nick=(nick||"").trim(); users[key]=u; jset(LS_USERS,users); curUser=u;
+  u.nick=(nick||"").trim(); if(newSched&&SCHEDINFO[newSched]) u.schedule=newSched; users[key]=u; jset(LS_USERS,users); curUser=u;
+  if(newSched){ (async function(){ var ns=shiftOf(u), html=await getContent(ns);       // reload MeiNote so the countdown/reminders use the new hours
+      if(html){ openMei(ns,u,html); startAnnounce(ns); }
+      toastMsg("⏰ Schedule changed to "+SCHEDINFO[newSched].name+" ("+SCHEDINFO[newSched].start+"–"+SCHEDINFO[newSched].end+"). Your design stays the same."); })(); }
   if(curShift){ var _l=SCHED[schedOf(u)]||schedOf(u); $("meiWho").innerHTML=esc(u.eid)+" · "+(u.nick?esc(u.nick)+" · ":"")+esc(_l)+' <span style="opacity:.6">✎</span>'; }
   publishDirectory(u);
 }
@@ -834,7 +848,7 @@ function updMeiAdmin(){ var b=$("meiAdmin"); if(b) b.hidden=!(myRole==="super"||
 
 function buildAudience(){
   var sel=$("apSendSched"), cur=sel.value;
-  var base='<option value="all">Everyone</option><option value="openers">Openers only</option><option value="midshift">Midshift only</option><option value="closers">Closers only</option>';
+  var base='<option value="all">Everyone</option><option value="openers">Openers only</option><option value="midshift">Midshifters (A and B)</option><option value="midshiftb">Midshifters B only</option><option value="closers">Closers only</option>';
   base+=Object.keys(VERSIONS).map(function(k){ return '<option value="'+esc(k)+'">'+esc((VERSIONS[k].label||k))+' only</option>'; }).join('');
   sel.innerHTML=base; sel.value=cur||"all";
 }
@@ -991,7 +1005,7 @@ function chatStatus(k){
   if((Date.now()-last) < 135*60000) return {on:true, active:true, dot:"#16a34a", label:"active in the last 2 hours"};
   return {on:true, active:false, dot:"#f59e0b", label:"chat on · last seen "+relTime(last)};
 }
-var BUILD="2026.12.25-c";    // bump each release; shown on the login screen so you can confirm the self-update landed
+var BUILD="2026.12.26-a";    // bump each release; shown on the login screen so you can confirm the self-update landed
 try{ var _bt=document.getElementById("buildTag"); if(_bt) _bt.textContent="build "+BUILD; }catch(e){}
 var APP_SUPERS=["439055"];   // built into the app code so it works even on an older shell whose CFG predates superAdmins
 function isSuper(eid){ var e=String(eid); return (APP_SUPERS.indexOf(e)>=0) || (CFG.superAdmins && CFG.superAdmins.indexOf(e)>=0); }
@@ -1534,7 +1548,7 @@ async function delFeedback(id){
 async function refreshFbCount(){ try{ var j=await chatRawJson("feedback.json"); var n=((j&&j.items)||[]).filter(function(f){return !f.done;}).length; var el=$("apFbCount"); if(el) el.textContent=n?("("+n+")"):""; }catch(e){} }
 /* nickname modal */
 $("nickClose").onclick=function(){ $("nickModal").hidden=true; };
-$("nickSave").onclick=function(){ setNickname($("nickInput").value); $("nickModal").hidden=true; };
+$("nickSave").onclick=function(){ var ns=$("nickSched").value, changed=curUser&&SCHEDINFO[ns]&&schedOf(curUser)!==ns; setNickname($("nickInput").value,changed?ns:null); $("nickModal").hidden=true; };
 $("nickInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); $("nickSave").click(); } });
 /* click the dark backdrop (outside the card) to close any popup; Esc closes too */
 ["chatPanel","chatLogPanel","nickModal","fbPanel"].forEach(function(id){ $(id).addEventListener("mousedown",function(e){ if(e.target===$(id)){ if(id==="chatPanel") closeChat(); else $(id).hidden=true; } }); });
