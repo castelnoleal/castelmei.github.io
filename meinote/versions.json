@@ -56,9 +56,14 @@
       "bar": "SAKURA BREEZE 🌸"
     },
     "lantern": {
-      "label": "Lantern Ribbon 🏮 (lavender & gold, bows)",
+      "label": "Golden Tower 🏮 (purple & gold, lanterns)",
       "file": "index_openers_lanternribbon_offline.html",
-      "bar": "LANTERN RIBBON 🏮"
+      "bar": "GOLDEN TOWER 🏮"
+    },
+    "bow": {
+      "label": "Ribbon Pop 🎀 (red, pink & bows)",
+      "file": "index_openers_ribbonpop_offline.html",
+      "bar": "RIBBON POP 🎀"
     }
   }
 }

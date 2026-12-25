@@ -11,7 +11,7 @@ var CFG={rawBase:"https://raw.githubusercontent.com/castelnoleal/meinote/main/of
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function tfetch(u,o,ms){ var c=new AbortController(); setTimeout(function(){ try{c.abort();}catch(e){} }, ms||10000); return fetch(u,Object.assign({},o||{},{signal:c.signal})); }
 function chatLiveJson(p){ return tfetch("https://raw.githubusercontent.com/castelnoleal/meinote-chat/main/"+p+"?_="+Date.now(),{cache:"no-store"},8000).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); }
-async function loadChatToken(){ return null; } async function chatPutRetry(){ return false; } function beepTwice(){}\nfunction chatLiveSet(){} async function chatHash(s){ return String(s); } async function cloudAccount(){ return null; } async function loadAccess(){ return null; } async function loadDirectory(){ return {}; }
+async function loadChatToken(){ return null; } async function chatPutRetry(){ return false; } function beepTwice(){}\nfunction chatLiveSet(){} async function chatHash(s){ return String(s); } async function cloudAccount(){ return null; } async function loadAccess(){ return null; } async function loadDirectory(){ return {}; } var dirHide={}; function ensureProfile(){} function avatarHtml(){ return ''; }
 __QUIZ__
 window.qzOpen=qzOpen; window.qzLeaderboard=qzLeaderboard;
 })();"""

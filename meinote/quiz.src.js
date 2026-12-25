@@ -19,6 +19,26 @@ function qzName(eid,nick){ return nick||(nickMap&&nickMap[String(eid).toLowerCas
 function qzOnline(){ return typeof STANDALONE==="undefined"&&!!qzMe()&&!!CFG.chatRaw; }
 function qzShare(v){ var k="share:"+qzMe().toLowerCase(); if(v===undefined){ var s=qzLs(k); return s===null?true:!!s; } qzLs(k,!!v); }
 function qzClock(ms){ var s=Math.floor(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function qzWhy(q){
+  var h=q.x?'<div class="qzwhy">💡 '+esc(q.x)+'</div>':'';
+  var b=(q.k?'<button type="button" class="qzkb" data-kb="1">📖 Open in Knowledge Base</button>':'')+(q.u?'<a class="qzkb" href="'+esc(q.u)+'" target="_blank" rel="noopener">🔗 KB link</a>':'');
+  return h+(b?'<div class="qzkbrow">'+b+'</div>':'')+'<div style="color:#94a3b8;font-size:12px;margin-top:4px">From: '+esc(q.s)+'</div>';
+}
+function qzMeiWin(){ try{ if(typeof STANDALONE!=="undefined") return window; var f=document.getElementById("meiFrame"); return f&&f.contentWindow; }catch(e){ return null; } }
+function qzOpenKB(q){
+  var w=qzMeiWin(); if(!w||!q||!q.k) return;
+  qzEl("qzPanel").hidden=true; QZ.kbOpen=true;                                          // tuck the quiz away; your round stays where it was
+  var r=qzEl("qzResume"); if(!r){ r=document.createElement("button"); r.type="button"; r.id="qzResume"; r.textContent="🧠 Back to quiz";
+    r.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483001;border:0;border-radius:999px;padding:12px 22px;font:800 15px Inter,sans-serif;color:#fff;background:linear-gradient(135deg,#6d28d9,#a855f7);box-shadow:0 10px 30px rgba(76,29,149,.45);cursor:pointer";
+    r.onclick=function(){ r.hidden=true; QZ.kbOpen=false; qzEl("qzPanel").hidden=false; try{ var x=qzMeiWin(); x&&x.closeArticle&&x.closeArticle(); }catch(e){} }; document.body.appendChild(r); }
+  r.hidden=false;
+  try{
+    if(q.k.a&&w.document.getElementById(q.k.a)&&w.openStandaloneArticle) w.openStandaloneArticle(q.k.a);
+    else if(q.k.t){ var sel=w.document.getElementById("template"); if(sel){ sel.value=q.k.t; sel.dispatchEvent(new w.Event("change",{bubbles:true})); } }
+    else if(w.document.getElementById("kbSearch")){ var si=w.document.getElementById("kbSearch"); si.value=q.s; si.dispatchEvent(new w.Event("input",{bubbles:true})); si.focus(); }
+  }catch(e){}
+}
+function qzBindKB(root,q){ [].forEach.call(root.querySelectorAll("[data-kb]"),function(b){ b.onclick=function(){ var R=QZ.run; if(R&&R.autoT){ clearTimeout(R.autoT); R.autoT=null; } qzOpenKB(q); }; }); }
 function qzHearts(n,max){ var h=""; for(var i=0;i<max;i++) h+=i<n?"❤️":"🖤"; return h; }
 (function(){ var st=document.createElement("style"); st.textContent=
   "#qzPanel{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}"+
@@ -44,6 +64,8 @@ function qzHearts(n,max){ var h=""; for(var i=0;i<max;i++) h+=i<n?"❤️":"🖤
   ".qzsw{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer;margin:12px 0 4px}.qzsw input{width:18px;height:18px;accent-color:#6d28d9}"+
   ".qzch{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f1f5f9;font-size:14px;flex-wrap:wrap}.qzch:first-child{border-top:0}.qzch .t{flex:1;min-width:200px}.qzch .tag{font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px;background:#f1f5f9;color:#475569}.qzch .tag.win{background:#dcfce7;color:#166534}.qzch .tag.lose{background:#fee2e2;color:#991b1b}.qzch .tag.new{background:#fef3c7;color:#92400e}"+
   ".qzlv.surv{border-style:dashed}"+
+  ".qzwhy{margin-top:8px;background:#f5f3ff;border-left:4px solid #8b5cf6;border-radius:8px;padding:8px 10px;color:#334155;font-size:13.5px;line-height:1.45}"+
+  ".qzkbrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.qzkb{border:1px solid #c4b5fd;background:#fff;color:#5b21b6;border-radius:999px;padding:6px 12px;font:700 12.5px Inter,sans-serif;cursor:pointer;text-decoration:none}.qzkb:hover{background:#ede9fe}"+
   "@keyframes qzpop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}.qzpop{animation:qzpop .25s ease-out}";
   document.head.appendChild(st);
   var p=document.createElement("div"); p.id="qzPanel"; p.hidden=true;
@@ -169,8 +191,10 @@ function qzAnswer(k){
     else { R.streak++; R.bestStreak=Math.max(R.bestStreak,R.streak); pts=L.base+spd+(R.streak>=3?5:0); }
     R.score+=pts;
     [].forEach.call(btns,function(b,i){ b.disabled=true; if(i===correct) b.classList.add("ok"); });
-    fb.innerHTML='<b style="color:#16a34a">✔ Correct! +'+pts+'</b> <span class="qzspeed">(⚡ +'+(R.try2?Math.round(spd/2):spd)+' speed)</span>'+(R.try2?' · 2nd try = half points':'')+(!R.try2&&R.streak>=3?' · 🔥 streak +5':'')+' <span style="color:#94a3b8">· From: '+esc(it.q.s)+'</span>';
-    setTimeout(function(){ if(QZ.run===R) qzNext(); },1200);
+    fb.innerHTML='<b style="color:#16a34a">✔ Correct! +'+pts+'</b> <span class="qzspeed">(⚡ +'+(R.try2?Math.round(spd/2):spd)+' speed)</span>'+(R.try2?' · 2nd try = half points':'')+(!R.try2&&R.streak>=3?' · 🔥 streak +5':'')+
+      qzWhy(it.q)+'<div style="margin-top:10px"><button type="button" class="qzbtn" id="qzNext">Next ▶</button> <span style="color:#94a3b8;font-size:12px;margin-left:6px">continues on its own in a few seconds</span></div>';
+    qzBindKB(fb,it.q); qzEl("qzNext").onclick=function(){ clearTimeout(R.autoT); qzNext(); };
+    R.autoT=setTimeout(function(){ if(QZ.run===R&&!QZ.kbOpen) qzNext(); },it.q.x?4500:1800);
     return;
   }
   if(!R.try2){     // first miss: they choose — use the 2nd try (half points) or reveal the answer (lose a life)
@@ -190,9 +214,9 @@ function qzMiss(title){
   R.streak=0; R.wrong++; R.lives--; R.missed.push(it.q);
   var hud=document.querySelector("#qzBody .qzhud .lives"); if(hud) hud.textContent=qzHearts(R.lives,QZLV[R.lv].lives);
   var out=R.lives<=0;
-  qzEl("qzFb").innerHTML='<b style="color:#dc2626">'+title+'</b> −1 ❤️ · Answer: <b>'+esc(it.q.a)+'</b><br><span style="color:#94a3b8">From: '+esc(it.q.s)+'</span>'+
+  qzEl("qzFb").innerHTML='<b style="color:#dc2626">'+title+'</b> −1 ❤️ · Answer: <b>'+esc(it.q.a)+'</b>'+qzWhy(it.q)+
     '<div style="margin-top:10px"><button type="button" class="qzbtn" id="qzNext">'+(out?"See results ▶":"Next ▶")+'</button>'+(out?' <b style="color:#dc2626;margin-left:8px">💔 Out of lives!</b>':' <span style="color:#64748b;margin-left:8px">'+R.lives+' '+(R.lives===1?'life':'lives')+' left</span>')+'</div>';
-  qzEl("qzNext").onclick=qzNext; qzEl("qzNext").focus();
+  qzEl("qzNext").onclick=qzNext; qzEl("qzNext").focus(); qzBindKB(qzEl("qzFb"),it.q);
 }
 function qzNext(){ var R=QZ.run; if(!R) return; if(R.lives<=0) return qzFinish(); R.i++; if(R.lv!=="survival"&&R.i>=R.qs.length) return qzFinish(); qzShow(); }
 function qzFinish(){
@@ -208,9 +232,10 @@ function qzFinish(){
     (R.challenge?'<div id="qzVs" style="margin:6px 0 12px;font-weight:700;color:#334155">Saving your result…</div>':'')+
     (qzOnline()&&!qzShare()?'<p style="font-size:12px;color:#64748b">Your scores are private (not on the leaderboard).</p>':'')+
     '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+(R.challenge?'':'<button type="button" class="qzbtn" id="qzAgain">Play again ↻</button>')+'<button type="button" class="qzbtn sec" id="qzLvl">Quiz home</button><button type="button" class="qzbtn sec" id="qzLb2">🏆 Leaderboard</button></div></div>'+
-    (R.missed.length?'<h4 style="margin:18px 0 0">Review what you missed</h4><div class="qzrev">'+R.missed.map(function(q){ return '<div><b>'+esc(q.q)+'</b>✔ '+esc(q.a)+'<br><span style="color:#94a3b8">From: '+esc(q.s)+'</span></div>'; }).join("")+'</div>':'<p style="text-align:center;font-weight:800;color:#16a34a">Perfect round! 🎉</p>');
+    (R.missed.length?'<h4 style="margin:18px 0 0">Review what you missed</h4><div class="qzrev">'+R.missed.map(function(q,i){ return '<div data-rv="'+i+'"><b>'+esc(q.q)+'</b>✔ '+esc(q.a)+qzWhy(q)+'</div>'; }).join("")+'</div>':'<p style="text-align:center;font-weight:800;color:#16a34a">Perfect round! 🎉</p>');
   var ag=qzEl("qzAgain"); if(ag) ag.onclick=function(){ qzStart(R.lv); };
   qzEl("qzLvl").onclick=qzHome; qzEl("qzLb2").onclick=function(){ qzLeaderboard(R.lv); };
+  [].forEach.call(document.querySelectorAll("#qzBody [data-rv]"),function(d){ qzBindKB(d,R.missed[+d.dataset.rv]); });
   try{ beepTwice(); }catch(e){}
 }
 
@@ -222,7 +247,7 @@ async function qzRecord(R,acc,ms){
     await chatPutRetry("quiz.json",function(o){ o.seen=o.seen||{}; if(o.seen[R.id]) return false; o.seen[R.id]=1;
       var ks=Object.keys(o.seen); if(ks.length>5000) ks.slice(0,ks.length-5000).forEach(function(x){ delete o.seen[x]; });
       o.lv=o.lv||{}; var t=o.lv[R.lv]=o.lv[R.lv]||{}, p=t[k]=t[k]||{eid:me,best:0,games:0,bestAcc:0,total:0};
-      p.nick=nick||p.nick||""; p.hidden=false; p.games++; p.total+=R.score; if(R.score>p.best){ p.best=R.score; p.bestAt=Date.now(); }
+      p.nick=nick||p.nick||""; p.hideEid=!!(curUser&&curUser.hideEid); p.hidden=false; p.games++; p.total+=R.score; if(R.score>p.best){ p.best=R.score; p.bestAt=Date.now(); }
       if(acc>p.bestAcc) p.bestAcc=acc; if(R.right>(p.mostRight||0)) p.mostRight=R.right; p.last=Date.now(); },"quiz score");
   }catch(e){}
 }
@@ -230,6 +255,12 @@ async function qzSetHidden(hide){          // sharing switched off/on: hide or s
   if(!qzOnline()) return;
   try{ if(!(await loadChatToken())) return; var k=qzMe().toLowerCase(), changed=false;
     await chatPutRetry("quiz.json",function(o){ changed=false; Object.keys((o&&o.lv)||{}).forEach(function(lv){ var p=o.lv[lv][k]; if(p&&!!p.hidden!==hide){ p.hidden=hide; changed=true; } }); if(!changed) return false; },hide?"quiz: hide my scores":"quiz: show my scores");
+  }catch(e){}
+}
+async function qzSetProfile(u){            // nickname / hide-EID changed: update the leaderboard entries too
+  if(!qzOnline()) return;
+  try{ if(!(await loadChatToken())) return; var k=String(u.eid).toLowerCase();
+    await chatPutRetry("quiz.json",function(o){ var ch=false; Object.keys((o&&o.lv)||{}).forEach(function(lv){ var p=o.lv[lv][k]; if(p&&(p.nick!==(u.nick||"")||!!p.hideEid!==!!u.hideEid)){ p.nick=u.nick||""; p.hideEid=!!u.hideEid; ch=true; } }); if(!ch) return false; },"quiz: profile");
   }catch(e){}
 }
 async function qzLeaderboard(lv){
@@ -240,12 +271,13 @@ async function qzLeaderboard(lv){
   qzEl("qzBack").onclick=function(){ if(QZ.bank) qzHome(); else qzOpen(); };
   var data=null; try{ data=await chatLiveJson("quiz.json"); }catch(e){}
   var t=((data&&data.lv)||{})[lv]||{}, me=qzMe().toLowerCase(), medal=["🥇","🥈","🥉"], surv=lv==="survival";
-  var rows=Object.keys(t).filter(function(k){ return !t[k].hidden; }).map(function(k){ var p=t[k]; return {k:k,eid:p.eid||k,nick:p.nick||(nickMap&&nickMap[k])||"",best:p.best||0,games:p.games||0,acc:p.bestAcc||0,most:p.mostRight||0,avg:p.games?Math.round((p.total||0)/p.games):0}; })
+  var rows=Object.keys(t).filter(function(k){ return !t[k].hidden; }).map(function(k){ var p=t[k]; return {k:k,eid:p.eid||k,nick:p.nick||(nickMap&&nickMap[k])||"",hide:!!p.hideEid||!!(dirHide&&dirHide[k]),best:p.best||0,games:p.games||0,acc:p.bestAcc||0,most:p.mostRight||0,avg:p.games?Math.round((p.total||0)/p.games):0}; })
     .sort(function(a,b){ return b.best-a.best||b.acc-a.acc||a.games-b.games; });
   var box=qzEl("qzLbBox"); if(!box) return;
+  rows.slice(0,20).forEach(function(r){ try{ ensureProfile(r.eid); }catch(e){} });     // fetch pictures for the top rows
   box.innerHTML=(rows.length?'<table class="qztbl"><thead><tr><th>#</th><th>Agent</th><th>High score</th><th>'+(surv?'Most survived':'Best accuracy')+'</th><th>Average</th><th>Played</th></tr></thead><tbody>'+
-    rows.slice(0,50).map(function(r,i){ return '<tr class="'+(r.k===me?'me':'')+'"><td>'+(medal[i]||(i+1))+'</td><td>'+esc(r.nick||r.eid)+(r.nick?' <span style="color:#94a3b8;font-size:12px">'+esc(r.eid)+'</span>':'')+'</td><td><b>'+r.best+'</b></td><td>'+(surv?r.most+' Q':r.acc+'%')+'</td><td>'+r.avg+'</td><td>'+r.games+'</td></tr>'; }).join("")+'</tbody></table>'
-    :'<p style="color:#64748b">No '+QZLV[lv].name+' scores yet — be the first!</p>')+
+    rows.slice(0,50).map(function(r,i){ return '<tr class="'+(r.k===me?'me':'')+'"><td>'+(medal[i]||(i+1))+'</td><td><span style="display:inline-flex;align-items:center;gap:8px">'+avatarHtml(r.eid,26)+'<span>'+esc(r.nick||r.eid)+(r.nick&&!r.hide?' <span style="color:#94a3b8;font-size:12px">'+esc(r.eid)+'</span>':'')+'</span></span></td><td><b>'+r.best+'</b></td><td>'+(surv?r.most+' Q':r.acc+'%')+'</td><td>'+r.avg+'</td><td>'+r.games+'</td></tr>'; }).join("")+'</tbody></table>'
+    :'<p style="color:#64748b">No '+QZLV[lv].name+' scores yet — be the first!</p>')+'<span id="qzLbPics"></span>'+
     (qzOnline()&&!qzShare()?'<p style="font-size:12px;color:#64748b">You\'re not shown here because your scores are private. Turn on “Show my scores on the leaderboard” on the quiz home screen.</p>':'');
 }
 
@@ -363,6 +395,6 @@ document.addEventListener("keydown",function(e){
   var R=QZ.run; if(!R) return;
   if((R.phase==="ask"||R.phase==="try2")&&/^[1-5]$/.test(e.key)){ var k=+e.key-1; if(k<R.qs[R.i].opts.length){ e.preventDefault(); qzAnswer(k); } }
   else if(R.phase==="choose"&&(e.key==="2"||e.key==="t"||e.key==="T")){ var b=qzEl("qzTry2"); if(b){ e.preventDefault(); b.click(); } }
-  else if(R.phase==="done"&&(e.key==="Enter"||e.key===" ")&&qzEl("qzNext")){ e.preventDefault(); qzNext(); }
+  else if(R.phase==="done"&&(e.key==="Enter"||e.key===" ")&&qzEl("qzNext")){ e.preventDefault(); clearTimeout(R.autoT); qzNext(); }
 });
 /* ===== QUIZ END ===== */
