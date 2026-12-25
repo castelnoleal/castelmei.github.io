@@ -500,20 +500,23 @@ const Times = (() => {
   const C = ["#78758d", "#9a7bff", "#7fe3ff", "#e9fbff"];
   const fmt = (a, b) => a === b ? `${a}` : `${a} to ${b}`;
   function render() {
-    const T = DATA.timeframes, prod = T.production[sel], unit = T.unit || "working days";
-    const segs = [...(T.stages || []), { label: "Production", min: prod.min, max: prod.max }, T.delivery].filter(Boolean);
-    const lo = segs.reduce((a, s) => a + (+s.min || 0), 0), hi = segs.reduce((a, s) => a + (+s.max || 0), 0);
-    $("#tfTotal").textContent = fmt(lo, hi); $("#tfUnit").textContent = unit + " from your first message";
+    const T = DATA.timeframes, prod = T.production[sel], unit = T.unit || "days";
+    const make = [...(T.stages || []), { label: "Design and production", min: prod.min, max: prod.max }];
+    const segs = [...make, T.delivery].filter(Boolean);
+    // shortest: made and picked up at a meet-up (no shipping); longest: made and shipped
+    const lo = make.reduce((a, s) => a + (+s.min || 0), 0) + (T.meetupNote ? 0 : (+(T.delivery || {}).min || 0));
+    const hi = segs.reduce((a, s) => a + (+s.max || 0), 0);
+    $("#tfTotal").textContent = fmt(lo, hi); $("#tfUnit").textContent = unit + ", from design to your hands";
     const bar = $("#tfBar"); bar.classList.remove("anim"); void bar.offsetWidth;
-    bar.innerHTML = segs.map((s, k) => `<i style="--w:${((+s.min + +s.max) / 2).toFixed(1)};--c:${C[Math.min(k, 3)]};--k:${k}"></i>`).join(""); bar.classList.add("anim");
-    $("#tfLegend").innerHTML = segs.map((s, k) => `<li style="--c:${C[Math.min(k, 3)]}"><b>${esc(s.label.split(",")[0])}</b>${fmt(+s.min, +s.max)} ${esc(unit)}</li>`).join("");
+    bar.innerHTML = segs.map((s, k) => `<i style="--w:${((+s.min + +s.max) / 2).toFixed(1)};--c:${C[Math.min(k + (4 - segs.length), 3)]};--k:${k}"></i>`).join(""); bar.classList.add("anim");
+    $("#tfLegend").innerHTML = segs.map((s, k) => `<li style="--c:${C[Math.min(k + (4 - segs.length), 3)]}"><b>${esc(s.label.split(",")[0])}</b>${fmt(+s.min, +s.max)} ${esc(unit)}</li>`).join("");
     $$("#tfChips .chip").forEach((c, k) => c.setAttribute("aria-checked", k === sel));
   }
   function init() {
     const T = DATA.timeframes; if (!T || !(T.production || []).length) { $("#timeframes").hidden = true; return; }
     $("#tfChips").innerHTML = T.production.map((p, k) => `<button class="chip" role="radio" aria-checked="${k === sel}" data-k="${k}">${esc(p.label)}</button>`).join("");
     $("#tfChips").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { sel = +b.dataset.k; render(); } });
-    const max = Math.max(...T.production.map(p => +p.max)) * 1.08, unit = T.unit || "working days";
+    const max = Math.max(...T.production.map(p => +p.max)) * 1.08, unit = T.unit || "days";
     $("#tfRows").innerHTML = T.production.map(p => `<div class="tf-row"><span>${esc(p.label)}</span><div class="rng"><i style="--a:${(p.min / max * 100).toFixed(1)}%;--b:${Math.max(2, (p.max - p.min) / max * 100).toFixed(1)}%"></i></div><b>${fmt(+p.min, +p.max)} ${esc(unit)}</b></div>`).join("");
     render();
   }

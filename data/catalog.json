@@ -422,8 +422,83 @@
       ]
     },
     {
+      "id": "p-pins",
+      "group": "More",
+      "title": "Custom pins",
+      "size": "",
+      "subtitle": "Wearable pins of any design, character or logo.",
+      "shape": "item",
+      "image": "img/more/custom-pins.webp",
+      "options": [
+        {
+          "label": "Per design",
+          "price": "Message for a quote"
+        }
+      ]
+    },
+    {
+      "id": "p-photo-cards",
+      "group": "More",
+      "title": "Custom photo cards",
+      "size": "",
+      "subtitle": "Card-sized prints of your favorite art, made to collect and gift.",
+      "shape": "item",
+      "image": "img/more/custom-photo-cards.webp",
+      "options": [
+        {
+          "label": "Per design",
+          "price": "Message for a quote"
+        }
+      ]
+    },
+    {
+      "id": "p-magnetic",
+      "group": "More",
+      "title": "Magnetic ref photo cards",
+      "size": "",
+      "subtitle": "Photo cards in a magnetic holder, ready to display.",
+      "shape": "item",
+      "image": "img/more/magnetic-ref-photo-cards.webp",
+      "options": [
+        {
+          "label": "Per design",
+          "price": "Message for a quote"
+        }
+      ]
+    },
+    {
+      "id": "p-design-only",
+      "group": "More",
+      "title": "Design only",
+      "size": "",
+      "subtitle": "We create the artwork. You get the print-ready file.",
+      "shape": "item",
+      "image": "img/more/design-only.webp",
+      "options": [
+        {
+          "label": "Per design",
+          "price": "Message for a quote"
+        }
+      ]
+    },
+    {
+      "id": "p-keychains",
+      "group": "More",
+      "title": "Pixel art keychains",
+      "size": "",
+      "subtitle": "Any design, turned into a pixel art keychain.",
+      "shape": "item",
+      "image": "img/more/pixel-art-keychains.webp",
+      "options": [
+        {
+          "label": "Per design",
+          "price": "Message for a quote"
+        }
+      ]
+    },
+    {
       "id": "p-other",
-      "group": "Deck boxes and more",
+      "group": "More",
       "title": "Deck boxes and accessories",
       "size": "",
       "subtitle": "Printed deck boxes, tokens, pouches and prize packs",
@@ -442,51 +517,36 @@
     "Overall price may vary or increase depending on the design layout and your specifications."
   ],
   "timeframes": {
-    "unit": "working days",
-    "stages": [
-      {
-        "label": "Quote reply",
-        "min": 1,
-        "max": 2
-      },
-      {
-        "label": "Design and proof, after downpayment",
-        "min": 3,
-        "max": 7
-      }
-    ],
+    "unit": "days",
+    "stages": [],
     "production": [
       {
-        "label": "Standard mat, 60 x 35 cm",
+        "label": "Playmats",
         "min": 7,
-        "max": 14
+        "max": 7
       },
       {
-        "label": "Half mat",
+        "label": "Sleeves",
         "min": 7,
-        "max": 14
+        "max": 7
       },
       {
-        "label": "2-player mat",
-        "min": 10,
-        "max": 18
-      },
-      {
-        "label": "Sleeves, 50 or 60 pcs",
-        "min": 14,
-        "max": 21
+        "label": "Pins, photo cards and keychains",
+        "min": 7,
+        "max": 7
       },
       {
         "label": "Deck boxes and accessories",
-        "min": 10,
-        "max": 21
+        "min": 7,
+        "max": 7
       }
     ],
     "delivery": {
-      "label": "Delivery",
-      "min": 2,
+      "label": "Shipping",
+      "min": 5,
       "max": 7
-    }
+    },
+    "meetupNote": true
   },
   "collections": [
     "Duelist Pass (Exclusive)",

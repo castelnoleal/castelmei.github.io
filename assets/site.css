@@ -595,3 +595,5 @@ h3{font-weight:600}
 .sr-actions .btn-light{flex-basis:100%}
 .sr-panel #srOrder{margin-top:auto}
 .sr-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);z-index:4;background:#0a0912}
+.p-media.item img{position:absolute;inset:4%;width:92%;height:92%;max-width:none;aspect-ratio:auto;object-fit:contain;box-shadow:none;border-radius:0}
+.p-card:hover .p-media.item img{transform:scale(1.05) translateY(-3px)}
