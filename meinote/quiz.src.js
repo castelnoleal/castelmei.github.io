@@ -354,7 +354,7 @@ async function qzWatch(){
     if(changed) qzLs("seen:"+me,seen);
   }catch(e){} finally{ qzWatching=false; }
 }
-if(typeof STANDALONE==="undefined"){ setInterval(qzWatch,20000); setTimeout(qzWatch,6000); }
+if(typeof STANDALONE==="undefined"){ setInterval(qzWatch,60000); setTimeout(qzWatch,6000); }
 
 document.addEventListener("keydown",function(e){
   if(qzEl("qzPanel").hidden) return;

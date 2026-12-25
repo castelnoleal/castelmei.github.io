@@ -17,7 +17,34 @@
    "fit": "cover",
    "hideFlowers": false,
    "img": "bg/strawberry-1797619086642.png"
+  },
+  "swamp": {
+   "op": 18,
+   "zoom": 103,
+   "x": 50,
+   "y": 0,
+   "fit": "contain",
+   "hideFlowers": false,
+   "img": "bg/swamp-1798157927724.png"
+  },
+  "crimson": {
+   "op": 25,
+   "zoom": 102,
+   "x": 100,
+   "y": 100,
+   "fit": "contain",
+   "hideFlowers": false,
+   "img": "bg/crimson-1798160902430.png"
+  },
+  "yellow": {
+   "op": 19,
+   "zoom": 108,
+   "x": 50,
+   "y": 56,
+   "fit": "contain",
+   "hideFlowers": false,
+   "img": "bg/yellow-1798162623318.jpg"
   }
  },
- "ts": 1797619089316
+ "ts": 1798162626163
 }

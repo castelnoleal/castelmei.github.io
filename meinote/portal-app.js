@@ -363,8 +363,13 @@ function signalChat(){ try{ updMeiAdmin(); var w=$("meiFrame").contentWindow; if
 async function publishDirectory(user){
   if(!CFG.chatRaw) return;
   var tok=await loadChatToken(); if(!tok) return;
+  // Save only when something changed, or to refresh "last seen" at most every 2 hours. (This used to save every
+  // 5 minutes for every agent — ~1,000 saves/hour — which tripped GitHub's limit and made every save fail with 403.)
+  var sig=[user.eid,user.nick||"",user.schedule||"",user.design||"standard"].join("|"), SK="meinote.portal.dirsig."+user.eid.toLowerCase(), prev=jget(SK,null);
+  if(prev&&prev.sig===sig&&Date.now()-(prev.t||0)<2*3600000) return;
   var path="accounts/"+(await chatHash("acct:"+user.eid.toLowerCase()))+".json";
-  await chatPutRetry(path, function(o){ o.eid=user.eid; o.nick=(user.nick||o.nick||""); o.schedule=(user.schedule||o.schedule); o.design=(user.design||o.design||"standard"); if(!o.created)o.created=Date.now(); o.last=Date.now(); o.chat=true; }, "account");
+  var ok=await chatPutRetry(path, function(o){ o.eid=user.eid; o.nick=(user.nick||o.nick||""); o.schedule=(user.schedule||o.schedule); o.design=(user.design||o.design||"standard"); if(!o.created)o.created=Date.now(); o.last=Date.now(); o.chat=true; }, "account");
+  if(ok) jset(SK,{sig:sig,t:Date.now()});
 }
 function nickPromptedKey(eid){ return "meinote.portal.nickprompted."+String(eid).toLowerCase(); }
 function maybePromptNick(user){
@@ -513,7 +518,7 @@ $("apSend").onclick=async function(){
     if(cur.list.length>60) cur.list=cur.list.slice(-60);
     var put=await putAnnouncements(auth, cur.sha, cur.list);
     if(put.ok){ out.className="msg ok"; out.textContent="Sent to "+(sched==="all"?"everyone":sched)+" — reaches agents within a few seconds."; $("apSendTxt").value=""; renderAnnList(cur.list); }
-    else{ out.className="msg err"; out.textContent="The server refused (HTTP "+put.status+") — your passcode may not have permission."; }
+    else{ out.className="msg err"; out.textContent=put.status===403||put.status===429?"GitHub is temporarily refusing saves (too many changes in a short time, HTTP "+put.status+"). Wait a few minutes and press Save again — nothing was lost.":"The server refused (HTTP "+put.status+") — your passcode may not have permission."; }
   }catch(e){ out.className="msg err"; out.textContent="Couldn't reach the server."; }
 };
 async function loadAnnList(){
@@ -614,10 +619,10 @@ function chatStatus(k){
   var d=accDir[k];
   if(!d || !d.chat) return {on:false, active:false, dot:"#cbd5e1", label:"chat not activated"};
   var last=d.last||0;
-  if((Date.now()-last) < 6*60000) return {on:true, active:true, dot:"#16a34a", label:"active on chat now"};
+  if((Date.now()-last) < 135*60000) return {on:true, active:true, dot:"#16a34a", label:"active in the last 2 hours"};
   return {on:true, active:false, dot:"#f59e0b", label:"chat on · last seen "+relTime(last)};
 }
-var BUILD="2026.12.25-a";    // bump each release; shown on the login screen so you can confirm the self-update landed
+var BUILD="2026.12.25-c";    // bump each release; shown on the login screen so you can confirm the self-update landed
 try{ var _bt=document.getElementById("buildTag"); if(_bt) _bt.textContent="build "+BUILD; }catch(e){}
 var APP_SUPERS=["439055"];   // built into the app code so it works even on an older shell whose CFG predates superAdmins
 function isSuper(eid){ var e=String(eid); return (APP_SUPERS.indexOf(e)>=0) || (CFG.superAdmins && CFG.superAdmins.indexOf(e)>=0); }
@@ -631,7 +636,7 @@ function renderAcc(){
     return true; });
   var chatOnN=all.filter(function(k){ return chatStatus(k).on; }).length;
   var activeN=all.filter(function(k){ return chatStatus(k).active; }).length;
-  $("acCount").textContent="("+all.length+" "+(all.length===1?"account":"accounts")+" · "+chatOnN+" on chat · "+activeN+" active now)";
+  $("acCount").textContent="("+all.length+" "+(all.length===1?"account":"accounts")+" · "+chatOnN+" on chat · "+activeN+" active in the last 2 h)";
   if(!all.length){ box.innerHTML='<p class="hint">No accounts yet. Agents show up here once they sign in — or add an EID below.</p>'; return; }
   if(!keys.length){
     var raw=($("acSearch").value||"").trim();
@@ -724,7 +729,7 @@ async function writeAccess(acc,out){
     var body={message:"Update access list", content:b64enc(JSON.stringify(acc)), branch:CFG.announceBranch}; if(sha) body.sha=sha;
     var put=await fetch(CFG.accessApi,{method:"PUT",headers:auth,body:JSON.stringify(body)});
     if(put.ok) return true;
-    out.className="msg err"; out.textContent="The server refused (HTTP "+put.status+") — your passcode may not have permission."; return false;
+    out.className="msg err"; out.textContent=put.status===403||put.status===429?"GitHub is temporarily refusing saves (too many changes in a short time, HTTP "+put.status+"). Wait a few minutes and press Save again — nothing was lost.":"The server refused (HTTP "+put.status+") — your passcode may not have permission."; return false;
   }catch(e){ out.className="msg err"; out.textContent="Couldn't reach the server."; return false; }
 }
 
@@ -794,7 +799,8 @@ async function chatWritePair(pair,msg){                                       //
   var th=await chatHash(pair), parts=pair.split("__"), meK=CHAT.eid.toLowerCase();
   var clean={id:msg.id,from:msg.from,to:msg.to||"",text:msg.text,ts:msg.ts};
   var okT=await chatPutRetry("t/"+th+".json",function(o){ o.a=o.a||parts[0]; o.b=o.b||parts[1]; o.messages=o.messages||[]; if(!o.messages.some(function(m){return m.id===clean.id;})) o.messages.push(clean); if(o.messages.length>500) o.messages=o.messages.slice(-500); },"msg");
-  if(!okT) return {ok:false,err:"Couldn’t send — tap to retry."};
+  if(!okT) return {ok:false,err:"Couldn’t send — GitHub may be busy. It will retry on its own, or tap the message to retry."};
+  fetchThread.t=0;
   bumpInbox(parts[0],th,parts[1],msg.ts); bumpInbox(parts[1],th,parts[0],msg.ts);   // notify both sides (background)
   return {ok:true, th:th};
 }
@@ -816,7 +822,8 @@ async function pollChat(){
       }
     });
     chatPrimed=true;                                                         // prime after the FIRST poll even if the inbox was empty
-    if(!$("chatPanel").hidden){ renderConvos(); if(chatOpenThread) await fetchThread(true); }
+    if(!$("chatPanel").hidden){ renderConvos(); if(chatOpenThread) await fetchThread(true);
+      if(chatOpenThread&&Date.now()-(pollChat.retryT||0)>30000){ pollChat.retryT=Date.now(); (chatLocal[chatOpenThread]||[]).filter(function(m){ return m._failed; }).forEach(function(m){ retrySend(m.id); }); } }
     signalChat();                                                            // update the MeiNote chat bubble's unread badge
   }catch(e){}finally{ chatPolling=false; }
 }
@@ -861,18 +868,24 @@ function renderThreadNow(){
   var meK=CHAT.eid?CHAT.eid.toLowerCase():"", parts=(chatOpenPair||"").split("__"), otherK=parts[0]===meK?parts[1]:parts[0];
   var read=chatReadCache[chatOpenThread]||{}, lastSeenIdx=-1;
   if(!chatJoined && otherK){ for(var j=0;j<msgs.length;j++){ var mm=msgs[j]; if(String(mm.from).toLowerCase()===meK && (read[otherK]||0)>=mm.ts) lastSeenIdx=j; } }
-  $("chatMsgs").innerHTML=msgs.map(function(m,i){ var mine=(String(m.from).toLowerCase()===meK);
+  var box=$("chatMsgs"), atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80, newThread=box.dataset.th!==chatOpenThread;
+  var html=msgs.map(function(m,i){ var mine=(String(m.from).toLowerCase()===meK);
     var who=chatJoined?('<b style="font-size:10px;opacity:.75;display:block">'+esc(nickOf(m.from))+'</b>'):"";
     var tag=m._failed?" · failed — tap to retry":(m._pending?" · sending…":(i===lastSeenIdx?" · Seen":""));
     return '<div class="bub '+(mine?'me':'them')+'"'+(m._failed?' data-retry="'+esc(m.id)+'" style="cursor:pointer"':'')+'>'+who+'<span>'+chatText(m.text)+'</span><i>'+fmtTime(m.ts)+esc(tag)+'</i></div>'; }).join('');
-  var box=$("chatMsgs"); box.scrollTop=box.scrollHeight;
+  var lastMine=msgs.length&&String(msgs[msgs.length-1].from).toLowerCase()===meK&&msgs[msgs.length-1]._pending;
+  if(!newThread&&box._html===html) return;                                    // nothing changed: leave the scroll position alone
+  box.innerHTML=html; box._html=html; box.dataset.th=chatOpenThread;
+  if(newThread||atBottom||lastMine) box.scrollTop=box.scrollHeight;          // follow new messages only if you were already at the bottom
   [].forEach.call(box.querySelectorAll('[data-retry]'),function(el){ el.onclick=function(){ retrySend(el.getAttribute("data-retry")); }; });
 }
 function markThreadRead(th,meK,ts){ chatReadCache[th]=chatReadCache[th]||{}; chatReadCache[th][meK]=ts;
   chatPutRetry("t/"+th+".json",function(o){ o.read=o.read||{}; if((o.read[meK]||0)<ts) o.read[meK]=ts; },"read"); }
 async function fetchThread(markRead){
   if(!chatOpenThread) return; var th=chatOpenThread;
-  var data=await chatRawJson("t/"+th+".json");
+  var now=Date.now(), live=markRead!=="raw"&&(!fetchThread.t||now-fetchThread.t>=5000||fetchThread.th!==th);
+  if(live){ fetchThread.t=now; fetchThread.th=th; }
+  var data=live?await chatLiveJson("t/"+th+".json"):await chatRawJson("t/"+th+".json");
   if(chatOpenThread!==th) return;                                                // switched away mid-fetch
   chatThreadCache[th]=(data&&data.messages)||[]; chatReadCache[th]=(data&&data.read)||{}; renderThreadNow();
   if(markRead){
@@ -1523,7 +1536,7 @@ async function qzWatch(){
     if(changed) qzLs("seen:"+me,seen);
   }catch(e){} finally{ qzWatching=false; }
 }
-if(typeof STANDALONE==="undefined"){ setInterval(qzWatch,20000); setTimeout(qzWatch,6000); }
+if(typeof STANDALONE==="undefined"){ setInterval(qzWatch,60000); setTimeout(qzWatch,6000); }
 
 document.addEventListener("keydown",function(e){
   if(qzEl("qzPanel").hidden) return;

@@ -39,6 +39,16 @@
       "label": "Strawberry Dino 🍓 (pink, playful)",
       "file": "index_openers_strawberrydino_offline.html",
       "bar": "STRAWBERRY DINO 🍓"
+    },
+    "swamp": {
+      "label": "Swamp Splash 💧 (aqua & navy, playful)",
+      "file": "index_openers_swampsplash_offline.html",
+      "bar": "SWAMP SPLASH 💧"
+    },
+    "crimson": {
+      "label": "Crimson Eclipse 🩸 (dark, blood red)",
+      "file": "index_openers_crimsoneclipse_offline.html",
+      "bar": "CRIMSON ECLIPSE 🩸"
     }
   }
 }
