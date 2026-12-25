@@ -25,7 +25,7 @@
   "designs": [
     {
       "id": "d-ultimate-neos",
-      "title": "Ultimate Neos",
+      "title": "Ultimate Hero - Neos",
       "game": "Yu-Gi-Oh!",
       "format": "Playmat",
       "tags": [
@@ -37,11 +37,12 @@
       ],
       "image": "img/designs/ultimate-neos.webp",
       "thumb": "img/designs/ultimate-neos-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-sky-striker",
-      "title": "Sky Striker",
+      "title": "Sky Striker, Engage!",
       "game": "Yu-Gi-Oh!",
       "format": "Playmat",
       "tags": [
@@ -52,11 +53,12 @@
       ],
       "image": "img/designs/sky-striker.webp",
       "thumb": "img/designs/sky-striker-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-diabelle",
-      "title": "Diabelle",
+      "title": "Diabelle, The Seeker",
       "game": "Yu-Gi-Oh!",
       "format": "Playmat",
       "tags": [
@@ -68,11 +70,12 @@
       ],
       "image": "img/designs/diabelle.webp",
       "thumb": "img/designs/diabelle-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-kurikara",
-      "title": "Kurikara",
+      "title": "Kurikara the Obliterator",
       "game": "Yu-Gi-Oh!",
       "format": "Playmat",
       "tags": [
@@ -84,7 +87,8 @@
       ],
       "image": "img/designs/kurikara.webp",
       "thumb": "img/designs/kurikara-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-yamato",
@@ -99,7 +103,8 @@
       ],
       "image": "img/designs/yamato.webp",
       "thumb": "img/designs/yamato-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-lady-labrynth",
@@ -115,11 +120,12 @@
       ],
       "image": "img/designs/lady-labrynth.webp",
       "thumb": "img/designs/lady-labrynth-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-charmers",
-      "title": "Charmers",
+      "title": "Charmers (Official)",
       "game": "Yu-Gi-Oh!",
       "format": "Playmat",
       "tags": [
@@ -130,7 +136,8 @@
       ],
       "image": "img/designs/charmers.webp",
       "thumb": "img/designs/charmers-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-overlord",
@@ -146,11 +153,12 @@
       ],
       "image": "img/designs/overlord.webp",
       "thumb": "img/designs/overlord-s.webp",
-      "featured": true
+      "featured": true,
+      "collection": ""
     },
     {
       "id": "d-sky-striker-ace",
-      "title": "Sky Striker Ace",
+      "title": "Engage!",
       "game": "Yu-Gi-Oh!",
       "format": "Playmat",
       "tags": [
@@ -160,11 +168,12 @@
         "red"
       ],
       "image": "img/designs/sky-striker-ace.webp",
-      "thumb": "img/designs/sky-striker-ace-s.webp"
+      "thumb": "img/designs/sky-striker-ace-s.webp",
+      "collection": ""
     },
     {
       "id": "d-rave-zone",
-      "title": "Rave Zone",
+      "title": "Roze",
       "game": "Original",
       "format": "Playmat",
       "tags": [
@@ -175,56 +184,157 @@
         "castelmei"
       ],
       "image": "img/designs/rave-zone.webp",
-      "thumb": "img/designs/rave-zone-s.webp"
+      "thumb": "img/designs/rave-zone-s.webp",
+      "collection": ""
     },
     {
-      "id": "d-ultimate-neos-slv",
-      "title": "Ultimate Neos sleeves",
+      "id": "dp-dark-paladin",
+      "title": "Dark Paladin Wave Motion",
       "game": "Yu-Gi-Oh!",
       "format": "Sleeves",
+      "collection": "Duelist Pass (Exclusive)",
       "tags": [
-        "neos",
-        "hero"
+        "dark paladin",
+        "duelist pass",
+        "exclusive",
+        "meiocg",
+        "nrs season 3"
       ],
-      "image": "img/designs/ultimate-neos-slv.webp",
-      "thumb": "img/designs/ultimate-neos-slv.webp"
+      "image": "img/sleeves/dp-dark-paladin.webp",
+      "thumb": "img/sleeves/dp-dark-paladin-s.webp",
+      "featured": true
     },
     {
-      "id": "d-kurikara-slv",
-      "title": "Kurikara sleeves",
+      "id": "dp-dark-magician-girl",
+      "title": "Dark Magician Girl (Dark Magical Curtain)",
       "game": "Yu-Gi-Oh!",
       "format": "Sleeves",
+      "collection": "Duelist Pass (Exclusive)",
       "tags": [
-        "kurikara",
-        "dragon",
-        "fire"
+        "dark magician girl",
+        "dmg",
+        "duelist pass",
+        "exclusive",
+        "meiocg",
+        "nrs season 3"
       ],
-      "image": "img/designs/kurikara-slv.webp",
-      "thumb": "img/designs/kurikara-slv.webp"
+      "image": "img/sleeves/dp-dark-magician-girl.webp",
+      "thumb": "img/sleeves/dp-dark-magician-girl-s.webp",
+      "featured": true
     },
     {
-      "id": "d-yamato-slv",
-      "title": "Yamato sleeves",
-      "game": "One Piece",
-      "format": "Sleeves",
-      "tags": [
-        "yamato",
-        "sakura"
-      ],
-      "image": "img/designs/yamato-slv.webp",
-      "thumb": "img/designs/yamato-slv.webp"
-    },
-    {
-      "id": "d-labrynth-slv",
-      "title": "Lady Labrynth sleeves",
+      "id": "nrs-s0-rank1-a",
+      "title": "Season 0, Rank 1 (I)",
       "game": "Yu-Gi-Oh!",
       "format": "Sleeves",
+      "collection": "NRS Season 0",
       "tags": [
-        "labrynth",
-        "chess"
+        "nrs",
+        "prize",
+        "official",
+        "top ranking",
+        "rank 1",
+        "melodious"
       ],
-      "image": "img/designs/lady-labrynth-slv.webp",
-      "thumb": "img/designs/lady-labrynth-slv.webp"
+      "image": "img/sleeves/nrs-s0-rank1-a.webp",
+      "thumb": "img/sleeves/nrs-s0-rank1-a-s.webp"
+    },
+    {
+      "id": "nrs-s0-rank1-b",
+      "title": "Season 0, Rank 1 (II)",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "collection": "NRS Season 0",
+      "tags": [
+        "nrs",
+        "prize",
+        "official",
+        "top ranking",
+        "rank 1",
+        "melodious"
+      ],
+      "image": "img/sleeves/nrs-s0-rank1-b.webp",
+      "thumb": "img/sleeves/nrs-s0-rank1-b-s.webp"
+    },
+    {
+      "id": "nrs-s0-rank2",
+      "title": "Season 0, Rank 2",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "collection": "NRS Season 0",
+      "tags": [
+        "nrs",
+        "prize",
+        "official",
+        "top ranking",
+        "rank 2"
+      ],
+      "image": "img/sleeves/nrs-s0-rank2.webp",
+      "thumb": "img/sleeves/nrs-s0-rank2-s.webp"
+    },
+    {
+      "id": "nrs-s0-rank3",
+      "title": "Season 0, Rank 3",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "collection": "NRS Season 0",
+      "tags": [
+        "nrs",
+        "prize",
+        "official",
+        "top ranking",
+        "rank 3"
+      ],
+      "image": "img/sleeves/nrs-s0-rank3.webp",
+      "thumb": "img/sleeves/nrs-s0-rank3-s.webp"
+    },
+    {
+      "id": "nrs-s1-rank1",
+      "title": "Season 1, Rank 1",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "collection": "NRS Season 1",
+      "tags": [
+        "nrs",
+        "prize",
+        "official",
+        "top ranking",
+        "rank 1"
+      ],
+      "image": "img/sleeves/nrs-s1-rank1.webp",
+      "thumb": "img/sleeves/nrs-s1-rank1-s.webp"
+    },
+    {
+      "id": "nrs-s1-rank2",
+      "title": "Season 1, Rank 2",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "collection": "NRS Season 1",
+      "tags": [
+        "nrs",
+        "prize",
+        "official",
+        "top ranking",
+        "rank 2"
+      ],
+      "image": "img/sleeves/nrs-s1-rank2.webp",
+      "thumb": "img/sleeves/nrs-s1-rank2-s.webp"
+    },
+    {
+      "id": "nrs-s1-rank3",
+      "title": "Season 1, Rank 3",
+      "game": "Yu-Gi-Oh!",
+      "format": "Sleeves",
+      "collection": "NRS Season 1",
+      "tags": [
+        "nrs",
+        "prize",
+        "official",
+        "top ranking",
+        "rank 3"
+      ],
+      "image": "img/sleeves/nrs-s1-rank3.webp",
+      "thumb": "img/sleeves/nrs-s1-rank3-s.webp"
     }
   ],
   "pricing": [
@@ -288,7 +398,7 @@
       "size": "66 x 91 mm",
       "subtitle": "Standard size for most TCGs (MTG, Pokemon)",
       "shape": "sleeve",
-      "image": "img/designs/yamato-slv.webp",
+      "image": "img/sleeves/dp-dark-magician-girl-s.webp",
       "options": [
         {
           "label": "50 pcs",
@@ -303,7 +413,7 @@
       "size": "60 x 90 mm",
       "subtitle": "Small size for most TCGs (Yu-Gi-Oh!, CFV)",
       "shape": "sleeve",
-      "image": "img/designs/ultimate-neos-slv.webp",
+      "image": "img/sleeves/dp-dark-paladin-s.webp",
       "options": [
         {
           "label": "60 pcs",
@@ -318,7 +428,7 @@
       "size": "",
       "subtitle": "Printed deck boxes, tokens, pouches and prize packs",
       "shape": "box",
-      "image": "img/designs/diabelle-slv.webp",
+      "image": "img/sleeves/nrs-s1-rank1-s.webp",
       "options": [
         {
           "label": "Per design",
@@ -377,5 +487,10 @@
       "min": 2,
       "max": 7
     }
-  }
+  },
+  "collections": [
+    "Duelist Pass (Exclusive)",
+    "NRS Season 0",
+    "NRS Season 1"
+  ]
 }

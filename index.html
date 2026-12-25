@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://castelmei.com/img/designs/ultimate-neos.webp">
 <meta name="theme-color" content="#07070c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,500..700&family=Geist:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <script>
 /* Motion: "full" on computers, "lite" on phones/tablets and low-power devices (rift scroll kept, ambient effects off), "still" for reduced motion. */
@@ -23,12 +23,13 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
 <body>
 <a class="skip" href="#designs">Skip to the gallery</a>
 <div class="announce" id="announce" hidden></div>
+<div class="scrollbar" id="scrollbar" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="logo" href="#top" aria-label="CastelMei home"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M13 1 9 9l5 4-6 7 4 4-3 7"/></svg>CastelMei</a>
     <nav class="links" id="links" aria-label="Main">
-      <a href="#designs">Gallery</a><a href="#prices">Pricing</a><a href="#timeframes">Timeframes</a><a href="#how" data-story>How to order</a><a href="#faq">FAQ</a>
+      <a href="#designs">Gallery</a><a href="#showroom">3D table</a><a href="#prices">Pricing</a><a href="#timeframes">Timeframes</a><a href="#how" data-story>How to order</a><a href="#faq">FAQ</a>
     </nav>
     <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span></button>
   </div>
@@ -87,6 +88,39 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
   <div class="wrap"><div class="progress" id="stProgress" role="tablist" aria-label="Choose a design"></div></div>
 </section>
 
+<!-- ============ 3D TABLE ============ -->
+<section class="sec showroom" id="showroom" aria-label="3D table">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Try it on the table</h2>
+      <p>Pair any mat with any sleeves. Turn the table, draw a hand, and play.</p>
+    </div>
+    <div class="srx rv">
+      <div class="sr-stage" id="srStage">
+        <canvas id="srCanvas" aria-label="3D table with your chosen mat and sleeves. Drag to turn, pinch or scroll to zoom."></canvas>
+        <div class="sr-poster" id="srPoster"><img id="srPosterImg" alt=""><div class="sr-load"><span class="sr-spin"></span><span id="srLoadText">Setting the table</span></div></div>
+        <div class="sr-views" role="group" aria-label="Camera">
+          <button class="sr-v" data-view="player" aria-pressed="true">Player</button><button class="sr-v" data-view="top" aria-pressed="false">Top</button><button class="sr-v" data-view="low" aria-pressed="false">Low</button><button class="sr-v" data-view="close" aria-pressed="false">Deck</button>
+        </div>
+        <p class="sr-count" id="srCount">Deck 40 · Hand 0</p>
+        <p class="sr-hint" id="srHint">Drag to turn. Tap a card in your hand to play it.</p>
+      </div>
+      <div class="sr-panel">
+        <div class="sr-group"><h3>Mat <span id="srMatName"></span></h3><div class="sr-picks" id="srMats" role="radiogroup" aria-label="Choose a mat"></div></div>
+        <div class="sr-group"><h3>Sleeves <span id="srSlvName"></span></h3><div class="sr-picks tall" id="srSleeves" role="radiogroup" aria-label="Choose sleeves"></div></div>
+        <div class="sr-group"><h3>Play</h3>
+          <div class="sr-actions">
+            <button class="btn btn-light" data-act="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play a turn</button>
+            <button class="btn btn-ghost" data-act="draw">Draw</button><button class="btn btn-ghost" data-act="draw5">Draw 5</button>
+            <button class="btn btn-ghost" data-act="shuffle">Shuffle</button><button class="btn btn-ghost" data-act="reset">Reset</button>
+          </div>
+        </div>
+        <a class="btn btn-light block" id="srOrder" data-order data-msg="combo" href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Order this set</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ TRUST ============ -->
 <section class="trust" aria-label="Why CastelMei">
   <div class="wrap trust-in">
@@ -101,7 +135,7 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
   <div class="wrap">
     <div class="sec-head rv">
       <h2>The gallery</h2>
-      <p>Find your next mat. Search, filter, and open any design to see it up close.</p>
+      <p>Mats and sleeves, ready to make yours. Search, filter, and open any design up close.</p>
     </div>
     <div class="filters rv">
       <div class="search-row">
@@ -110,6 +144,7 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
       </div>
       <div class="filter-row"><span class="f-label" id="gameLbl">Game</span><div class="chips" id="gameChips" role="group" aria-labelledby="gameLbl"></div></div>
       <div class="filter-row"><span class="f-label" id="fmtLbl">Type</span><div class="chips" id="fmtChips" role="group" aria-labelledby="fmtLbl"></div></div>
+      <div class="filter-row" id="serRow"><span class="f-label" id="serLbl">Series</span><div class="chips" id="serChips" role="group" aria-labelledby="serLbl"></div></div>
       <div class="filter-foot"><p id="count" aria-live="polite"></p>
         <label class="sort">Sort <select id="sort"><option value="featured">Featured</option><option value="new">Newest</option><option value="az">A to Z</option></select></label></div>
     </div>
@@ -228,9 +263,9 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
 <!-- mobile navigation -->
 <nav class="tabbar" id="tabbar" aria-label="Quick navigation">
   <a href="#designs" data-sec="designs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>Gallery</a>
-  <a href="#prices" data-sec="prices"><svg viewBox="0 0 24 24"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Pricing</a>
+  <a href="#showroom" data-sec="showroom"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>3D</a>
   <span class="tb-gap" aria-hidden="true"></span>
-  <a href="#timeframes" data-sec="timeframes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Time</a>
+  <a href="#prices" data-sec="prices"><svg viewBox="0 0 24 24"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Pricing</a>
   <a href="#how" data-sec="how" data-story><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How to</a>
 </nav>
 
@@ -260,7 +295,7 @@ document.documentElement.dataset.input=m('(hover: hover) and (pointer: fine)')?'
       <button class="tgl" id="vZoomReset" hidden>Reset zoom</button>
     </div>
     <div class="cta-row">
-      <button class="btn btn-ghost" data-story type="button">How to order</button>
+      <button class="btn btn-ghost" id="vTry" type="button">Try it in 3D</button>
       <a class="btn btn-light" id="vOrder" data-order data-msg="design" href="https://m.me/PixelateOfficial" target="_blank" rel="noopener">Order this design</a>
     </div>
   </div>

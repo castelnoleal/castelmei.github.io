@@ -176,15 +176,16 @@ dialog::backdrop{background:#04040acc;backdrop-filter:blur(4px)}
   </div></div>
 </div>
 
-<datalist id="gamesList"></datalist><datalist id="formatsList"></datalist><datalist id="groupsList"></datalist>
+<datalist id="gamesList"></datalist><datalist id="collList"></datalist><datalist id="formatsList"></datalist><datalist id="groupsList"></datalist>
 
 <dialog id="dDlg"><form class="dlg" id="dForm">
   <div class="dlg-h"><h2 id="dTitle">Design</h2><button type="button" class="icon ghost" data-close aria-label="Close">✕</button></div>
   <div class="dlg-b">
     <label>Title<input name="title" required maxlength="60"></label>
     <div class="grid2"><label>Game / category<input name="game" list="gamesList" placeholder="e.g. Yu-Gi-Oh!, One Piece, Original"></label><label>Type<input name="format" list="formatsList" placeholder="e.g. Playmat, Sleeves"></label></div>
+    <label>Series (optional)<input name="collection" list="collList" placeholder="e.g. Duelist Pass (Exclusive), NRS Season 1"></label>
     <label>Search tags (comma separated)<input name="tags" placeholder="e.g. dragon, red, anime"></label>
-    <div><label>Image</label><p class="hint">Mats: wide images (60 x 35 shape). Sleeves: tall images. Large photos are resized automatically.</p><div class="imgs" id="dImgs"></div></div>
+    <div><label>Image</label><p class="hint">Mats: wide images (60 x 35 shape). Sleeves: tall images. Every design also appears on the 3D table. Large photos are resized automatically.</p><div class="imgs" id="dImgs"></div></div>
     <label class="check"><input type="checkbox" name="featured"> Feature in the 3D carousel</label>
     <label class="check"><input type="checkbox" name="hidden"> Hide from the website</label>
   </div>
@@ -285,7 +286,7 @@ function dropUnused() { const u = used(); for (const [k, v] of pending) if (!u.h
 function renderAll() { lists(); renderDesigns(); renderPrices(); renderTimes(); renderSettings(); }
 function lists() {
   const opt = a => [...new Set(a.filter(Boolean))].map(v => `<option value="${esc(v)}">`).join("");
-  $("#gamesList").innerHTML = opt(cat.designs.map(d => d.game)); $("#formatsList").innerHTML = opt(cat.formats); $("#groupsList").innerHTML = opt(cat.pricing.map(p => p.group));
+  $("#gamesList").innerHTML = opt(cat.designs.map(d => d.game)); $("#collList").innerHTML = opt([...(cat.collections || []), ...cat.designs.map(d => d.collection)]); $("#formatsList").innerHTML = opt(cat.formats); $("#groupsList").innerHTML = opt(cat.pricing.map(p => p.group));
   const g = $("#dGame").value; const games = [...new Set(cat.designs.map(d => d.game).filter(Boolean))];
   $("#dGame").innerHTML = `<option value="">All games</option>` + games.map(x => `<option>${esc(x)}</option>`).join(""); $("#dGame").value = games.includes(g) ? g : "";
 }
@@ -294,7 +295,7 @@ function renderDesigns() {
   const g = $("#dGame").value, q = $("#dSearch").value.trim().toLowerCase(), all = cat.designs;
   const rows = all.map((d, i) => ({ d, i })).filter(({ d }) => (!g || d.game === g) && (!q || [d.title, d.game, d.format, ...(d.tags || [])].join(" ").toLowerCase().includes(q)));
   const feat = all.filter(d => d.featured && !d.hidden).length;
-  $("#dList").innerHTML = (feat > 0 && feat < 3 ? `<div class="empty" style="border-color:#5a4a2a;color:var(--warn)">Only ${feat} featured design${feat > 1 ? "s" : ""}. Feature at least 3 so the carousel uses your picks.</div>` : "") + (rows.length ? rows.map(({ d, i }) => `<div class="row ${d.hidden ? "off" : ""}"><img src="${esc(srcOf(d.thumb || d.image))}" alt=""><div class="t"><b>${esc(d.title)}${d.featured ? '<span class="tag feat">Featured</span>' : ""}${d.hidden ? '<span class="tag hid">Hidden</span>' : ""}${pending.has(d.image) ? '<span class="tag new">New image</span>' : ""}</b><span>${esc([d.game, d.format].filter(Boolean).join(" · "))}${(d.tags || []).length ? " · " + esc(d.tags.join(", ")) : ""}</span></div>
+  $("#dList").innerHTML = (feat > 0 && feat < 3 ? `<div class="empty" style="border-color:#5a4a2a;color:var(--warn)">Only ${feat} featured design${feat > 1 ? "s" : ""}. Feature at least 3 so the carousel uses your picks.</div>` : "") + (rows.length ? rows.map(({ d, i }) => `<div class="row ${d.hidden ? "off" : ""}"><img src="${esc(srcOf(d.thumb || d.image))}" alt=""><div class="t"><b>${esc(d.title)}${d.featured ? '<span class="tag feat">Featured</span>' : ""}${d.hidden ? '<span class="tag hid">Hidden</span>' : ""}${pending.has(d.image) ? '<span class="tag new">New image</span>' : ""}</b><span>${esc([d.game, d.format, d.collection].filter(Boolean).join(" · "))}${(d.tags || []).length ? " · " + esc(d.tags.join(", ")) : ""}</span></div>
     <div class="acts">${!g && !q ? moveBtns("d", i, all.length) : ""}<button class="sm" data-act="edit" data-kind="d" data-i="${i}">Edit</button><button class="sm" data-act="feat" data-kind="d" data-i="${i}">${d.featured ? "Unfeature" : "Feature"}</button><button class="sm" data-act="toggle" data-kind="d" data-i="${i}">${d.hidden ? "Show" : "Hide"}</button><button class="sm danger" data-act="del" data-kind="d" data-i="${i}">Delete</button></div></div>`).join("") : `<div class="empty">${all.length ? "No designs match." : "No designs yet. Add your first one."}</div>`);
 }
 function renderPrices() {
@@ -362,7 +363,7 @@ function renderDImg() {
 function editDesign(i) {
   dIdx = i; const d = i >= 0 ? cat.designs[i] : { format: cat.formats[0] || "Playmat" }, f = $("#dForm");
   $("#dTitle").textContent = i >= 0 ? "Edit design" : "Add design";
-  f.title.value = d.title || ""; f.game.value = d.game || ""; f.format.value = d.format || ""; f.tags.value = (d.tags || []).join(", ");
+  f.title.value = d.title || ""; f.game.value = d.game || ""; f.format.value = d.format || ""; f.collection.value = d.collection || ""; f.tags.value = (d.tags || []).join(", ");
   f.featured.checked = !!d.featured; f.hidden.checked = !!d.hidden;
   dImg = d.image ? { src: d.image, thumb: d.thumb } : null; renderDImg(); $("#dDlg").showModal(); f.title.focus();
 }
@@ -370,10 +371,11 @@ $("#addDesign").onclick = () => editDesign(-1);
 $("#dForm").onsubmit = e => {
   e.preventDefault(); const f = e.target; if (!dImg) { toast("Add an image for this design.", "bad"); return; }
   const old = dIdx >= 0 ? cat.designs[dIdx] : {};
-  const d = { ...old, title: f.title.value.trim(), game: f.game.value.trim(), format: f.format.value.trim() || "Playmat", tags: f.tags.value.split(",").map(s => s.trim()).filter(Boolean), image: dImg.src, thumb: dImg.thumb || dImg.src };
+  const d = { ...old, title: f.title.value.trim(), game: f.game.value.trim(), format: f.format.value.trim() || "Playmat", collection: f.collection.value.trim(), tags: f.tags.value.split(",").map(s => s.trim()).filter(Boolean), image: dImg.src, thumb: dImg.thumb || dImg.src };
   f.featured.checked ? d.featured = true : delete d.featured; f.hidden.checked ? d.hidden = true : delete d.hidden;
   if (dIdx >= 0) cat.designs[dIdx] = d; else { d.id = uid("d-" + d.title, cat.designs); cat.designs.unshift(d); }
   if (d.format && !cat.formats.includes(d.format)) cat.formats.push(d.format);
+  if (d.collection) { cat.collections = cat.collections || []; if (!cat.collections.includes(d.collection)) cat.collections.push(d.collection); }
   $("#dDlg").close(); dropUnused(); lists(); renderDesigns(); renderSettings(); changed(); toast("Design saved. Publish to put it live.", "ok");
 };
 

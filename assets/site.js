@@ -23,6 +23,7 @@ function copy(text) {
 }
 function orderMessage(el) {
   const k = el.dataset.msg, name = el.dataset.name, price = el.dataset.price;
+  if (k === "combo") return `Hi CastelMei! I'd like this set:\n\nMat: ${el.dataset.mat || "-"}\nSleeves: ${el.dataset.sleeve || "-"}\nQuantity:\nShip to (city, country):`;
   if (k === "quote") return "Hi CastelMei! I'd like a custom order.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nMy idea or artwork:\nQuantity:\nShip to (city, country):";
   if (k === "design" && name) return `Hi CastelMei! I'd like to order the "${name}" design.\n\nProduct (mat / half mat / 2-player mat / sleeves):\nQuantity:\nShip to (city, country):`;
   if (name) return `Hi CastelMei! I'd like to order:\n\n${name}${price ? " (" + price + ")" : ""}\nDesign (gallery name or my own idea):\nQuantity: 1\nShip to (city, country):`;
@@ -46,7 +47,7 @@ async function load() {
   DATA.settings = DATA.settings || {}; DATA.settings.policies = DATA.settings.policies || {};
   DATA.designs = (DATA.designs || []).filter(d => !d.hidden && d.image);
   DATA.pricing = (DATA.pricing || []).filter(p => !p.hidden && (p.options || []).length);
-  applySettings(); Rift.setSlides(DATA.designs.filter(d => d.featured).length >= 3 ? DATA.designs.filter(d => d.featured) : DATA.designs); Carousel.init(); Gallery.init(); Prices.init(); Times.init(); How.init();
+  applySettings(); Rift.setSlides(DATA.designs.filter(d => d.featured).length >= 3 ? DATA.designs.filter(d => d.featured) : DATA.designs); Carousel.init(); Gallery.init(); Showroom.init(); Prices.init(); Times.init(); How.init();
 }
 function applySettings() {
   const s = DATA.settings;
@@ -296,6 +297,7 @@ const Viewer = (() => {
   dlg.addEventListener("click", e => { if (e.target.closest("[data-close]")) dlg.close(); });
   $("#vNext").onclick = () => show(i + 1, 1); $("#vPrev").onclick = () => show(i - 1, -1);
   $("#vZoomReset").onclick = () => reset(true);
+  $("#vTry").onclick = () => { const d = list[i]; dlg.close(); Showroom.use(d); document.getElementById("showroom").scrollIntoView({ behavior: motion() === "still" ? "auto" : "smooth" }); };
   dlg.addEventListener("keydown", e => { if (e.key === "ArrowRight") show(i + 1, 1); else if (e.key === "ArrowLeft") show(i - 1, -1); else if (e.key === "+" || e.key === "=") zoomAt(s * 1.4, mat.offsetWidth / 2, mat.offsetHeight / 2, true); else if (e.key === "-") zoomAt(s / 1.4, mat.offsetWidth / 2, mat.offsetHeight / 2, true); else if (e.key === "0") reset(true); });
 
   $("#vToggles").addEventListener("click", e => {
@@ -343,33 +345,44 @@ const Viewer = (() => {
    GALLERY — search, game and type filters, sort, FLIP motion
    ========================================================= */
 const Gallery = (() => {
-  const grid = $("#gallery");
-  let cards = [], q = "", game = "All", fmt = "All", sort = "featured";
-  const hay = d => [d.title, d.game, d.format, ...(d.tags || [])].join(" ").toLowerCase();
+  const root = $("#gallery");
+  let cards = [], q = "", game = "All", fmt = "All", ser = "All", sort = "featured";
+  const GROUPS = [["mats", "Playmats"], ["sleeves", "Sleeves"], ["other", "Deck boxes and more"]];
+  const grp = d => (d.format || "Playmat") === "Sleeves" ? "sleeves" : /mat/i.test(d.format || "Playmat") ? "mats" : "other";
+  const hay = d => [d.title, d.game, d.format, d.collection, ...(d.tags || [])].join(" ").toLowerCase();
   function chips() {
-    const games = ["All", ...new Set(DATA.designs.map(d => d.game).filter(Boolean))];
-    const known = (DATA.formats || []).filter(f => DATA.designs.some(d => d.format === f));
-    const fmts = ["All", ...known, ...new Set(DATA.designs.map(d => d.format).filter(f => f && !known.includes(f)))];
-    const cnt = g => DATA.designs.filter(d => g === "All" || d.game === g).length;
-    $("#gameChips").innerHTML = games.map(g => `<button class="chip" aria-pressed="${g === game}" data-game="${esc(g)}">${esc(g)}<small>${cnt(g)}</small></button>`).join("");
+    const D = DATA.designs, games = ["All", ...new Set(D.map(d => d.game).filter(Boolean))];
+    const known = (DATA.formats || []).filter(f => D.some(d => d.format === f));
+    const fmts = ["All", ...known, ...new Set(D.map(d => d.format).filter(f => f && !known.includes(f)))];
+    const sers = [...new Set([...(DATA.collections || []), ...D.map(d => d.collection)].filter(c => c && D.some(d => d.collection === c)))];
+    const cnt = (k, v) => D.filter(d => v === "All" || d[k] === v).length;
+    $("#gameChips").innerHTML = games.map(g => `<button class="chip" aria-pressed="${g === game}" data-game="${esc(g)}">${esc(g)}<small>${cnt("game", g)}</small></button>`).join("");
     $("#fmtChips").innerHTML = fmts.map(f => `<button class="chip" aria-pressed="${f === fmt}" data-fmt="${esc(f)}">${esc(f === "All" ? "All types" : f)}</button>`).join("");
+    $("#serRow").hidden = !sers.length;
+    $("#serChips").innerHTML = ["All", ...sers].map(c => `<button class="chip" aria-pressed="${c === ser}" data-ser="${esc(c)}">${esc(c === "All" ? "All series" : c)}${c === "All" ? "" : `<small>${cnt("collection", c)}</small>`}</button>`).join("");
   }
   function build() {
-    grid.innerHTML = DATA.designs.map((d, k) => `<button class="g-card" data-k="${k}" data-format="${esc(d.format || "Playmat")}" aria-label="Open ${esc(d.title)}"><div class="g-frame">${d.featured ? '<span class="g-badge">Featured</span>' : ""}<img src="${esc(d.thumb || d.image)}" alt="" loading="lazy" decoding="async"></div><div class="g-info"><b>${esc(d.title)}</b><span>${esc([d.game, d.format].filter(Boolean).join(", "))}</span></div></button>`).join("");
-    cards = $$(".g-card", grid);
+    root.innerHTML = GROUPS.map(([k, t]) => `<div class="g-group" data-grp="${k}"><div class="g-group-h"><h3>${t}</h3><span></span></div><div class="gallery-grid ${k}"></div></div>`).join("");
+    DATA.designs.forEach((d, k) => {
+      const b = document.createElement("button"); b.className = "g-card"; b.dataset.k = k; b.dataset.format = d.format || "Playmat"; b.setAttribute("aria-label", "Open " + d.title);
+      b.innerHTML = `<div class="g-frame">${d.featured ? '<span class="g-badge">Featured</span>' : ""}<img src="${esc(d.thumb || d.image)}" alt="" loading="lazy" decoding="async"></div><div class="g-info"><b>${esc(d.title)}</b><span>${esc(d.collection || [d.game, d.format].filter(Boolean).join(", "))}</span></div>`;
+      $(`.g-group[data-grp="${grp(d)}"] .gallery-grid`, root).appendChild(b);
+    });
+    cards = $$(".g-card", root);
   }
   function visibleList() {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean), D = DATA.designs;
-    const ks = D.map((d, k) => k).filter(k => { const d = D[k]; return (game === "All" || d.game === game) && (fmt === "All" || d.format === fmt) && words.every(w => hay(d).includes(w)); });
+    const ks = D.map((d, k) => k).filter(k => { const d = D[k]; return (game === "All" || d.game === game) && (fmt === "All" || d.format === fmt) && (ser === "All" || d.collection === ser) && words.every(w => hay(d).includes(w)); });
     if (sort === "az") ks.sort((a, b) => D[a].title.localeCompare(D[b].title));
     else if (sort === "featured") ks.sort((a, b) => (!!D[b].featured - !!D[a].featured) || a - b);
-    return ks;   // "new" keeps catalog order (newest first, as arranged in admin)
+    return ks;
   }
   function apply() {
     const before = new Map(); cards.forEach(c => { if (!c.hidden) before.set(c, c.getBoundingClientRect()); });
     const ks = visibleList(), set = new Set(ks);
     cards.forEach((c, k) => { c.hidden = !set.has(k); c.classList.remove("enter"); });
-    ks.forEach(k => grid.appendChild(cards[k]));
+    ks.forEach(k => $(`.g-group[data-grp="${grp(DATA.designs[k])}"] .gallery-grid`, root).appendChild(cards[k]));
+    $$(".g-group", root).forEach(g => { const n = $$(".g-card:not([hidden])", g).length; g.hidden = !n; $(".g-group-h span", g).textContent = n + (n === 1 ? " design" : " designs"); });
     let n = 0;
     if (motion() === "full") ks.forEach(k => {
       const c = cards[k], b = before.get(c);
@@ -377,7 +390,7 @@ const Gallery = (() => {
       else { c.style.setProperty("--i", n++); void c.offsetWidth; c.classList.add("enter"); }
     });
     const total = DATA.designs.length;
-    $("#count").textContent = ks.length === total ? `${total} designs` : `Showing ${ks.length} of ${total} designs`;
+    $("#count").textContent = ks.length === total ? `${total} designs` : `Showing ${ks.length} of ${total}`;
     $("#empty").hidden = ks.length > 0;
   }
   function init() {
@@ -386,18 +399,62 @@ const Gallery = (() => {
     let t; $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value.trim(); apply(); }, 120); });
     $("#gameChips").addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (!b) return; game = b.dataset.game; chips(); apply(); });
     $("#fmtChips").addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (!b) return; fmt = b.dataset.fmt; chips(); apply(); });
+    $("#serChips").addEventListener("click", e => { const b = e.target.closest("[data-ser]"); if (!b) return; ser = b.dataset.ser; chips(); apply(); });
     $("#sort").onchange = e => { sort = e.target.value; apply(); };
     $("#surprise").onclick = () => { const ks = visibleList().length ? visibleList() : DATA.designs.map((d, i) => i); const list = ks.map(i => DATA.designs[i]); Viewer.open(list, Math.floor(Math.random() * list.length)); };
-    $("#clearF").onclick = () => { q = ""; $("#q").value = ""; game = fmt = "All"; chips(); apply(); };
-    grid.addEventListener("click", e => { const c = e.target.closest(".g-card"); if (!c) return; const ks = visibleList(); Viewer.open(ks.map(k => DATA.designs[k]), ks.indexOf(+c.dataset.k)); });
-    grid.addEventListener("pointermove", e => {
+    $("#clearF").onclick = () => { q = ""; $("#q").value = ""; game = fmt = ser = "All"; chips(); apply(); };
+    root.addEventListener("click", e => { const c = e.target.closest(".g-card"); if (!c) return; const ks = visibleList(); Viewer.open(ks.map(k => DATA.designs[k]), ks.indexOf(+c.dataset.k)); });
+    root.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse" || motion() === "still") return; const c = e.target.closest(".g-card"); if (!c) return;
       const f = c.querySelector(".g-frame"), r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
       c.classList.add("tilting"); f.style.setProperty("--rx", (-y * 10).toFixed(2) + "deg"); f.style.setProperty("--ry", (x * 12).toFixed(2) + "deg"); f.style.setProperty("--sx", (50 + x * 120) + "%"); f.style.setProperty("--mx", (-x * 7).toFixed(2) + "%"); f.style.setProperty("--my", (-y * 7).toFixed(2) + "%");
     });
-    grid.addEventListener("pointerout", e => { const c = e.target.closest(".g-card"); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove("tilting"); const f = c.querySelector(".g-frame"); f.style.removeProperty("--rx"); f.style.removeProperty("--ry"); });
+    root.addEventListener("pointerout", e => { const c = e.target.closest(".g-card"); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove("tilting"); const f = c.querySelector(".g-frame"); f.style.removeProperty("--rx"); f.style.removeProperty("--ry"); });
   }
   return { init };
+})();
+
+/* =========================================================
+   3D TABLE — glue for assets/showroom.js (loaded on demand)
+   ========================================================= */
+const Showroom = (() => {
+  const stage = $("#srStage"); let api = null, loading = null, mats = [], sleeves = [], mi = 0, si = 0;
+  const webgl = () => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (e) { return false; } };
+  function picks() {
+    $("#srMats").innerHTML = mats.map((d, i) => `<button class="sr-pick" role="radio" aria-checked="${i === mi}" data-m="${i}" aria-label="${esc(d.title)}"><img src="${esc(d.thumb || d.image)}" alt="" loading="lazy"></button>`).join("");
+    $("#srSleeves").innerHTML = sleeves.map((d, i) => `<button class="sr-pick" role="radio" aria-checked="${i === si}" data-s="${i}" aria-label="${esc(d.title)}"><img src="${esc(d.thumb || d.image)}" alt="" loading="lazy"></button>`).join("");
+    names();
+  }
+  function names() {
+    $("#srMatName").textContent = mats[mi] ? mats[mi].title : ""; $("#srSlvName").textContent = sleeves[si] ? sleeves[si].title : "";
+    const o = $("#srOrder"); o.dataset.mat = mats[mi] ? mats[mi].title : ""; o.dataset.sleeve = sleeves[si] ? sleeves[si].title : "";
+    $$("#srMats .sr-pick").forEach((b, i) => b.setAttribute("aria-checked", i === mi)); $$("#srSleeves .sr-pick").forEach((b, i) => b.setAttribute("aria-checked", i === si));
+  }
+  function load() {
+    if (loading) return loading;
+    if (!webgl()) { stage.insertAdjacentHTML("beforeend", `<div class="sr-fallback"><p>Your browser can't show the 3D table.<br>Open any design in the gallery to see it up close.</p></div>`); return (loading = Promise.resolve(null)); }
+    loading = import("./showroom.js").then(m => {
+      api = m.create({ canvas: $("#srCanvas"), stage, motion: motion(), onState: s => { $("#srCount").textContent = `Deck ${s.deck} · Hand ${s.hand}${s.field ? " · Field " + s.field : ""}`; } });
+      return Promise.all([mats[mi] && api.setMat(mats[mi].image), sleeves[si] && api.setSleeve(sleeves[si].image)]).then(() => { $("#srPoster").classList.add("done"); setTimeout(() => $("#srHint").classList.add("gone"), 6000); return api; });
+    }).catch(err => { console.error(err); $("#srLoadText").textContent = "The 3D table couldn't load. Refresh to try again."; $(".sr-spin").hidden = true; return null; });
+    return loading;
+  }
+  function use(d) {
+    if ((d.format || "") === "Sleeves") { const i = sleeves.indexOf(d); if (i >= 0) si = i; } else { const i = mats.indexOf(d); if (i >= 0) mi = i; }
+    names(); load().then(a => a && ((d.format || "") === "Sleeves" ? a.setSleeve(sleeves[si].image) : a.setMat(mats[mi].image)));
+  }
+  function init() {
+    mats = DATA.designs.filter(d => /mat/i.test(d.format || "Playmat")); sleeves = DATA.designs.filter(d => d.format === "Sleeves");
+    if (!mats.length || !sleeves.length) { $("#showroom").hidden = true; return; }
+    const fs = sleeves.findIndex(d => d.featured); si = fs >= 0 ? fs : 0;
+    $("#srPosterImg").src = mats[mi].thumb || mats[mi].image; picks();
+    $("#srMats").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; mi = +b.dataset.m; names(); load().then(a => a && a.setMat(mats[mi].image)); });
+    $("#srSleeves").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; si = +b.dataset.s; names(); load().then(a => a && a.setSleeve(sleeves[si].image)); });
+    $$(".sr-v").forEach(b => b.onclick = () => { $$(".sr-v").forEach(x => x.setAttribute("aria-pressed", x === b)); load().then(a => a && a.view(b.dataset.view)); });
+    $$(".sr-actions [data-act]").forEach(b => b.onclick = () => load().then(a => a && a[b.dataset.act]()));
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => load(), { timeout: 1800 }); } }, { rootMargin: "700px 0px" }); io.observe(stage); } else load();
+  }
+  return { init, use };
 })();
 
 /* =========================================================
@@ -562,14 +619,15 @@ const Story = (() => {
 const nav = $("#nav"), menuBtn = $("#menuBtn"), links = $("#links");
 menuBtn.onclick = () => { const o = links.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", o); };
 links.addEventListener("click", e => { if (e.target.closest("a")) { links.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); } });
-addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > 20), { passive: true });
+let sbRaf = 0; const sb = $("#scrollbar");
+addEventListener("scroll", () => { nav.classList.toggle("solid", scrollY > 20); if (!sbRaf) sbRaf = requestAnimationFrame(() => { sbRaf = 0; const h = document.documentElement.scrollHeight - innerHeight; sb.style.transform = `scaleX(${h > 0 ? (scrollY / h).toFixed(4) : 0})`; }); }, { passive: true });
 if ("IntersectionObserver" in window) {
   const secIO = new IntersectionObserver(es => es.forEach(x => {
     if (!x.isIntersecting) return; const id = x.target.id;
     $$(".links a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
     $$(".tabbar a[data-sec]").forEach(a => a.classList.toggle("active", a.dataset.sec === id));
   }), { rootMargin: "-45% 0px -50% 0px" });
-  ["top", "featured", "designs", "prices", "timeframes", "how", "about", "faq"].forEach(id => { const el = document.getElementById(id); el && secIO.observe(el); });
+  ["top", "featured", "showroom", "designs", "prices", "timeframes", "how", "about", "faq"].forEach(id => { const el = document.getElementById(id); el && secIO.observe(el); });
   const rIO = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); rIO.unobserve(x.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
   $$(".rv").forEach(el => { const sib = [...el.parentElement.children].filter(c => c.classList.contains("rv")); const j = sib.indexOf(el); if (j > 0) el.style.setProperty("--d", Math.min(j, 5) * .07 + "s"); rIO.observe(el); });
 } else $$(".rv").forEach(el => el.classList.add("in"));
