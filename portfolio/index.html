@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Castel V. Noleal | Portfolio</title>
+<meta name="description" content="Castel V. Noleal: web and software developer, mechanical engineering graduate and digital artist. Founder of MEIOCG and developer of instApped and Aster.">
+<link rel="canonical" href="https://castelmei.com/portfolio/">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://castelmei.com/portfolio/">
+<meta property="og:title" content="Castel V. Noleal">
+<meta property="og:description" content="I build apps, engineer machines and make art for the card table.">
+<meta property="og:image" content="https://castelmei.com/portfolio/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0614">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anybody;src:url(assets/anybody.woff2) format('woff2');font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url(assets/instrument-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{
+  --ink:#0a0614;--plum:#170b2e;--line:#3b2560;
+  --text:#f5f0ff;--soft:#bdb0d6;
+  --foil:#a855ff;--neon:#ffc45c;
+  --display:Anybody,'Arial Black',sans-serif;--body:'Instrument Sans',system-ui,sans-serif;
+  --pad:clamp(20px,5vw,72px);--ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--text);font:400 17px/1.6 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--display);line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(34px,6vw,68px);font-weight:800;font-stretch:125%;letter-spacing:-.025em}
+h3{font-weight:750;font-stretch:112%;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--neon);outline-offset:4px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-80px;z-index:30;background:var(--neon);color:var(--ink);padding:12px 16px;font-weight:700}
+.skip:focus{top:12px}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:var(--pad)}
+.sec{padding-block:clamp(72px,11vw,150px)}
+.intro{color:var(--soft);max-width:52ch;margin-top:16px;font-size:clamp(17px,1.6vw,20px)}
+
+.bar{position:fixed;inset:0 0 auto;z-index:20;background:linear-gradient(#0a0614f2 30%,#0a061400)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.bar img{width:104px;height:auto}
+.bar a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;font-size:15px}
+.bar nav{display:flex;gap:clamp(16px,2.4vw,32px)}
+.bar nav a:hover{color:var(--neon)}
+@media(max-width:560px){.bar nav a:not(:last-child):not(:first-child){display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;isolation:isolate;overflow:hidden}
+.shot{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(62vw,calc(100svh*.86));}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink),#0a061400 42%),linear-gradient(0deg,var(--ink),#0a061400 34%)}
+.hero .wrap{width:100%;padding-block:110px clamp(40px,7vh,84px)}
+h1{font-size:clamp(50px,8.1vw,136px);font-weight:900;font-stretch:135%;letter-spacing:-.045em;line-height:.88}
+h1 span{display:block;white-space:nowrap}
+.hero p{font-size:clamp(18px,1.75vw,23px);line-height:1.45;max-width:31em;margin-top:26px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;border:2px solid var(--neon);font-weight:700;font-size:16px;text-decoration:none;background:none;color:var(--neon);cursor:pointer;font-family:var(--body);transition:background .2s,color .2s}
+.btn.on,.btn:hover{background:var(--neon);color:var(--ink)}
+@media(max-width:820px){
+  .hero{display:block;min-height:0}
+  .shot{position:relative;width:100%;height:auto;aspect-ratio:3/3.7}
+  .shot::after{background:linear-gradient(0deg,var(--ink) 2%,#0a061400 38%)}
+  .hero .wrap{padding-block:0 0;margin-top:-23vw;position:relative}
+  h1{font-size:14vw}
+  #work .hand{width:calc(100% - 60px)}
+  #work{overflow-x:clip}
+}
+
+/* hand of cards */
+.table{margin-top:clamp(36px,5vw,64px);display:grid;gap:60px;align-items:center}
+.hand{--w:clamp(132px,34vw,216px);position:relative;height:calc(var(--w)*1.46 + 74px);max-width:640px;width:100%;margin-inline:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card{position:absolute;bottom:0;left:calc((100% - var(--w))/4*var(--i));width:var(--w);aspect-ratio:59/86;border:0;border-radius:10px;padding:0;cursor:pointer;color:#fff;text-align:left;overflow:hidden;font-family:var(--display);background:var(--c);
+  transform-origin:50% 130%;transform:translateY(calc(var(--a)*var(--a)*5px)) rotate(calc(var(--a)*5.5deg));transition:transform .45s var(--ease),box-shadow .3s;box-shadow:-6px 6px 22px #05020ccc,inset 0 0 0 1px #ffffff3d}
+.card::before{content:"";position:absolute;inset:0;background:url(assets/foil.webp) center/cover;mix-blend-mode:overlay;filter:grayscale(1) brightness(1.9);opacity:.8}
+.card>*{position:relative}
+.card .mark{position:absolute;top:9px;left:9px;width:32px;height:32px;object-fit:contain}
+.card .big{position:absolute;inset:23% 12% auto;width:76%;aspect-ratio:1;object-fit:contain;pointer-events:none}
+.card .word{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:calc(var(--w)*.36);font-weight:900;font-stretch:130%;letter-spacing:-.05em}
+.card .mark.word2{font-size:16px;font-weight:900;font-stretch:115%;line-height:32px;text-align:center}
+.card b{position:absolute;left:0;right:0;bottom:0;padding:26px 11px 10px;font-size:calc(var(--w)*.098);font-weight:800;font-stretch:108%;line-height:1.1;background:linear-gradient(0deg,#0a0614e0,#0a061400)}
+.card:hover{transform:translateY(calc(var(--a)*var(--a)*5px - 14px)) rotate(calc(var(--a)*5.5deg))}
+.card[aria-selected=true]{z-index:5;transform:translateY(-34px) rotate(0) scale(1.05);box-shadow:0 0 0 3px var(--neon),0 0 34px #ff9a3c80,0 24px 40px #05020c}
+.panels{display:grid}
+.panel{grid-area:1/1;transition:opacity .25s}
+.js .panel{opacity:0;visibility:hidden}
+.js .panel.on{opacity:1;visibility:visible}
+html:not(.js) .panel{grid-area:auto;margin-bottom:36px}
+html:not(.js) .hand{display:none}
+.panel h3{font-size:clamp(28px,3.6vw,46px)}
+.role{color:var(--neon);font-weight:600;margin-top:10px}
+.panel p+p{margin-top:12px;max-width:50ch}
+.lnk{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:16px}
+.lnk a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-decoration-color:var(--neon);text-decoration-thickness:2px;text-underline-offset:6px}
+.lnk a:hover{color:var(--neon)}
+@media(min-width:960px){.table{grid-template-columns:1.1fr 1fr;gap:112px}.hand{--w:200px}}
+
+/* solar study */
+.solar{background:var(--plum)}
+.solar .wrap{display:grid;gap:40px;align-items:center}
+.solar h2{font-size:clamp(32px,4.6vw,56px)}
+.solar .body{color:var(--soft);margin-top:18px;max-width:54ch}
+.solar .body strong{color:var(--text)}
+@media(min-width:960px){.solar .wrap{grid-template-columns:1fr 1.25fr;gap:72px}}
+.scene{width:100%;height:auto;border-radius:20px;background:#24104a;touch-action:pan-y;transition:background .6s}
+.scene .sky{fill:#2c1459;transition:fill .6s}
+.storm .scene .sky{fill:#150c26}
+.sun{cursor:grab;transition:opacity .5s}
+.storm .sun{opacity:.12}
+.ray{stroke:var(--neon);stroke-width:1.5;stroke-dasharray:3 7;opacity:.7;transition:opacity .4s}
+.storm .ray{opacity:0}
+.head{transition:transform .35s var(--ease)}
+.lift{transition:transform .8s var(--ease) .1s}
+.wing{transition:transform .7s var(--ease)}
+.storm .wing.l{transform:rotate(172deg)}
+.storm .wing.r{transform:rotate(-172deg)}
+.storm .lift{transform:translateY(150px);transition-delay:.55s}
+.lid{transition:transform .5s var(--ease)}
+.lid.l{transform:rotate(-112deg)}.lid.r{transform:rotate(112deg)}
+.storm .lid{transform:none;transition-delay:1.25s}
+.rain{opacity:0;stroke:#a99bdc;stroke-width:1.6;stroke-linecap:round;transition:opacity .6s}
+.storm .rain{opacity:.75}
+.storm .rain g{animation:fall .55s linear infinite}
+@keyframes fall{to{transform:translate(-40px,100px)}}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:18px}
+.ctl label{flex:1 1 200px;font-weight:600;font-size:15px}
+input[type=range]{display:block;width:100%;height:32px;accent-color:var(--neon);cursor:pointer}
+input:disabled{opacity:.35}
+.cap{font-size:14px;color:var(--soft);margin-top:12px}
+
+/* skills */
+.skills{margin-top:48px;display:grid;gap:44px clamp(32px,6vw,96px)}
+@media(min-width:760px){.skills{grid-template-columns:1fr 1fr}}
+.skills h3{font-size:24px;color:var(--foil);filter:brightness(1.2)}
+.skills li{font-size:clamp(20px,2.1vw,26px);line-height:1.3;padding:13px 0;border-bottom:1px solid var(--line)}
+
+/* record */
+.record{display:grid;gap:56px;margin-top:52px}
+@media(min-width:960px){.record{grid-template-columns:1.35fr 1fr;gap:88px}}
+.years li{display:grid;grid-template-columns:minmax(108px,.32fr) 1fr;gap:8px 20px;padding:20px 0;border-top:1px solid var(--line)}
+.years time{white-space:nowrap;font:800 clamp(20px,2.4vw,30px)/1.25 var(--display);font-stretch:100%;letter-spacing:-.02em;color:var(--neon)}
+.years strong,.more strong{display:block;font-size:19px;line-height:1.35;font-weight:650}
+.years span,.more span{color:var(--soft);display:block;margin-top:3px}
+.more h3{font-size:24px}
+.more li{padding:16px 0;border-top:1px solid var(--line)}
+.more ul{margin-top:18px}
+
+.end{position:relative;isolation:isolate;overflow:hidden;background:var(--plum)}
+.end::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0614f5,#0a061499),url(assets/foil.webp) center/cover}
+.mail{display:inline-block;font:800 clamp(20px,5vw,60px)/1.15 var(--display);font-stretch:112%;letter-spacing:-.03em;margin-top:30px;text-decoration-color:var(--neon);text-decoration-thickness:3px;text-underline-offset:.2em}
+.mail:hover{color:var(--neon)}
+footer{padding-block:28px;color:var(--soft);font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+<header class="bar"><div class="wrap">
+  <a href="../" aria-label="CastelMei home"><img src="../img/brand/castelmei-logo-sm.png" alt="CastelMei" width="120" height="28"></a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#research">Research</a><a href="#skills">Skills</a><a href="#awards">Awards</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<main>
+<section class="hero">
+  <div class="shot"><img src="assets/castel.webp" srcset="assets/castel-s.webp 720w,assets/castel.webp 1086w" sizes="(max-width:820px) 100vw, 62vw" width="1086" height="1448" fetchpriority="high" alt="Castel Noleal in a black blazer and denim shirt, in front of violet foil and a round neon sign"></div>
+  <div class="wrap">
+    <h1><span>Castel V.</span><span>Noleal</span></h1>
+    <p>I build apps, engineer machines and make art for the card table. Mechanical engineering graduate, web and software developer, digital artist.</p>
+    <div class="go"><a class="btn on" href="#work">See my work</a><a class="btn" href="#contact">Contact me</a></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="work">
+  <h2>Pick a card</h2>
+  <p class="intro">Five things I founded or build. Tap a card, or slide across the hand.</p>
+  <div class="table">
+    <div class="hand" id="hand" role="tablist" aria-label="Projects">
+      <button class="card" role="tab" id="t0" aria-controls="p0" style="--i:0;--a:-2;--c:#1d3fae"><img class="mark" src="../img/partners/meiocg.png" alt=""><img class="big" src="../img/partners/meiocg.png" alt=""><b>MEIOCG</b></button>
+      <button class="card" role="tab" id="t1" aria-controls="p1" style="--i:1;--a:-1;--c:#8a5310"><img class="mark" src="../img/partners/instapped.png" alt=""><img class="big" src="../img/partners/instapped.png" alt=""><b>instApped</b></button>
+      <button class="card" role="tab" id="t2" aria-controls="p2" style="--i:2;--a:0;--c:#a8324f"><img class="mark" src="../img/partners/aster.png" alt=""><img class="big" src="../img/partners/aster.png" alt=""><b>Aster</b></button>
+      <button class="card" role="tab" id="t3" aria-controls="p3" style="--i:3;--a:1;--c:#5a22b8"><span class="mark word2" aria-hidden="true">CM</span><img class="big" src="../img/brand/castelmei-logo.png" alt=""><b>CastelMei</b></button>
+      <button class="card" role="tab" id="t4" aria-controls="p4" style="--i:4;--a:2;--c:#0f6b66"><span class="mark word2" aria-hidden="true">CL</span><span class="word" aria-hidden="true">CL</span><b>CL Marketing Solutions</b></button>
+    </div>
+    <div class="panels">
+      <article class="panel" role="tabpanel" id="p0" aria-labelledby="t0"><h3>MEIOCG</h3><p class="role">Developer and founder</p><p>Meta Insider OCG covers the Yu-Gi-Oh! OCG scene in the Philippines: news, metagame reports, price checks and a national ranking system for community tournaments.</p><p>I also built KodeX, its card and rulings app.</p><div class="lnk"><a href="https://meiocg.org">Visit meiocg.org</a><a href="https://kodex.meiocg.org">Open KodeX</a></div></article>
+      <article class="panel" role="tabpanel" id="p1" aria-labelledby="t1"><h3>instApped</h3><p class="role">Developer, instApped and the instApped web and app tool</p><p>It turns a website into an Android app, with your own name and icon. There is no code to write and nothing to install.</p><p>The tool runs in the browser: give it a link or upload your files, then test the app on your phone.</p><div class="lnk"><a href="https://instapped.com">Visit instapped.com</a><a href="https://create.instapped.com">Open the app tool</a></div></article>
+      <article class="panel" role="tabpanel" id="p2" aria-labelledby="t2"><h3>Aster</h3><p class="role">Developer</p><p>An artificial intelligence chat system for Android.</p><p>I think of it as a personal diary: a place for your thoughts, emotions and imagination, with a fox as the lead character.</p></article>
+      <article class="panel" role="tabpanel" id="p3" aria-labelledby="t3"><h3>CastelMei</h3><p class="role">Formerly Pixelate Services</p><p>My studio for custom card game accessories. I design and produce playmats, sleeves and more for players, shops and tournaments.</p><p>CastelMei makes the official prizes for MEIOCG’s national ranking system.</p><div class="lnk"><a href="../#designs">See the gallery</a><a href="https://www.deviantart.com/castelmei">Art on DeviantArt</a></div></article>
+      <article class="panel" role="tabpanel" id="p4" aria-labelledby="t4"><h3>CL Marketing Solutions</h3><p class="role">Co-founder</p><p>A marketing business I co-founded.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec solar" id="research"><div class="wrap">
+  <div>
+    <h2>A solar panel that hides from typhoons</h2>
+    <p class="body"><strong>Typhoon Resilient Self-Storing Phototropic Solar Panel System (TRESS-PSPS).</strong> I was head researcher. The panel turns to follow the sun, and stores itself when a typhoon comes.</p>
+    <p class="body">It won the 2021 National Competition for Environmental Research.</p>
+  </div>
+  <div id="demo">
+    <svg class="scene" id="scene" viewBox="0 0 600 380" role="img" aria-label="Illustration of a solar panel that turns toward the sun and folds into a box during a storm">
+      <defs><clipPath id="above"><rect width="600" height="300"/></clipPath></defs>
+      <rect class="sky" width="600" height="300"/>
+      <line class="ray" id="ray" x1="300" y1="165"/>
+      <g class="sun" id="sun"><circle r="44" fill="transparent"/><circle r="25" fill="none" stroke="#ff7a3c" stroke-opacity=".35" stroke-width="13"/><circle r="25" fill="none" stroke="#ffc45c" stroke-width="5"/></g>
+      <g clip-path="url(#above)"><g class="lift">
+        <rect x="294" y="165" width="12" height="175" fill="#8d7bb8"/>
+        <g transform="translate(300 165)"><g class="head" id="head">
+          <rect x="-42" y="-6" width="84" height="10" rx="2" fill="#6f7dff"/><rect x="-42" y="-6" width="84" height="3" fill="#cfd6ff"/>
+          <g transform="translate(-43 -1)"><g class="wing l"><rect x="-78" y="-5" width="77" height="10" rx="2" fill="#6f7dff"/><rect x="-78" y="-5" width="77" height="3" fill="#cfd6ff"/></g></g>
+          <g transform="translate(43 -1)"><g class="wing r"><rect x="1" y="-5" width="77" height="10" rx="2" fill="#6f7dff"/><rect x="1" y="-5" width="77" height="3" fill="#cfd6ff"/></g></g>
+          <circle r="8" cy="4" fill="#f5f0ff"/>
+        </g></g>
+      </g></g>
+      <rect y="300" width="600" height="80" fill="#0a0614"/>
+      <path d="M236 300v52h128v-52" fill="#1d1038" stroke="#bdb0d6" stroke-width="3"/>
+      <g transform="translate(236 300)"><rect class="lid l" y="-3" width="64" height="6" rx="2" fill="#f5f0ff"/></g>
+      <g transform="translate(364 300)"><rect class="lid r" x="-64" y="-3" width="64" height="6" rx="2" fill="#f5f0ff"/></g>
+      <g class="rain" clip-path="url(#above)"><g id="drops"></g></g>
+    </svg>
+    <div class="ctl"><label>Move the sun<input type="range" id="pos" min="12" max="168" value="52" aria-valuetext="Morning"></label><button class="btn" id="storm" aria-pressed="false">Send a typhoon</button></div>
+    <p class="cap">A simplified picture of the idea, not a technical drawing.</p>
+  </div>
+</div></section>
+
+<section class="sec wrap" id="skills">
+  <h2>What I can do</h2>
+  <div class="skills">
+    <div><h3>Software</h3><ul><li>Web development</li><li>Software design and development</li></ul></div>
+    <div><h3>Engineering</h3><ul><li>3D modelling (CAD) and manufacturing</li><li>Certified Safety Officer 2</li></ul></div>
+    <div><h3>Art</h3><ul><li>Digital art</li></ul></div>
+    <div><h3>Hardware</h3><ul><li>Basic computer hardware and servicing</li><li>Basic mobile hardware and servicing</li></ul></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="awards" style="padding-top:0">
+  <h2>Education and awards</h2>
+  <div class="record">
+    <ol class="years">
+      <li><time>2025</time><div><strong>Bachelor of Science in Mechanical Engineering</strong><span>Batch 2025</span></div></li>
+      <li><time>2021</time><div><strong>Winner, National Competition for Environmental Research</strong><span>For TRESS-PSPS</span></div></li>
+      <li><time>2018</time><div><strong>DOST Scholar</strong><span>Department of Science and Technology</span></div></li>
+      <li><time>2017</time><div><strong>Top 3, TESDA Regional Skills Competition</strong><span>Web development and programming, Albay</span></div></li>
+      <li><time>2015</time><div><strong>Researcher of the Year</strong><span>Third year, junior high school</span></div></li>
+      <li><time>2012–16</time><div><strong>Science quizzer</strong></div></li>
+    </ol>
+    <div class="more"><h3>Speaking and writing</h3><ul>
+      <li><strong>Top 2 news anchor, broadcasting</strong><span>Filipino category, and the division’s school representative in junior high school</span></li>
+      <li><strong>Consistent Top 1, English declamation and reading</strong><span>Junior high school representative</span></li>
+      <li><strong>News anchor, Ang Sinag</strong><span>Former member of the official publication of Marcial O. Rañola Memorial School</span></li>
+      <li><strong>GCT English Language Certification</strong></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="sec end" id="contact"><div class="wrap">
+  <h2>Have something to build?</h2>
+  <p class="intro">An app, a website, a 3D model or a playmat. Tell me what you have in mind.</p>
+  <a class="mail" href="mailto:castelmei@gmail.com">castelmei@gmail.com</a>
+  <div class="lnk"><a href="https://github.com/castelnoleal">GitHub</a><a href="https://www.deviantart.com/castelmei">DeviantArt</a><a href="https://www.facebook.com/PixelateOfficial">Facebook</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">© 2026 Castel V. Noleal</div></footer>
+
+<script>
+(function(){
+  var hand=document.getElementById('hand'),cards=[].slice.call(hand.children),panels=cards.map(function(c){return document.getElementById(c.getAttribute('aria-controls'))}),cur=-1;
+  function pick(n,focus){
+    if(n===cur)return;cur=n;
+    cards.forEach(function(c,i){c.setAttribute('aria-selected',i===n);c.tabIndex=i===n?0:-1;panels[i].classList.toggle('on',i===n)});
+    if(focus)cards[n].focus();
+  }
+  cards.forEach(function(c,i){c.addEventListener('click',function(){pick(i)})});
+  hand.addEventListener('keydown',function(e){
+    var k={ArrowRight:cur+1,ArrowLeft:cur-1,Home:0,End:cards.length-1}[e.key];
+    if(k===undefined)return;e.preventDefault();pick((k+cards.length)%cards.length,true);
+  });
+  var x0=null,n0=0;
+  hand.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;n0=cur},{passive:true});
+  hand.addEventListener('touchmove',function(e){
+    if(x0===null)return;
+    var step=hand.clientWidth/cards.length,d=Math.round((e.touches[0].clientX-x0)/step);
+    pick(Math.max(0,Math.min(cards.length-1,n0+d)));
+  },{passive:true});
+  pick(0);
+
+  var demo=document.getElementById('demo'),scene=document.getElementById('scene'),sun=document.getElementById('sun'),ray=document.getElementById('ray'),head=document.getElementById('head'),pos=document.getElementById('pos'),btn=document.getElementById('storm'),drops='';
+  for(var i=0;i<90;i++){var x=(i*73)%700,y=(i*137)%460-120;drops+='<path d="M'+x+' '+y+'l-8 20M'+(x+40)+' '+(y-100)+'l-8 20"/>'}
+  document.getElementById('drops').innerHTML=drops;
+  function draw(){
+    var storm=demo.classList.contains('storm'),v=+pos.value,a=v*Math.PI/180,x=300-240*Math.cos(a),y=235-180*Math.sin(a);
+    sun.setAttribute('transform','translate('+x+' '+y+')');
+    ray.setAttribute('x2',x);ray.setAttribute('y2',y);
+    var t=Math.atan2(x-300,165-y)*180/Math.PI;
+    head.style.transform='rotate('+(storm?0:Math.max(-62,Math.min(62,t)))+'deg)';
+    pos.setAttribute('aria-valuetext',v<70?'Morning':v>110?'Afternoon':'Noon');
+  }
+  pos.addEventListener('input',draw);
+  var drag=false;
+  function move(e){
+    if(!drag)return;var r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600;
+    pos.value=Math.acos(Math.max(-1,Math.min(1,(300-x)/240)))*180/Math.PI;draw();
+  }
+  scene.addEventListener('pointerdown',function(e){if(pos.disabled)return;drag=true;scene.setPointerCapture(e.pointerId);move(e)});
+  scene.addEventListener('pointermove',move);
+  ['pointerup','pointercancel'].forEach(function(n){scene.addEventListener(n,function(){drag=false})});
+  btn.addEventListener('click',function(){
+    var s=demo.classList.toggle('storm');btn.setAttribute('aria-pressed',s);btn.textContent=s?'Clear the sky':'Send a typhoon';pos.disabled=s;draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
