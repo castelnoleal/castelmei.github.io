@@ -4,38 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Castel V. Noleal | Portfolio</title>
-<meta name="description" content="Castel V. Noleal: developer, mechanical engineering graduate, digital artist, founder of MEIOCG and Team Lead Workforce Specialist. Explore his workbench.">
+<meta name="description" content="Castel V. Noleal: developer, mechanical engineering graduate, digital artist, founder of MEIOCG and Team Lead Workforce Specialist. Step into his room, or just read.">
 <link rel="canonical" href="https://castelmei.com/portfolio/">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://castelmei.com/portfolio/">
 <meta property="og:title" content="Castel V. Noleal">
-<meta property="og:description" content="A desk full of things I learned to do. Drag it, tap it, play with it.">
+<meta property="og:description" content="Come inside. I was just learning something new.">
 <meta property="og:image" content="https://castelmei.com/portfolio/assets/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f0a1a">
-<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="desk.css">
+<meta name="theme-color" content="#14201b">
+<link rel="preload" href="assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="room.css">
 <noscript><meta http-equiv="refresh" content="0;url=plain/"></noscript>
 </head>
 <body>
-<h1 class="sr">Castel V. Noleal, portfolio</h1>
-<p class="sr">An interactive desk. Use the list of things button to open each item with a keyboard, or read the plain version.</p>
 <canvas id="c" aria-hidden="true"></canvas>
-<div id="load"><p>Setting up the desk</p><a href="plain/">Read the plain version</a></div>
-
 <header id="top">
   <a class="logo" href="../" aria-label="CastelMei home"><img src="../img/brand/castelmei-logo-sm.png" alt="CastelMei" width="104" height="24"></a>
-  <div class="tools">
-    <button id="listBtn" aria-expanded="false" aria-controls="list"><span id="count">0 of 19 found</span></button>
-    <button id="homeBtn" aria-label="Back to the middle of the desk"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
-  </div>
+  <nav class="mode" aria-label="How to view this portfolio"><a href="./" aria-current="page">Room</a><a href="plain/">Just read</a></nav>
 </header>
-<nav id="list" hidden aria-label="Things on the desk"><ul id="items"></ul><a href="plain/">Read the plain version</a></nav>
+<main id="intro">
+  <h1>Castel V. Noleal</h1>
+  <p>I was just learning something new. Stay a while, or just read.</p>
+  <div class="row"><button class="b f" id="go" disabled>Warming up</button><a class="b" href="plain/">Just read</a></div>
+</main>
+<button id="listBtn" aria-expanded="false" aria-controls="list">What’s in here</button>
+<nav id="list" hidden aria-label="Things in the room"><ul id="items"></ul></nav>
 <p id="hint" role="status"></p>
+<div id="tip" hidden aria-hidden="true"></div>
 <section id="sheet" role="dialog" aria-labelledby="sheetT" hidden tabindex="-1">
   <button id="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="body"></div>
 </section>
-<script type="module" src="desk.js"></script>
+<script type="module" src="room.js"></script>
 </body>
 </html>
