@@ -1,8 +1,9 @@
-import bpy,numpy as np,json,struct
-bpy.ops.wm.open_mainfile(filepath='room.blend')
-W=json.load(open('pivots.json'));meta=[];blob=b''
+import bpy,sys,numpy as np,json,struct
+CH=len(sys.argv)>1
+bpy.ops.wm.open_mainfile(filepath='char.blend' if CH else 'room.blend')
+W=json.load(open('cpivots.json' if CH else 'pivots.json'));meta=[];blob=b''
 for o in bpy.data.objects:
-    if o.type!='MESH':continue
+    if o.type!='MESH' or (not CH and o['g']=='fox'):continue
     me=o.data;me.calc_loop_triangles();n=len(me.loops);vi=np.empty(n,np.int32);me.loops.foreach_get('vertex_index',vi)
     co=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',co);co=co.reshape(-1,3)[vi]
     no=np.empty(n*3,np.float32);me.corner_normals.foreach_get('vector',no);no=no.reshape(-1,3)
@@ -27,5 +28,5 @@ for o in bpy.data.objects:
       p=put(uq[:,:6].copy()),u=put(uq[:,6:10].copy()),l=put(uq[:,10:14].copy()),nr=put(uq[:,14:17].copy()),x=put(idx.astype(it)))
     if col is not None:d['c']=put(uq[:,17:20].copy())
     meta.append(d)
-gs=json.load(open('gears.json'));piv={w[0]:[round(w[1][0],5),round(w[1][2],5),round(-w[1][1],5)] for w in W}
-open('room.bin','wb').write(blob);json.dump(dict(m=meta,p=piv,gears=gs),open('room.json','w'),separators=(',',':'));print(len(blob),len(meta),sum(d['i'] for d in meta)//3)
+gs=None if CH else json.load(open('gears.json'));piv={w[0]:[round(w[1][0],5),round(w[1][2],5),round(-w[1][1],5)] for w in W}
+open('char.bin' if CH else 'room.bin','wb').write(blob);json.dump(dict(m=meta,p=piv,gears=gs),open('char.json' if CH else 'room.json','w'),separators=(',',':'));print(len(blob),len(meta),sum(d['i'] for d in meta)//3)

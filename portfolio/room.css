@@ -77,3 +77,4 @@ h2{font:600 clamp(28px,7vw,37px)/1.05 var(--display);font-variation-settings:"SO
 .opts .r{background:var(--neon);color:var(--ink)}.opts .w{opacity:.45;text-decoration:line-through}
 .time{height:6px;border-radius:3px;background:var(--neon);margin-top:14px;transform-origin:left}
 @media(prefers-reduced-motion:reduce){#sheet{animation:none}*{transition:none!important}}
+#body .links{list-style:none;margin-top:10px}.links a{display:flex;align-items:center;min-height:44px;font-weight:650;width:max-content;max-width:100%}
