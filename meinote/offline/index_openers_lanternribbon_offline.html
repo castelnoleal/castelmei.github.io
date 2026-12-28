@@ -289,6 +289,7 @@ body{font-family:"Nunito","Quicksand","Segoe UI Rounded","Segoe UI",system-ui,sa
       o.animate(steps,{duration:dur,easing:"linear",fill:"forwards"});
       if(k.spin) i.animate([{transform:"rotate(0) scale(1)"},{transform:"rotate("+(k.spin*(Math.random()<.5?-1:1))+"deg) scale("+(k.mode==="fall"?.8:1)+")"}],{duration:dur,easing:"linear",fill:"forwards"});
       if(k.wobble) i.animate([{transform:"rotate(-12deg)"},{transform:"rotate(12deg)"}],{duration:rnd(900,1600),direction:"alternate",iterations:Infinity,easing:"ease-in-out"});
+      if(k.flap) i.animate([{transform:"scaleX(1)"},{transform:"scaleX(.25)"}],{duration:rnd(160,260),direction:"alternate",iterations:Infinity,easing:"ease-in-out"});
       if(k.flicker) i.animate([{opacity:.75},{opacity:1}],{duration:rnd(500,1100),direction:"alternate",iterations:Infinity});
       setTimeout(function(){ o.remove(); },dur+200);
     }

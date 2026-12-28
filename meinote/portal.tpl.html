@@ -226,7 +226,7 @@ input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
       </div>
 
       <div>
-        <div class="rowbtns"><button class="btn" id="apAccounts">Accounts &amp; access</button><button class="btn sec" id="apChatLog">Message log</button><button class="btn sec" id="apFeedback">Feedback <span id="apFbCount" style="color:var(--muted);font-weight:500"></span></button><button class="btn sec" id="apBg">Backgrounds</button></div>
+        <div class="rowbtns"><button class="btn" id="apAccounts">Accounts &amp; access</button><button class="btn sec" id="apChatLog">Message log</button><button class="btn sec" id="apFeedback">Feedback <span id="apFbCount" style="color:var(--muted);font-weight:500"></span></button><button class="btn sec" id="apBg">Backgrounds</button><button class="btn sec" id="apGreet">Greetings</button></div>
         <div class="rowbtns"><button class="btn sec" id="apMei" hidden>← Back to MeiNote</button><button class="btn sec" id="apLogout">Log out</button></div>
         <details class="settings">
           <summary>Settings</summary>
@@ -270,6 +270,42 @@ input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
     </div></div>
   </div>
 
+  <div class="card adm admwide" id="screen-greet" hidden>
+    <div class="top"><h1><b>Mei</b>Note · Greetings</h1><p>Customize the greeting agents see when they open MeiNote — for everyone or for specific EIDs</p></div>
+    <div class="body"><div class="adm-grid">
+      <div>
+        <label for="grTarget">Who is this greeting for?</label>
+        <select id="grTarget"></select>
+        <div class="rowbtns" style="margin-top:6px"><input id="grNewEid" placeholder="Add an EID…" inputmode="numeric" style="flex:1"><button type="button" class="btn sec mini" id="grAddEid">Add EID</button></div>
+        <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="grOn" style="width:18px;height:18px"> Use this greeting</label>
+        <label for="grTitle">Title</label>
+        <input id="grTitle" placeholder="{part}, {name}!">
+        <label for="grBody">Message</label>
+        <textarea id="grBody" rows="4" placeholder="Welcome back — have a productive shift."></textarea>
+        <div class="hint">You can use: <b>{name}</b> (nickname or EID) · <b>{nick}</b> · <b>{eid}</b> · <b>{part}</b> (Good morning/afternoon/evening) · <b>{day}</b> (Monday…) · <b>{date}</b> · <b>{schedule}</b> · <b>{start}</b> · <b>{end}</b></div>
+        <div class="adm-grid" style="grid-template-columns:1fr 1fr;gap:10px">
+          <div><label for="grEmoji">Icon</label><input id="grEmoji" maxlength="4" placeholder="👋"></div>
+          <div><label for="grColor">Color</label><input id="grColor" type="color" value="#15803d" style="height:40px;padding:2px"></div>
+          <div><label for="grStyle">Style</label><select id="grStyle"><option value="toast">Small pop-up (corner)</option><option value="banner">Banner across the top</option><option value="card">Big card in the middle</option></select></div>
+          <div><label for="grDur">Stays on screen</label><select id="grDur"><option value="6">6 seconds</option><option value="9">9 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="0">Until closed</option></select></div>
+        </div>
+        <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="grOnce" style="width:18px;height:18px"> Show only once a day</label>
+        <label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="grFx" style="width:18px;height:18px"> Add confetti 🎉</label>
+        <div class="adm-grid" style="grid-template-columns:1fr 1fr;gap:10px" id="grDates">
+          <div><label for="grFrom">Show from (optional)</label><input id="grFrom" type="date"></div>
+          <div><label for="grUntil">Until (optional)</label><input id="grUntil" type="date"></div>
+        </div>
+        <div class="hint" id="grDatesHint">Leave the dates empty to always show it. Handy for birthdays or welcome weeks.</div>
+        <div class="rowbtns" style="margin-top:12px"><button type="button" class="btn" id="grSave">Save greetings</button><button type="button" class="btn sec" id="grPreview">Preview</button><button type="button" class="btn sec" id="grDel" hidden>Remove this EID's greeting</button><button type="button" class="btn sec" id="grBack">← Back</button></div>
+        <div class="msg" id="grMsg"></div>
+      </div>
+      <div>
+        <label>Custom greetings</label>
+        <div id="grList" class="hint" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="hint" style="margin-top:12px">An agent with their own greeting sees that one (within its dates). Everyone else sees the default greeting. Changes reach agents the next time they open MeiNote.</div>
+      </div>
+    </div></div>
+  </div>
   <div class="card adm admwide" id="screen-bg" hidden>
     <div class="top"><h1><b>Mei</b>Note · Backgrounds</h1><p>Put a soft, see-through picture over any MeiNote design</p></div>
     <div class="body"><div class="adm-grid">
@@ -470,7 +506,7 @@ function b64enc(str){var u=new TextEncoder().encode(str),s="";for(var i=0;i<u.le
 function b64dec(b){var s=atob((b||"").replace(/\s+/g,"")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder("utf-8").decode(u);}
 
 /* ---------- screens ---------- */
-var SCREENS=["screen-auth","screen-adminpanel","screen-accounts","screen-bg"];
+var SCREENS=["screen-auth","screen-adminpanel","screen-accounts","screen-bg","screen-greet"];
 function show(id){ SCREENS.forEach(function(s){ $(s).hidden=s!==id; }); $("wrap").hidden=false; $("screen-mei").hidden=true; }
 
 /* ---------- announcement notifications ---------- */
@@ -743,14 +779,53 @@ async function enterMei(user){
   lastUpdCheck=Date.now();
   reconcile();                              // apply any access/version change right away
 }
-function greetUser(user){
-  var h=new Date().getHours(), part=h<12?"Good morning":(h<18?"Good afternoon":"Good evening");
-  var name=(user.nick&&user.nick.trim())||user.eid;
-  var t=document.createElement("div"); t.className="toast"; t.style.borderLeftColor="#15803d";
-  var b=document.createElement("b"); b.style.color="#15803d"; b.textContent=part+", "+name; t.appendChild(b);
-  t.appendChild(document.createTextNode("Welcome back — have a productive shift."));
-  $("toasts").appendChild(t); setTimeout(function(){ if(t.parentNode)t.remove(); }, 9000);
+var GREET_DEFAULT={on:true,title:"{part}, {name}",body:"Welcome back — have a productive shift.",emoji:"",color:"#15803d",style:"toast",dur:9,once:false,fx:false};
+async function loadGreetings(fresh){
+  var j=null;
+  if(fresh && ghAuth()){ try{ var g=await fetch(REPO_API+"greetings.json?ref="+encodeURIComponent(CFG.announceBranch||"main"),{headers:ghAuth(),cache:"no-store"}); if(g.ok){ var x=await g.json(); j=JSON.parse(b64dec(x.content)); } }catch(e){} }
+  if(!j){ try{ var r=await tfetch(REPO_RAW+"greetings.json?_="+Date.now(),{cache:"no-store"},6000); if(r.ok) j=await r.json(); }catch(e){} }
+  if(!j){ j=jget("meinote.portal.greetconf",null); } else jset("meinote.portal.greetconf",j);
+  return (j&&typeof j==="object")?{"default":j["default"]||null,users:j.users||{}}:{"default":null,users:{}};
 }
+function greetFill(tpl,user){
+  var d=new Date(), h=d.getHours(), si=SCHEDINFO[schedOf(user)]||{};
+  var map={name:(user.nick&&user.nick.trim())||user.eid, nick:user.nick||"", eid:user.eid, part:h<12?"Good morning":(h<18?"Good afternoon":"Good evening"),
+    day:d.toLocaleDateString(undefined,{weekday:"long"}), date:d.toLocaleDateString(undefined,{month:"long",day:"numeric"}), schedule:si.name||"", start:si.start||"", end:si.end||""};
+  return String(tpl||"").replace(/\{(\w+)\}/g,function(m,k){ return k in map?map[k]:m; });
+}
+function greetActive(g){ if(!g||g.on===false) return false; var t=new Date().toISOString().slice(0,10); if(g.from&&t<g.from) return false; if(g.until&&t>g.until) return false; return true; }
+async function greetUser(user){
+  var conf=null; try{ conf=await loadGreetings(false); }catch(e){}
+  var mine=conf&&conf.users[String(user.eid).toLowerCase()], g=greetActive(mine)?mine:(conf&&conf["default"]&&conf["default"].on!==false?conf["default"]:(conf&&conf["default"]&&conf["default"].on===false?null:GREET_DEFAULT));
+  if(!g) return;
+  g=Object.assign({},GREET_DEFAULT,g);
+  if(g.once){ var key="meinote.portal.greeted."+String(user.eid).toLowerCase()+"."+(mine===g?"u":"d")+"."+new Date().toISOString().slice(0,10); if(lsraw(key)) return; try{ localStorage.setItem(key,"1"); }catch(e){} }
+  showGreeting(g,user);
+}
+function showGreeting(g,user){
+  var title=greetFill(g.title,user), body=greetFill(g.body,user), col=g.color||"#15803d", dur=+g.dur;
+  var t=document.createElement("div"), close=function(){ if(t.parentNode) t.remove(); };
+  var x='<button type="button" aria-label="Close" style="position:absolute;top:6px;right:10px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit;opacity:.6">&times;</button>';
+  if(g.style==="card"){
+    t.style.cssText="position:fixed;inset:0;z-index:2147483100;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px";
+    t.innerHTML='<div style="position:relative;background:#fff;max-width:440px;width:100%;border-radius:22px;padding:28px 26px 22px;text-align:center;box-shadow:0 30px 80px rgba(2,6,23,.4);border-top:8px solid '+esc(col)+';animation:grPop .35s ease-out">'+x+
+      (g.emoji?'<div style="font-size:52px;line-height:1">'+esc(g.emoji)+'</div>':'')+'<div style="font:900 24px Inter,sans-serif;color:'+esc(col)+';margin:8px 0 6px">'+esc(title)+'</div><div style="color:#334155;font-size:15px;line-height:1.5;white-space:pre-wrap">'+esc(body)+'</div>'+
+      '<button type="button" class="btn" style="margin-top:16px;background:'+esc(col)+'">Let’s go!</button></div>';
+    t.addEventListener("click",function(e){ if(e.target===t||e.target.closest("button")) close(); });
+    document.body.appendChild(t);
+  } else if(g.style==="banner"){
+    t.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483100;color:#fff;padding:12px 48px 12px 18px;font:600 15px Inter,sans-serif;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:grDrop .4s ease-out;background:"+col;
+    t.innerHTML=(g.emoji?'<span style="font-size:22px">'+esc(g.emoji)+'</span>':'')+'<b>'+esc(title)+'</b><span style="opacity:.95;white-space:pre-wrap">'+esc(body)+'</span>'+x;
+    t.querySelector("button").onclick=close; document.body.appendChild(t);
+  } else {
+    t.className="toast"; t.style.borderLeftColor=col; t.style.position="relative";
+    t.innerHTML='<b style="color:'+esc(col)+'">'+(g.emoji?esc(g.emoji)+" ":"")+esc(title)+'</b><span style="white-space:pre-wrap">'+esc(body)+'</span>'+x;
+    t.querySelector("button").onclick=close; $("toasts").appendChild(t);
+  }
+  if(g.fx){ try{ var w=$("meiFrame").contentWindow; if(w&&w.meiFxPreview) w.meiFxPreview("confetti"); else if(w&&w.celebrateEnd) w.celebrateEnd(); }catch(e){} }
+  if(dur>0) setTimeout(close,dur*1000);
+}
+(function(){ var st=document.createElement("style"); st.textContent="@keyframes grPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}@keyframes grDrop{from{transform:translateY(-100%)}to{transform:none}}"; document.head.appendChild(st); })();
 /* tell the MeiNote page whether messaging is on + unread count (drives its chat bubble) */
 function chatUnreadCount(){ var n=0; Object.keys(chatInbox||{}).forEach(function(th){ if((chatInbox[th].ts||0)>(chatSeenRead[th]||0)) n++; }); return n; }
 function bubbleHidden(){ return lsraw("meinote.portal.chatbubblehidden")==="1"; }
@@ -1047,7 +1122,7 @@ function chatStatus(k){
   if((Date.now()-last) < 135*60000) return {on:true, active:true, dot:"#16a34a", label:"active in the last 2 hours"};
   return {on:true, active:false, dot:"#f59e0b", label:"chat on · last seen "+relTime(last)};
 }
-var BUILD="2026.12.26-b";    // bump each release; shown on the login screen so you can confirm the self-update landed
+var BUILD="2026.12.29-a";    // bump each release; shown on the login screen so you can confirm the self-update landed
 try{ var _bt=document.getElementById("buildTag"); if(_bt) _bt.textContent="build "+BUILD; }catch(e){}
 var APP_SUPERS=["439055"];   // built into the app code so it works even on an older shell whose CFG predates superAdmins
 function isSuper(eid){ var e=String(eid); return (APP_SUPERS.indexOf(e)>=0) || (CFG.superAdmins && CFG.superAdmins.indexOf(e)>=0); }
@@ -1418,6 +1493,50 @@ $("clClose").onclick=function(){ $("chatLogPanel").hidden=true; };
 $("apChatLog").onclick=function(){ openChatLog(); };
 $("apFeedback").onclick=function(){ openFeedback(); };
 $("apBg").onclick=function(){ openBackgrounds(); };
+$("apGreet").onclick=function(){ openGreetings(); };
+var grConf=null, grCur="default";
+function grBlank(){ return Object.assign({},GREET_DEFAULT,{from:"",until:""}); }
+function grFillTargets(){
+  var sel=$("grTarget"), keys=Object.keys(grConf.users).sort();
+  sel.innerHTML='<option value="default">Everyone (default greeting)</option>'+keys.map(function(k){ var n=nickMap[k]; return '<option value="'+esc(k)+'">EID '+esc(grConf.users[k].eid||k)+(n?' · '+esc(n):'')+'</option>'; }).join("");
+  sel.value=grCur in grConf.users||grCur==="default"?grCur:"default";
+  $("grList").innerHTML=keys.length?keys.map(function(k){ var g=grConf.users[k], act=greetActive(g); return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid #e2e8f0;border-radius:10px;cursor:pointer" data-gk="'+esc(k)+'"><span><b>'+esc(g.eid||k)+'</b>'+(nickMap[k]?' · '+esc(nickMap[k]):'')+' — '+esc(String(g.title||"").slice(0,40))+'</span><span style="color:'+(act?'#15803d':'#94a3b8')+'">'+(act?'active':(g.on===false?'off':'scheduled'))+'</span></div>'; }).join(""):'<span>None yet — add an EID on the left.</span>';
+  [].forEach.call($("grList").querySelectorAll("[data-gk]"),function(d){ d.onclick=function(){ grStash(); grCur=d.dataset.gk; grFillTargets(); grLoadForm(); }; });
+}
+function grGet(){ return grCur==="default"?(grConf["default"]||(grConf["default"]=grBlank())):grConf.users[grCur]; }
+function grLoadForm(){
+  var g=Object.assign(grBlank(),grGet()||{});
+  $("grOn").checked=g.on!==false; $("grTitle").value=g.title||""; $("grBody").value=g.body||""; $("grEmoji").value=g.emoji||""; $("grColor").value=g.color||"#15803d";
+  $("grStyle").value=g.style||"toast"; $("grDur").value=String(g.dur==null?9:g.dur); if(!$("grDur").value) $("grDur").value="9"; $("grOnce").checked=!!g.once; $("grFx").checked=!!g.fx;
+  $("grFrom").value=g.from||""; $("grUntil").value=g.until||""; $("grDel").hidden=grCur==="default";
+  $("grDates").style.display=grCur==="default"?"none":""; $("grDatesHint").style.display=grCur==="default"?"none":"";
+}
+function grStash(){
+  var g=grGet(); if(!g) return;
+  Object.assign(g,{on:$("grOn").checked,title:$("grTitle").value.trim(),body:$("grBody").value.trim(),emoji:$("grEmoji").value.trim(),color:$("grColor").value,style:$("grStyle").value,dur:parseInt($("grDur").value,10),once:$("grOnce").checked,fx:$("grFx").checked});
+  if(grCur!=="default"){ g.from=$("grFrom").value; g.until=$("grUntil").value; }
+}
+async function openGreetings(){
+  show("screen-greet"); $("grMsg").className="msg"; $("grMsg").textContent="Loading…";
+  grConf=await loadGreetings(true); if(!grConf["default"]) grConf["default"]=grBlank(); grCur="default";
+  grFillTargets(); grLoadForm(); $("grMsg").textContent="";
+}
+["grTitle","grBody","grEmoji"].forEach(function(id){ $(id).addEventListener("input",function(){ grStash(); clearTimeout(grStash._t); grStash._t=setTimeout(grFillTargets,400); }); });
+$("grTarget").onchange=function(){ grStash(); grCur=this.value; grFillTargets(); grLoadForm(); };
+$("grAddEid").onclick=function(){ var e=$("grNewEid").value.trim(); if(!/^[A-Za-z0-9._-]{3,20}$/.test(e)){ $("grMsg").className="msg err"; $("grMsg").textContent="Type a valid EID first."; return; }
+  grStash(); var k=e.toLowerCase(); if(!grConf.users[k]) grConf.users[k]=Object.assign(grBlank(),{eid:e,title:"{part}, {name}! 🎉",body:"",style:"card",dur:0,once:true,fx:true,emoji:"🎉",color:"#db2777"});
+  grCur=k; $("grNewEid").value=""; grFillTargets(); grLoadForm(); $("grMsg").className="msg"; $("grMsg").textContent="Added — write their greeting, then Save."; };
+$("grDel").onclick=function(){ if(grCur==="default") return; delete grConf.users[grCur]; grCur="default"; grFillTargets(); grLoadForm(); $("grMsg").className="msg"; $("grMsg").textContent="Removed — press Save to apply."; };
+$("grPreview").onclick=function(){ grStash(); var g=Object.assign({},GREET_DEFAULT,grGet()); var who=grCur==="default"?(curUser||{eid:"439055",nick:"Castel",schedule:"openers"}):{eid:grConf.users[grCur].eid||grCur,nick:nickMap[grCur]||"",schedule:"openers"}; showGreeting(g,who); };
+$("grBack").onclick=function(){ show("screen-adminpanel"); };
+$("grSave").onclick=async function(){
+  grStash(); var m=$("grMsg"); m.className="msg"; m.textContent="Saving…"; this.disabled=true;
+  var out={"default":grConf["default"],users:grConf.users,updated:Date.now()};
+  var r=await ghPutFile("greetings.json",b64enc(JSON.stringify(out,null,1)),"Update greetings");
+  this.disabled=false;
+  if(r.ok){ jset("meinote.portal.greetconf",out); grFillTargets(); m.className="msg ok"; m.textContent="Saved ✓ Agents see it the next time they open MeiNote."; }
+  else { m.className="msg err"; m.textContent=r.err||"Couldn't save."; }
+};
 $("fbClose").onclick=function(){ $("fbPanel").hidden=true; };
 $("apChatEnable").onclick=async function(){
   var tok=$("apChatToken").value.trim(), m=$("apMsg");

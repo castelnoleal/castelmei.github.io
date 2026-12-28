@@ -64,6 +64,11 @@
       "label": "Ribbon Pop 🎀 (red, pink & bows)",
       "file": "index_openers_ribbonpop_offline.html",
       "bar": "RIBBON POP 🎀"
+    },
+    "honey": {
+      "label": "Cozy Bears 🐻 (pale yellow, cartoon bears)",
+      "file": "index_openers_honeybear_offline.html",
+      "bar": "COZY BEARS 🐻"
     }
   }
 }

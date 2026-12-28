@@ -21,6 +21,7 @@ SHIFTS = [
  ("index_openers_sakurabreeze.html","legacy/index_midshift.html"),
  ("index_openers_lanternribbon.html","legacy/index_midshift.html"),
  ("index_openers_ribbonpop.html","legacy/index_midshift.html"),
+ ("index_openers_honeybear.html","legacy/index_midshift.html"),
 ]
 b64 = lambda data: base64.b64encode(data).decode()
 tool_b64 = {t: b64((R/t).read_bytes()) for t in TOOLS}

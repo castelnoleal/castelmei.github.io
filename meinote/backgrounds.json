@@ -35,16 +35,7 @@
    "fit": "contain",
    "hideFlowers": false,
    "img": "bg/crimson-1798160902430.png"
-  },
-  "yellow": {
-   "op": 19,
-   "zoom": 108,
-   "x": 50,
-   "y": 56,
-   "fit": "contain",
-   "hideFlowers": false,
-   "img": "bg/yellow-1798162623318.jpg"
   }
  },
- "ts": 1798162626163
+ "ts": 1798476782867
 }
