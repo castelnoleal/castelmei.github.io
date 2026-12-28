@@ -238,7 +238,53 @@ function clearPose(){$("poseOverlay").hidden=true;remote?.prompt("Ready for anot
 function flash(){const el=$("flash");el.classList.remove("fire");void el.offsetWidth;el.classList.add("fire")}
 async function imgFromBlob(b){const url=URL.createObjectURL(b);try{const im=await loadImage(url);const c=document.createElement("canvas");const scale=Math.min(1,4096/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return await loadImage(c.toDataURL("image/jpeg",.97))}finally{URL.revokeObjectURL(url)}}
 async function captureFrame(v,mirror=false){if(!v.videoWidth||!v.videoHeight)throw Error("Camera isn't ready.");const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const cx=c.getContext("2d");if(mirror){cx.translate(c.width,0);cx.scale(-1,1)}cx.drawImage(v,0,0);const b=await blob(c,"image/jpeg");c.width=c.height=1;return b}
-async function capture(){if(busy||photos.length>=layout.n)return;busy=true;update();try{if(mode==="phone"&&!stream&&!(await start()))return;if(mode==="remote"&&!remote)throw Error("Connect to a booth first.");const total=$("burst").checked?layout.n-photos.length:1;for(let j=0;j<total;j++){const p=pose();displayPose(p,photos.length+1);if(p)await delay(2600);const n=p?Math.max(3,timer):timer;for(let i=n;i>0;i--){const el=$("countdown");el.textContent=i;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");if(mode==="remote")remote.prompt((p?p[1]+" · ":"")+" "+i);await delay(1000)}$("countdown").textContent="";const b=mode==="remote"?await remote.capture():await captureFrame($("video"),mirrored);photos.push(await imgFromBlob(b));flash();sound();update();if(j<total-1)await delay(800)}msg(photos.length===layout.n?"That's a keeper! Review your photos.":"Photo captured.")}catch(e){msg(e.message||"Capture interrupted.")}finally{busy=false;$("countdown").textContent="";clearPose();update();if(photos.length===layout.n)nav("review")}}
+// Copy the live frame at the shutter deadline; JPEG preparation happens afterward.
+function snapshotPhoto(v,mirror=false){
+ if(!v.videoWidth||!v.videoHeight||v.readyState<2)throw Error("Camera isn't ready.");
+ const c=document.createElement("canvas"),scale=Math.min(1,4096/Math.max(v.videoWidth,v.videoHeight));
+ c.width=Math.max(1,Math.round(v.videoWidth*scale));c.height=Math.max(1,Math.round(v.videoHeight*scale));
+ const cx=c.getContext("2d");if(mirror){cx.translate(c.width,0);cx.scale(-1,1)}
+ cx.drawImage(v,0,0,c.width,c.height);return c
+}
+function photoFeedback(){flash();sound();$("shotStatus").textContent="Captured · preparing preview…"}
+function allowShutterPaint(){return new Promise(resolve=>{const fallback=setTimeout(resolve,80);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(fallback);resolve()}))})}
+async function prepareSnapshot(c){
+ try{
+  const b=await blob(c,"image/jpeg");
+  const src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error("Could not read photo"));r.readAsDataURL(b)});
+  return await loadImage(src)
+ }finally{c.width=c.height=1}
+}
+async function capture(){
+ if(busy||photos.length>=layout.n)return;busy=true;
+ // Unlock audio during the tap rather than after the countdown.
+ if($("shutterSound").checked)try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume().catch(()=>{})}catch{}
+ update();
+ try{
+  if(mode==="phone"&&!stream&&!(await start()))return;
+  if(mode==="remote"&&!remote)throw Error("Connect to a booth first.");
+  const total=$("burst").checked?layout.n-photos.length:1;
+  for(let j=0;j<total;j++){
+   const p=pose();displayPose(p,photos.length+1);if(p)await delay(2600);
+   const n=p?Math.max(3,timer):timer,deadline=performance.now()+n*1000;
+   for(let i=n;i>0;i--){
+    const el=$("countdown");el.textContent=i;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+    if(mode==="remote")remote.prompt((p?p[1]+" · ":"")+" "+i);
+    const remaining=deadline-(i-1)*1000-performance.now();if(remaining>0)await delay(remaining)
+   }
+   $("countdown").textContent="";
+   if(mode==="remote"){
+    $("shotStatus").textContent="Requesting booth photo…";
+    const b=await remote.capture();photoFeedback();await allowShutterPaint();photos.push(await imgFromBlob(b))
+   }else{
+    const c=snapshotPhoto($("video"),mirrored);photoFeedback();await allowShutterPaint();photos.push(await prepareSnapshot(c))
+   }
+   update();if(j<total-1)await delay(800)
+  }
+  msg(photos.length===layout.n?"That's a keeper! Review your photos.":"Photo captured.")
+ }catch(e){msg(e.message||"Capture interrupted.")}
+ finally{busy=false;$("countdown").textContent="";clearPose();update();if(photos.length===layout.n)nav("review")}
+}
 function openFiles(){if(!busy&&!isImporting)$("file").click()}
 async function importFiles(e){if(busy||isImporting)return;const files=[...e.target.files];e.target.value="";isImporting=true;let added=0,failed=0;for(const f of files){if(photos.length>=layout.n)break;try{photos.push(await imgFromBlob(f));added++}catch{failed++}}isImporting=false;update();msg(added?added+" photo"+(added===1?"":"s")+" added."+(files.length>added+failed?" Extra files exceed the layout.":"")+(failed?" Some files could not be opened.":""):failed?"Try JPG or PNG images.":"Your layout is full.");if(photos.length===layout.n)nav("review")}
 function beginPhone(){setMode("phone");nav("studio");if(!stream)start()}
