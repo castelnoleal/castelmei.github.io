@@ -69,6 +69,21 @@
       "label": "Cozy Bears 🐻 (pale yellow, cartoon bears)",
       "file": "index_openers_honeybear_offline.html",
       "bar": "COZY BEARS 🐻"
+    },
+    "carnation": {
+      "label": "Purple Carnation 💜 (elegant, simple)",
+      "file": "index_openers_purplecarnation_offline.html",
+      "bar": "PURPLE CARNATION 💜"
+    },
+    "constellation": {
+      "label": "Constellation ✨ (night sky, dark)",
+      "file": "index_openers_constellation_offline.html",
+      "bar": "CONSTELLATION ✨"
+    },
+    "starlit": {
+      "label": "Starlit Carnation 💜✨ (carnation + constellation)",
+      "file": "index_openers_starlitcarnation_offline.html",
+      "bar": "STARLIT CARNATION 💜✨"
     }
   }
 }

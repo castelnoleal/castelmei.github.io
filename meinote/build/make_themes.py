@@ -375,6 +375,9 @@ FLOWERS = {
  "lantern": LANTERN,
  "bow": BOW_MOTIF,
  "honey": HONEY_MOTIF,
+ "carnation": CARN_MOTIF,
+ "constellation": CON_MOTIF,
+ "starlit": STARLIT_MOTIF,
  "blue":   FORGETMENOT,
 }
 
@@ -427,10 +430,13 @@ OUT = {  # theme -> output filename
  "lantern":"index_openers_lanternribbon.html",
  "bow":"index_openers_ribbonpop.html",
  "honey":"index_openers_honeybear.html",
+ "carnation":"index_openers_purplecarnation.html",
+ "constellation":"index_openers_constellation.html",
+ "starlit":"index_openers_starlitcarnation.html",
 }
 for theme,fname in OUT.items():
     t = BASE[:CONTAINER_SPAN[0]] + flower_block(theme) + BASE[CONTAINER_SPAN[1]:]
-    t = swap_ramp(t, {"strawberry":"pink","crimson":"red","sakura":"pink","lantern":"purple","bow":"red","honey":"amber"}.get(theme, theme))      # identity for pink (and the pink playful skin)
+    t = swap_ramp(t, {"strawberry":"pink","crimson":"red","sakura":"pink","lantern":"purple","bow":"red","honey":"amber","carnation":"purple","constellation":"blue","starlit":"purple"}.get(theme, theme))      # identity for pink (and the pink playful skin)
     t = css_bigger(t)
     if theme in EXTRA_CSS:
         k = t.index("</head>"); t = t[:k] + EXTRA_CSS[theme] + "\n" + t[k:]

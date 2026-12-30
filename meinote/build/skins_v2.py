@@ -354,3 +354,217 @@ body{font-family:"Nunito","Quicksand","Segoe UI Rounded","Segoe UI",system-ui,sa
             "bloom": {"mode": "fall", "imgs": [J(SUN)], "min": 34, "max": 56, "dmin": 12, "dmax": 18, "every": 5200, "start": 1, "spin": 260},
             "swarm": {"mode": "slide", "imgs": [J(b) for b in BF], "min": 30, "max": 48, "dmin": 7, "dmax": 11, "every": 99999999, "burst": 7, "burstEvery": 20000, "flap": True}}})
 SUNFLOWER_MOTIF = '<symbol id="meiTulip" viewBox="0 0 100 100">' + SUN_IN + '</symbol>'
+
+# ================= PURPLE CARNATION (elegant, simple) + CONSTELLATION =================
+def glitter(c1, c2):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M20 1 C21.5 14 26 18.5 39 20 C26 21.5 21.5 26 20 39 C18.5 26 14 21.5 1 20 C14 18.5 18.5 14 20 1 Z" fill="%s"/>'
+            '<circle cx="20" cy="20" r="3.2" fill="%s"/></svg>' % (c1, c2))
+def carnation(c_dark="#6b21a8", c_mid="#a855f7", c_light="#e9d5ff"):
+    import math
+    p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130">',
+         '<path d="M50 128 C49 110 52 92 50 70" stroke="#5f7d55" stroke-width="3.4" fill="none" stroke-linecap="round"/>',
+         '<path d="M50 104 C38 98 30 100 22 94 C34 92 42 96 50 100 Z" fill="#7d9a6f"/><path d="M50 88 C62 82 70 84 78 78 C66 76 58 80 50 84 Z" fill="#7d9a6f"/>',
+         '<path d="M42 70 C42 62 58 62 58 70 L55 76 H45 Z" fill="#7d9a6f"/>']
+    for ring, (rad, n, col, sc) in enumerate(((24, 11, c_dark, 1.0), (19, 10, c_mid, .92), (13, 8, c_light, .85))):
+        for i in range(n):
+            a = i * 360 / n + ring * 13
+            x = 50 + rad * .35 * math.cos(math.radians(a)); y = 44 + rad * .3 * math.sin(math.radians(a)) - ring * 3
+            p.append('<path transform="translate(%.1f %.1f) rotate(%.0f) scale(%.2f)" d="M0 0 C-7 -6 -9 -16 -5 -22 L-2 -18 L0 -23 L2 -18 L5 -22 C9 -16 7 -6 0 0 Z" fill="%s" stroke="#4c1d95" stroke-width=".6" opacity=".95"/>' % (x, y, a + 90, sc * rad / 20, col))
+    p.append('</svg>')
+    return "".join(p)
+CARN = carnation(); CARN2 = carnation("#7e22ce", "#c084fc", "#f3e8ff")
+GL_P = glitter("#d8b4fe", "#fff"); GL_G = glitter("#f5d0fe", "#fff"); GL_W = glitter("#ffffff", "#f5f3ff")
+EXTRA_CSS["carnation"] = """<style id="mei-skin-carnation">
+/* Purple Carnation: ivory & lavender, deep plum accents, fine lines, quiet motion, a little glitter */
+:root{--pc-ink:#3b0764;--pc-plum:#6b21a8;--pc-lav:#f3e8ff;--pc-line:#e4d4f7}
+body{font-family:"Inter","Segoe UI",system-ui,sans-serif!important;background:linear-gradient(180deg,#fdfbff,#f8f3fd)!important;color:#2e1065}
+#meiRight,.bg-slate-50{background:#fefcff!important}
+.rounded-2xl,.shadow-lg{box-shadow:0 14px 40px rgba(76,29,149,.08),0 0 0 1px var(--pc-line)!important;border-radius:18px!important}
+#meiHeader{background:linear-gradient(120deg,#3b0764,#581c87 60%,#7e22ce)!important;position:relative;overflow:hidden;border-bottom:1px solid #c4b5fd}
+#meiHeader h1,#meiHeader .text-2xl,#meiHeader .text-xl{font-family:"Cormorant Garamond","Playfair Display",Georgia,serif!important;letter-spacing:.06em}
+#meiHeader::after{content:"";position:absolute;right:-12px;bottom:-34px;width:64px;height:84px;pointer-events:none;opacity:.55;background:""" + U(carnation("#e9d5ff","#f3e8ff","#ffffff")) + """ no-repeat center/contain;transform-origin:50% 100%;animation:pcSway 7s ease-in-out infinite}
+@keyframes pcSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.inp,input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:10px!important;border:1px solid var(--pc-line)!important;background:#fff!important;transition:border-color .25s,box-shadow .25s!important}
+.inp:focus,input:focus,select:focus,textarea:focus{border-color:#a855f7!important;box-shadow:0 0 0 3px rgba(168,85,247,.15)!important;outline:none}
+#meiGenerate,button.rounded-lg,button.rounded,button.rounded-xl{border-radius:10px!important;font-weight:600!important;letter-spacing:.02em;box-shadow:0 1px 2px rgba(59,7,100,.12)!important;transition:transform .15s,box-shadow .25s,background-color .25s!important}
+#meiGenerate:hover,button.rounded-lg:hover,button.rounded:hover,button.rounded-xl:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(107,33,168,.18)!important}
+#meiGenerate:active,button.rounded-lg:active,button.rounded:active,button.rounded-xl:active{transform:translateY(0)}
+#meiGenerate{background:linear-gradient(120deg,#6b21a8,#9333ea)!important;color:#fff!important;position:relative;overflow:hidden}
+#meiGenerate::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:pcGleam 6s ease-in-out infinite}
+@keyframes pcGleam{0%,70%{left:-60%}100%{left:130%}}
+#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{background:linear-gradient(140deg,#6b21a8,#a855f7)!important;color:#fff!important;box-shadow:0 8px 20px rgba(107,33,168,.25)!important}
+.mei-guide{background:#faf5ff!important;border:1px solid var(--pc-line)!important;border-radius:12px!important}
+.mei-section{color:#7e22ce!important;letter-spacing:.08em}
+.mfx-decor.pc{animation:pcSway 8s ease-in-out infinite;transform-origin:50% 100%}
+.mei-tulips>span:nth-child(3n+1),.mei-tulips>span:nth-child(3n+2){display:none}.mei-tulips>span>svg{opacity:.12!important}
+.mei-empty,.mei-line.mei-empty{background:#f5eefe!important;border-left-color:#a855f7!important}.has-empty{color:#7e22ce!important}
+::selection{background:#e9d5ff}
+@media (prefers-reduced-motion:reduce){#meiHeader::after,#meiGenerate::after,.mfx-decor{animation:none!important}}
+</style>""" + fx({"max": 14,
+  "decor": [{"img": J(CARN), "cls": "pc", "css": "left:8px;bottom:-6px;width:90px;height:118px;opacity:.9"},
+            {"img": J(CARN2), "cls": "pc", "css": "left:62px;bottom:-14px;width:70px;height:92px;opacity:.75;animation-delay:-3s"}],
+  "kinds": {"glitter": {"mode": "rise", "imgs": [J(GL_P), J(GL_G), J(GL_W)], "min": 10, "max": 18, "dmin": 9, "dmax": 14, "every": 1400, "start": 4, "flicker": True, "spin": 180, "glow": "rgba(216,180,254,.9)", "op": .95},
+            "petal": {"mode": "fall", "imgs": [J('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 34"><path d="M15 33 C5 26 2 14 6 4 L10 9 L15 2 L20 9 L24 4 C28 14 25 26 15 33 Z" fill="#c084fc" stroke="#7e22ce" stroke-width="1"/></svg>')], "min": 14, "max": 22, "dmin": 13, "dmax": 18, "every": 5200, "start": 1, "spin": 300, "op": .8}}})
+CARN_MOTIF = '<symbol id="meiTulip" viewBox="0 0 100 130">' + CARN[CARN.index('>')+1:-6] + '</symbol>'
+
+def constellation_svg(points, lines, w, h):
+    o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">' % (w, h)]
+    for a, b in lines:
+        o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#bfdbfe" stroke-width="1.2" stroke-opacity=".55"/>' % (points[a] + points[b]))
+    for i, (x, y) in enumerate(points):
+        r = 2.6 if i % 3 == 0 else 1.8
+        o.append('<circle cx="%d" cy="%d" r="%.1f" fill="#fff"/><circle cx="%d" cy="%d" r="%.1f" fill="#93c5fd" opacity=".35"/>' % (x, y, r, x, y, r * 3))
+    o.append('</svg>'); return "".join(o)
+CON1 = constellation_svg([(20,30),(60,18),(100,40),(140,30),(170,70),(130,100),(90,80)], [(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(6,2)], 190, 120)
+CON2 = constellation_svg([(30,90),(60,60),(90,70),(120,40),(150,50),(110,100)], [(0,1),(1,2),(2,3),(3,4),(2,5)], 180, 120)
+CON3 = constellation_svg([(20,20),(50,50),(80,30),(110,60),(70,90),(40,100)], [(0,1),(1,2),(2,3),(1,4),(4,5)], 130, 120)
+STARFIELD = '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">' + "".join('<circle cx="%d" cy="%d" r="%.1f" fill="#fff" opacity="%.2f"/>' % (x, y, r, o) for x, y, r, o in [(12,20,1,.8),(80,44,.7,.6),(150,12,1.2,.9),(220,60,.8,.7),(40,120,.6,.5),(120,100,1,.8),(200,150,.7,.6),(30,200,1.1,.85),(100,230,.6,.5),(170,210,.9,.7),(240,240,.7,.6),(60,170,.5,.45),(250,110,.6,.5)]) + '</svg>'
+SHOOT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 20"><defs><linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M2 10 L110 8 L110 12 Z" fill="url(#t)"/><circle cx="110" cy="10" r="3.4" fill="#fff"/></svg>'
+EXTRA_CSS["constellation"] = """<script>document.documentElement.classList.add('dark');</script>
+<style id="mei-skin-constellation">
+/* Constellation: deep navy night sky, starfield, constellations, twinkling, shooting stars, a little glitter. Always dark. */
+:root{--cs-bg:#060b1f;--cs-card:#0c1430;--cs-line:#1e2a55;--cs-text:#e2e8f8;--cs-dim:#94a3c8;--cs-glow:#93c5fd}
+html,body{background:""" + U(STARFIELD) + """ 0 0/260px 260px,radial-gradient(ellipse at 70% -10%,#1e1b4b 0,#060b1f 60%) fixed,#060b1f!important;color:var(--cs-text)!important}
+body{animation:csDrift 120s linear infinite}
+@keyframes csDrift{to{background-position:260px 130px,0 0,0 0}}
+#meiRight,.bg-slate-50,.bg-white,.dark .bg-slate-900,.dark .bg-slate-800,.dark .bg-gray-900,.dark .bg-gray-800{background:rgba(12,20,48,.92)!important}
+.rounded-2xl,.shadow-lg{border-color:var(--cs-line)!important;box-shadow:0 0 0 1px var(--cs-line),0 20px 50px rgba(0,0,0,.5)!important}
+label,.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600{color:var(--cs-dim)!important}
+#meiHeader{background:""" + U(CON1) + """ no-repeat 52% center/170px 108px,linear-gradient(135deg,#0b1336,#1e1b4b 60%,#312e81)!important;border-bottom:1px solid #312e81;position:relative;overflow:hidden}
+#meiHeader h1,#meiHeader .text-2xl,#meiHeader .text-xl{text-shadow:0 0 14px rgba(147,197,253,.6)}
+.inp,input:not([type=checkbox]):not([type=radio]),select,textarea{background:#091127!important;color:var(--cs-text)!important;border:1px solid var(--cs-line)!important;border-radius:10px!important}
+.inp:focus,input:focus,select:focus,textarea:focus{border-color:#60a5fa!important;box-shadow:0 0 0 3px rgba(96,165,250,.25),0 0 16px rgba(147,197,253,.25)!important;outline:none}
+input::placeholder,textarea::placeholder{color:#5b6a94!important}select option{background:#0c1430;color:#e2e8f8}
+#meiGenerate,button.rounded-lg,button.rounded,button.rounded-xl{border-radius:10px!important;font-weight:700!important;background:#101a3d!important;color:#e2e8f8!important;border:1px solid #2c3a74!important;transition:box-shadow .25s,border-color .25s,transform .15s!important}
+#meiGenerate:hover,button.rounded-lg:hover,button.rounded:hover,button.rounded-xl:hover{border-color:#93c5fd!important;box-shadow:0 0 14px rgba(147,197,253,.45)!important;transform:translateY(-1px)}
+#meiGenerate{background:linear-gradient(120deg,#1d4ed8,#6d28d9)!important;border-color:#93c5fd!important;color:#fff!important;animation:csPulse 4s ease-in-out infinite}
+@keyframes csPulse{0%,100%{box-shadow:0 0 0 rgba(147,197,253,0)}50%{box-shadow:0 0 18px rgba(147,197,253,.55)}}
+#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{background:radial-gradient(circle at 35% 30%,#3b4b9a,#0c1430 70%)!important;color:#dbeafe!important;border:1px solid #3b4b9a!important;box-shadow:0 0 16px rgba(147,197,253,.35)!important}
+.mei-guide{background:#0a1230!important;border:1px dashed #3b4b9a!important;color:var(--cs-text)!important;border-radius:12px!important}
+.mei-section{color:#93c5fd!important}
+#outputArea{background:#091127!important;color:#e2e8f8!important;border-color:var(--cs-line)!important}
+.mei-empty,.dark .mei-line.mei-empty{background:#14204a!important;border-left-color:#60a5fa!important}
+.mfx-decor.con{animation:csTwinkle 5s ease-in-out infinite}
+.mei-tulips>span:nth-child(2n){display:none}.mei-tulips>span>svg{width:calc(26px*var(--s,1))!important;opacity:.5!important}
+@keyframes csTwinkle{0%,100%{opacity:.55}50%{opacity:1}}
+::selection{background:#1e40af;color:#fff}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#060b1f}::-webkit-scrollbar-thumb{background:#1e2a55;border-radius:8px}
+@media (prefers-reduced-motion:reduce){body,#meiGenerate,.mfx-decor{animation:none!important}}
+</style>""" + fx({"max": 18,
+  "decor": [{"img": J(CON2), "cls": "con", "css": "left:16px;bottom:70px;width:180px;height:120px"},
+            {"img": J(CON3), "cls": "con", "css": "right:20px;top:46%;width:130px;height:120px;animation-delay:-2.5s"}],
+  "kinds": {"glitter": {"mode": "rise", "imgs": [J(GL_W), J(glitter("#bfdbfe","#fff")), J(glitter("#ddd6fe","#fff"))], "min": 10, "max": 18, "dmin": 10, "dmax": 15, "every": 1300, "start": 4, "flicker": True, "spin": 180, "glow": "rgba(191,219,254,.9)", "op": .95},
+            "shoot": {"mode": "slide", "imgs": [J(SHOOT)], "min": 70, "max": 110, "dmin": 1.4, "dmax": 2.2, "every": 7000, "glow": "rgba(255,255,255,.8)"}}})
+CON_MOTIF = '<symbol id="meiTulip" viewBox="0 0 40 40"><path d="M20 3 C21.5 15 25 18.5 37 20 C25 21.5 21.5 25 20 37 C18.5 25 15 21.5 3 20 C15 18.5 18.5 15 20 3 Z" fill="#dbeafe" opacity=".85"/></symbol>'
+
+# ================= STARLIT CARNATION (carnation + constellation, elegant) =================
+def carn_constellation(w=200, h=140):
+    # stars traced in the outline of a carnation bloom and stem, joined by fine lines
+    pts = [(100,22),(78,30),(64,48),(70,66),(88,74),(100,70),(112,74),(130,66),(136,48),(122,30),(100,46),(100,96),(100,124),(80,106),(120,100)]
+    ln = [(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(7,8),(8,9),(9,0),(0,10),(5,10),(5,11),(11,12),(11,13),(11,14)]
+    o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">' % (w, h)]
+    for a, b in ln: o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#e9d5ff" stroke-width="1.1" stroke-opacity=".55"/>' % (pts[a] + pts[b]))
+    for i, (x, y) in enumerate(pts):
+        r = 2.4 if i in (0, 5, 10, 12) else 1.6
+        o.append('<circle cx="%d" cy="%d" r="%.1f" fill="#fff"/><circle cx="%d" cy="%d" r="%.1f" fill="#d8b4fe" opacity=".35"/>' % (x, y, r, x, y, r * 3.2))
+    o.append('</svg>'); return "".join(o)
+SCC = carn_constellation()
+NIGHT_CARN = carnation("#a855f7", "#c084fc", "#f3e8ff")
+TWI_STARS = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' + "".join('<circle cx="%d" cy="%d" r="%.1f" fill="#fff" opacity="%.2f"/>' % (x, y, r, o) for x, y, r, o in [(14,22,1,.8),(70,50,.6,.55),(140,16,1.1,.85),(206,64,.7,.6),(36,118,.5,.45),(112,96,.9,.75),(190,140,.6,.55),(26,190,1,.8),(96,214,.5,.45),(160,196,.8,.65),(228,226,.6,.5),(60,160,.5,.4)]) + '</svg>'
+EXTRA_CSS["starlit"] = """<script>document.documentElement.classList.add('dark');</script>
+<style id="mei-skin-starlit">
+/* Starlit Carnation: plum twilight sky, carnations drawn in stars, fine lines, serif title, glitter and shooting stars */
+:root{--sl-bg:#140a26;--sl-card:#1c1033;--sl-line:#3b2560;--sl-text:#efe7fb;--sl-dim:#b8a6d6}
+html,body{background:""" + U(TWI_STARS) + """ 0 0/240px 240px,radial-gradient(ellipse at 80% -10%,#4c1d95 0,#1e0f3a 45%,#120822 80%) fixed,#120822!important;color:var(--sl-text)!important;font-family:"Inter","Segoe UI",system-ui,sans-serif!important}
+body{animation:slDrift 140s linear infinite}
+@keyframes slDrift{to{background-position:240px 120px,0 0,0 0}}
+#meiRight,.bg-slate-50,.bg-white,.dark .bg-slate-900,.dark .bg-slate-800,.dark .bg-gray-900,.dark .bg-gray-800{background:rgba(28,16,51,.93)!important}
+.rounded-2xl,.shadow-lg{border-color:var(--sl-line)!important;box-shadow:0 0 0 1px var(--sl-line),0 20px 50px rgba(0,0,0,.45)!important;border-radius:18px!important}
+label,.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600{color:var(--sl-dim)!important}
+#meiHeader{background:""" + U(TWI_STARS) + """ 0 0/240px 240px,linear-gradient(120deg,#1e0f3a,#3b0764 55%,#581c87)!important;border-bottom:1px solid #6b21a8;position:relative;overflow:hidden}
+#meiHeader h1,#meiHeader .text-2xl,#meiHeader .text-xl{font-family:"Cormorant Garamond","Playfair Display",Georgia,serif!important;letter-spacing:.06em;text-shadow:0 0 14px rgba(216,180,254,.55)}
+#meiHeader::after{content:"";position:absolute;right:-10px;bottom:-30px;width:60px;height:80px;pointer-events:none;opacity:.6;background:""" + U(NIGHT_CARN) + """ no-repeat center/contain;transform-origin:50% 100%;animation:pcSway 7s ease-in-out infinite}
+@keyframes pcSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.inp,input:not([type=checkbox]):not([type=radio]),select,textarea{background:#170c2c!important;color:var(--sl-text)!important;border:1px solid var(--sl-line)!important;border-radius:10px!important;transition:border-color .25s,box-shadow .25s!important}
+.inp:focus,input:focus,select:focus,textarea:focus{border-color:#c084fc!important;box-shadow:0 0 0 3px rgba(192,132,252,.22),0 0 16px rgba(216,180,254,.25)!important;outline:none}
+input::placeholder,textarea::placeholder{color:#7d6a9e!important}select option{background:#1c1033;color:#efe7fb}
+#meiGenerate,button.rounded-lg,button.rounded,button.rounded-xl{border-radius:10px!important;font-weight:600!important;letter-spacing:.02em;background:#22133d!important;color:#efe7fb!important;border:1px solid #4c2a7a!important;transition:transform .15s,box-shadow .25s,border-color .25s!important}
+#meiGenerate:hover,button.rounded-lg:hover,button.rounded:hover,button.rounded-xl:hover{transform:translateY(-1px);border-color:#d8b4fe!important;box-shadow:0 0 14px rgba(216,180,254,.4)!important}
+#meiGenerate{background:linear-gradient(120deg,#6b21a8,#9333ea)!important;color:#fff!important;border-color:#c084fc!important;position:relative;overflow:hidden}
+#meiGenerate::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);animation:slGleam 6s ease-in-out infinite}
+@keyframes slGleam{0%,70%{left:-60%}100%{left:130%}}
+#meiChatBtn,#meiHistoryBtn,#meiHelpBtn,#meiAdminBtn{background:radial-gradient(circle at 35% 30%,#7e22ce,#2e1065 75%)!important;color:#f3e8ff!important;border:1px solid #7e22ce!important;box-shadow:0 0 16px rgba(216,180,254,.35)!important}
+.mei-guide{background:#1a0f30!important;border:1px solid var(--sl-line)!important;color:var(--sl-text)!important;border-radius:12px!important}
+.mei-section{color:#d8b4fe!important;letter-spacing:.08em}
+#outputArea{background:#170c2c!important;color:#efe7fb!important;border-color:var(--sl-line)!important}
+.mei-empty,.dark .mei-line.mei-empty{background:#2a1748!important;border-left-color:#c084fc!important}.has-empty{color:#d8b4fe!important}
+.mei-tulips>span:nth-child(3n+1),.mei-tulips>span:nth-child(3n+2){display:none}.mei-tulips>span>svg{opacity:.16!important}
+.mfx-decor.slc{animation:slTwinkle 5s ease-in-out infinite}.mfx-decor.slf{animation:pcSway 8s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes slTwinkle{0%,100%{opacity:.5}50%{opacity:1}}
+::selection{background:#6b21a8;color:#fff}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#120822}::-webkit-scrollbar-thumb{background:#3b2560;border-radius:8px}
+@media (prefers-reduced-motion:reduce){body,#meiHeader::after,#meiGenerate::after,.mfx-decor{animation:none!important}}
+</style>""" + fx({"max": 16,
+  "decor": [{"img": J(NIGHT_CARN), "cls": "slf", "css": "left:10px;bottom:-8px;width:80px;height:104px;opacity:.85"},
+            {"img": J(SCC), "cls": "slc", "css": "left:70px;bottom:40px;width:170px;height:120px"},
+            {"img": J(SCC), "cls": "slc", "css": "right:18px;top:44%;width:130px;height:92px;animation-delay:-2.5s;opacity:.8"}],
+  "kinds": {"glitter": {"mode": "rise", "imgs": [J(GL_W), J(GL_P), J(GL_G)], "min": 10, "max": 18, "dmin": 10, "dmax": 15, "every": 1400, "start": 4, "flicker": True, "spin": 180, "glow": "rgba(233,213,255,.9)", "op": .95},
+            "petal": {"mode": "fall", "imgs": [J('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 34"><path d="M15 33 C5 26 2 14 6 4 L10 9 L15 2 L20 9 L24 4 C28 14 25 26 15 33 Z" fill="#c084fc" stroke="#e9d5ff" stroke-width="1"/></svg>')], "min": 14, "max": 22, "dmin": 13, "dmax": 18, "every": 6000, "start": 1, "spin": 300, "op": .8},
+            "shoot": {"mode": "slide", "imgs": [J(SHOOT)], "min": 70, "max": 110, "dmin": 1.4, "dmax": 2.2, "every": 8000, "glow": "rgba(255,255,255,.8)"}}})
+STARLIT_MOTIF = '<symbol id="meiTulip" viewBox="0 0 100 130">' + NIGHT_CARN[NIGHT_CARN.index('>')+1:-6] + '</symbol>'
+
+# ---------- Starlit Carnation companion: an original chibi purple wolf that moves along the right side ----------
+WOLF_SVG = ('<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="wf">'
+  '<ellipse cx="62" cy="112" rx="34" ry="5" fill="#000" opacity=".25"/>'
+  '<g class="wf-tail"><path d="M84 92 C104 90 112 70 104 54 C100 66 92 72 82 76 Z" fill="#8b5cf6" stroke="#3b0764" stroke-width="2.2" stroke-linejoin="round"/><path d="M104 54 C108 60 108 66 104 72 C102 66 101 60 104 54 Z" fill="#f3e8ff"/></g>'
+  '<path d="M38 108 C30 92 34 70 52 64 H74 C90 70 92 92 86 108 Z" fill="#8b5cf6" stroke="#3b0764" stroke-width="2.2" stroke-linejoin="round"/>'
+  '<path d="M52 72 C56 86 70 86 74 72 C70 96 56 96 52 72 Z" fill="#f3e8ff"/>'
+  '<ellipse cx="48" cy="108" rx="9" ry="5" fill="#a78bfa" stroke="#3b0764" stroke-width="2"/><ellipse cx="76" cy="108" rx="9" ry="5" fill="#a78bfa" stroke="#3b0764" stroke-width="2"/>'
+  '<g class="wf-head">'
+  '<g class="wf-earL"><path d="M34 30 L28 4 L50 20 Z" fill="#8b5cf6" stroke="#3b0764" stroke-width="2.2" stroke-linejoin="round"/><path d="M35 24 L32 10 L44 19 Z" fill="#f9a8d4"/></g>'
+  '<g class="wf-earR"><path d="M86 30 L92 4 L70 20 Z" fill="#8b5cf6" stroke="#3b0764" stroke-width="2.2" stroke-linejoin="round"/><path d="M85 24 L88 10 L76 19 Z" fill="#f9a8d4"/></g>'
+  '<path d="M60 14 C82 14 96 28 96 44 C96 58 84 68 60 68 C36 68 24 58 24 44 C24 28 38 14 60 14 Z" fill="#8b5cf6" stroke="#3b0764" stroke-width="2.2"/>'
+  '<path d="M24 44 C30 50 36 52 42 50 L36 60 Z M96 44 C90 50 84 52 78 50 L84 60 Z" fill="#7c3aed"/>'
+  '<path d="M44 48 C48 40 72 40 76 48 C78 60 70 66 60 66 C50 66 42 60 44 48 Z" fill="#f3e8ff"/>'
+  '<g class="wf-eyes"><ellipse cx="45" cy="38" rx="5" ry="6" fill="#1e0b3a"/><ellipse cx="75" cy="38" rx="5" ry="6" fill="#1e0b3a"/><circle cx="46.8" cy="35.6" r="1.9" fill="#fff"/><circle cx="76.8" cy="35.6" r="1.9" fill="#fff"/></g>'
+  '<path d="M55 50 C55 47 65 47 65 50 C65 53 62 55 60 55 C58 55 55 53 55 50 Z" fill="#3b0764"/>'
+  '<path class="wf-mouth" d="M54 58 Q57 61 60 58 Q63 61 66 58" stroke="#3b0764" stroke-width="2" fill="none" stroke-linecap="round"/>'
+  '<ellipse cx="36" cy="50" rx="5" ry="3" fill="#f9a8d4" opacity=".75"/><ellipse cx="84" cy="50" rx="5" ry="3" fill="#f9a8d4" opacity=".75"/>'
+  '<path d="M58 12 L60 6 L62 12 L68 13 L63 16 L64 22 L60 18 L56 22 L57 16 L52 13 Z" fill="#fde68a" opacity=".95"/>'
+  '</g></svg>')
+WOLF_CSS = """
+#slWolf{position:fixed;right:22px;top:58%;width:104px;height:104px;z-index:2147478000;pointer-events:none;transition:top 1.4s cubic-bezier(.5,-0.4,.4,1.4),right 1.4s cubic-bezier(.5,-0.4,.4,1.4),opacity .4s;filter:drop-shadow(0 0 12px rgba(216,180,254,.45))}
+#slWolf .wf{width:100%;height:100%;overflow:visible;animation:wfBob 3.2s ease-in-out infinite}
+#slWolf.flip .wf{transform:scaleX(-1)}
+@keyframes wfBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+#slWolf .wf-tail{transform-box:fill-box;transform-origin:0% 100%;animation:wfWag .7s ease-in-out infinite alternate}
+@keyframes wfWag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+#slWolf .wf-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:wfBlink 4.6s infinite}
+@keyframes wfBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#slWolf .wf-earL{transform-box:fill-box;transform-origin:80% 100%;animation:wfEar 5s infinite}
+#slWolf .wf-earR{transform-box:fill-box;transform-origin:20% 100%;animation:wfEar 5s 1.3s infinite}
+@keyframes wfEar{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-14deg)}96%{transform:rotate(6deg)}}
+#slWolf .wf-head{transform-box:view-box;transform-origin:60px 66px;transition:transform .5s}
+#slWolf.howl .wf-head{transform:rotate(-24deg) translateY(-4px)}
+#slWolf.howl .wf-mouth{d:path("M54 57 Q60 66 66 57 Z");fill:#3b0764}
+#slWolf.hop .wf{animation:wfHop 1.4s ease-in-out}
+@keyframes wfHop{0%,100%{translate:0 0;scale:1 1}20%{scale:1.1 .85}45%{translate:0 -38px;scale:.92 1.1}75%{translate:0 0;scale:1.08 .9}}
+#slWolf .awoo{position:absolute;left:-6px;top:-14px;font:700 13px "Cormorant Garamond",Georgia,serif;color:#f3e8ff;text-shadow:0 0 8px #a855f7;opacity:0;transition:opacity .4s,transform 1.6s;white-space:nowrap}
+#slWolf.howl .awoo{opacity:1;transform:translate(-10px,-12px)}
+@media (prefers-reduced-motion:reduce){#slWolf,#slWolf *{animation:none!important;transition:none!important}}
+"""
+WOLF_JS = r"""<script>(function(){
+  var SVG=%s;
+  function go(){
+    var w=document.createElement("div"); w.id="slWolf"; w.setAttribute("aria-hidden","true"); w.innerHTML=SVG+'<span class="awoo">awoo~ ✨</span>'; document.body.appendChild(w);
+    var spots=[{t:"60%%",r:"22px"},{t:"30%%",r:"14px"},{t:"44%%",r:"36px"},{t:"74%%",r:"30px"},{t:"18%%",r:"26px"}], cur=0;
+    function move(){ if(document.hidden) return; var n; do{ n=Math.floor(Math.random()*spots.length); }while(n===cur); cur=n;
+      w.classList.add("hop"); if(Math.random()<.5) w.classList.toggle("flip"); w.style.top=spots[n].t; w.style.right=spots[n].r;
+      setTimeout(function(){ w.classList.remove("hop"); },1450); }
+    function howl(){ if(document.hidden) return; w.classList.add("howl"); setTimeout(function(){ w.classList.remove("howl"); },2200); }
+    setInterval(move,26000); setTimeout(move,9000);
+    setInterval(function(){ if(Math.random()<.6) howl(); },17000);
+  }
+  if(document.body) go(); else document.addEventListener("DOMContentLoaded",go);
+})();</script>""" % __import__("json").dumps(WOLF_SVG)
+EXTRA_CSS["starlit"] = EXTRA_CSS["starlit"].replace("</style>", WOLF_CSS + "</style>", 1) + WOLF_JS
