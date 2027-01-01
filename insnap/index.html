@@ -133,7 +133,8 @@ html{scroll-padding-top:76px}
   .studio-tools .studio-side{order:-1;display:block}
   .studio-tools .section-row{margin-bottom:8px}
   .studio-tools .studio-preview{min-height:0;height:clamp(105px,23dvh,240px);padding:8px;margin-bottom:8px}
-  .studio-tools .studio-preview canvas{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
+  .studio-tools .studio-preview{display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .studio-tools .studio-preview canvas{display:block;flex:0 1 auto;min-width:0;max-height:calc(clamp(105px,23dvh,240px) - 16px);max-width:100%;width:auto;height:auto;object-fit:contain;transform:none}
   .studio-tools .shots{margin:5px 0;gap:5px}
   .studio-tools .shot{max-width:64px}
   .studio-tools .full{margin-top:6px;min-height:37px;padding:7px 10px;font-size:13px}
