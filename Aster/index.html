@@ -1,33 +1,422 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aster AI · CastelMei</title><meta name="description" content="Open Aster AI in your browser or find support and policies for the Android app."><link rel="canonical" href="https://castelmei.com/Aster/">
-<style>:root{--al:#a8323f;--ad:#ff9aa4}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;color-scheme:light dark}
-:root{--bg:#fbfaf8;--ink:#1c1a20;--mut:#5f5b66;--line:#dedae2;--card:#fff;--ac:var(--al)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d0d13;--ink:#eceaf0;--mut:#a5a1ae;--line:#2c2b36;--card:#15151d;--ac:var(--ad)}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
-.w{max-width:720px;margin:0 auto;padding:0 20px}a{color:var(--ac);text-underline-offset:3px}a:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:3px}
-header{border-bottom:1px solid var(--line)}header .w{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;padding-top:8px;padding-bottom:8px}
-header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}header .b{font-weight:700;color:var(--ink);flex:1 0 100%;margin-bottom:-10px}header a[aria-current]{color:var(--ink);font-weight:600}
-h1{font:600 clamp(30px,7vw,42px)/1.15 Georgia,"Times New Roman",serif;margin:44px 0 10px;text-wrap:balance}h2{font-size:21px;line-height:1.3;margin:38px 0 8px}
-.m{color:var(--mut);margin:0 0 26px}p{margin:0 0 14px}ul,ol{padding-left:22px;margin:0 0 14px}li{margin:6px 0}
-dl{margin:0 0 14px;border-top:1px solid var(--line)}dl>div{padding:14px 0;border-bottom:1px solid var(--line)}dt{font-weight:650}dd{margin:2px 0 0}dd b{font-weight:600;color:var(--mut)}
-.n{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 20px}.n p:last-child{margin:0}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;background:var(--ac);color:var(--bg);font-weight:650;text-decoration:none}
-.l{list-style:none;padding:0;border-top:1px solid var(--line)}.l li{margin:0;border-bottom:1px solid var(--line)}.l a{display:flex;align-items:center;min-height:52px}
-footer{border-top:1px solid var(--line);margin-top:56px;padding:22px 0 40px;color:var(--mut);font-size:15px}</style></head><body>
-<header><div class="w"><a class="b" href="/Aster/">Aster AI</a><a href="/Aster/privacy-policy">Privacy</a><a href="/Aster/terms">Terms</a><a href="/Aster/delete-data">Delete data</a></div></header>
-<main class="w">
-<h1>Aster AI</h1>
-<p class="m">Chat with a familiar, organize your projects, or connect your own model.</p>
-<p><a class="btn" href="/Aster/chat/">Open Aster in your browser</a></p>
-<details class="n" id="browser-privacy">
-  <summary>How the browser version handles your data</summary>
-  <p>Chats and settings are stored in this browser on CastelMei. Use Aster’s chat controls to delete chats, or clear site data for castelmei.com to remove browser storage and downloaded model files. Clearing site data can also reset other CastelMei tools.</p>
-  <p>If you connect an online model, Aster sends your prompt and relevant context to that provider. Optional sign-ins and model downloads connect to their respective services. If you use dictation, your browser controls how it processes speech.</p>
-</details>
-<h2>Android app support and policies</h2>
-<ul class="l"><li><a href="/Aster/privacy-policy">Privacy policy</a></li><li><a href="/Aster/terms">Terms of service</a></li><li><a href="/Aster/delete-data">Delete your data</a></li></ul><p>Questions? Write to <a href="mailto:astercompanion@gmail.com">astercompanion@gmail.com</a>.</p>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aster: your diary is alive</title>
+<meta name="description" content="Aster is an Android diary with six AI familiars. Write what's on your mind and Vesper, a scarlet fox, writes back. Works offline once you download a model.">
+<link rel="canonical" href="https://castelmei.com/Aster/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://castelmei.com/Aster/">
+<meta property="og:title" content="Aster: your diary is alive">
+<meta property="og:description" content="Write what's on your mind, and a scarlet fox writes back. An Android diary with six AI familiars.">
+<meta property="og:image" content="https://castelmei.com/Aster/assets/aster-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fff8f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#171415" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="/Aster/assets/aster-icon.png">
+<link rel="preload" href="/Aster/assets/Fraunces-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/Aster/assets/f/vesper_light_idle.webp" as="image">
+<style>
+@font-face{font-family:Fraunces;src:url(/Aster/assets/Fraunces-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(/Aster/assets/Inter-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/Aster/assets/Inter-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bg:#fff8f7;--surface:#fffdfc;--tint:#f8e8e9;--line:#e6d3d5;--ink:#211b1c;--mut:#715e61;--accent:#823943;--rose:#efa9ad;--btn:#322225;--btn-ink:#fff;--wine:#450108;--shadow:0 24px 60px -28px rgba(69,1,8,.45);--serif:Fraunces,Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#171415;--surface:#211b1d;--tint:#30262a;--line:#41343a;--ink:#f7eeee;--mut:#bba9ac;--accent:#efa9ad;--btn:#efa9ad;--btn-ink:#2a1518;--shadow:0 24px 60px -24px rgba(0,0,0,.8);color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+img,svg,canvas{display:block;max-width:100%}
+a{color:var(--accent);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{width:min(1120px,100% - 36px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:var(--btn);color:var(--btn-ink);padding:10px 16px;border-radius:10px;z-index:50}.skip:focus{left:16px}
+
+.head{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.head.scrolled{border-color:var(--line)}
+.head .wrap{display:flex;align-items:center;gap:24px;min-height:68px}
+.brand{display:flex;align-items:center;gap:11px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;font-size:19px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.nav{margin-left:auto;display:flex;align-items:center;gap:26px}
+.nav a:not(.btn){color:var(--mut);text-decoration:none;font-size:15px}.nav a:not(.btn):hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 24px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;transition:transform .15s,background .15s}
+.btn:hover{background:var(--tint)}.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}.btn.primary:hover{background:color-mix(in srgb,var(--btn) 86%,var(--rose))}
+.btn.small{min-height:44px;padding:8px 18px;font-size:15px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:60px;align-items:center;padding:56px 0 40px}
+.hero h1{font-size:clamp(50px,7.6vw,96px);line-height:.98;letter-spacing:-.035em;max-width:7ch}
+.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.55;color:var(--mut);max-width:38ch;margin-top:26px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.note{margin-top:16px;font-size:15px;color:var(--mut);max-width:46ch}
+
+/* the doorway Vesper lives in */
+.door{position:relative;width:min(100%,460px);margin:0 auto;aspect-ratio:46/56;border-radius:230px 230px 28px 28px;background:var(--wine);overflow:hidden;box-shadow:var(--shadow);isolation:isolate}
+.door canvas,.stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.fam{position:relative;display:block;padding:0;border:0;background:none;width:100%;aspect-ratio:1}
+.fam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(transparent,#000 7%,#000 76%,transparent 100%);mask:linear-gradient(transparent,#000 7%,#000 76%,transparent 100%)}
+.fam .next{opacity:0}
+.door .fam{position:absolute;left:0;top:6%;z-index:1}
+.door::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,var(--wine) 70%);z-index:2;pointer-events:none}
+.scenes{position:absolute;left:18px;right:18px;bottom:18px;height:172px;z-index:3}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s;font-size:15px;line-height:1.45}
+.scene.on{opacity:1;visibility:visible;transition:opacity .45s .1s}
+.me,.say,.card{border-radius:16px;padding:11px 15px;max-width:86%}
+.me{align-self:flex-end;background:var(--rose);color:#2a1518;border-bottom-right-radius:5px}
+.say{align-self:flex-start;background:#fffdfc;color:#211b1c;border-bottom-left-radius:5px}
+.card{max-width:none;background:#211b1d;color:#f7eeee;border:1px solid #6a3b42}
+.field{display:flex;align-items:center;gap:10px;min-height:64px}
+.field p{flex:1;min-height:44px}
+.send{flex:none;width:38px;height:38px;border-radius:10px;background:var(--rose);display:grid;place-items:center}.send svg{width:18px}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--rose);vertical-align:-.16em;margin-left:1px}
+.pair{display:flex;gap:8px;margin-top:10px}.pair span{flex:1;text-align:center;padding:8px 6px;border-radius:9px;border:1px solid #6a3b42;font-weight:600;font-size:14px}.pair .go{background:var(--rose);color:#2a1518;border-color:var(--rose)}
+.ask{display:flex;gap:12px;align-items:center}.ask img{width:54px;height:54px;border-radius:50%;border:2px solid var(--rose);flex:none}
+.air{display:flex;align-items:center;gap:11px;align-self:center;padding:8px 10px 8px 15px;border-radius:99px;max-width:none}
+.air svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--rose);position:relative}.sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#211b1c;top:3px;left:21px}
+.track{list-style:none;margin:20px auto 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:460px}
+.track button{width:100%;min-height:44px;padding:11px 2px 0;border:0;background:none;position:relative;font-size:13.5px;line-height:1.3;color:var(--mut);display:flex;justify-content:center}
+.track button::before,.track button::after{content:"";position:absolute;top:0;left:0;height:3px;border-radius:3px}
+.track button::before{right:0;background:var(--line)}.track button::after{width:0;background:var(--accent)}
+.track .done button::after,.track .on button::after{width:100%}.track .on button{color:var(--ink);font-weight:600}
+
+/* sections */
+section{scroll-margin-top:80px}
+.sec{padding-top:112px}
+.sec-head{margin-bottom:40px;display:grid;gap:14px}
+.sec-head h2{font-size:clamp(34px,4.8vw,56px);line-height:1.05;letter-spacing:-.03em;max-width:17ch}
+.sec-head p{color:var(--mut);font-size:18px;max-width:52ch}
+
+/* benefits */
+.bens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.ben{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.ben .art{height:190px;background:var(--tint);position:relative;overflow:hidden}
+.ben .art svg{position:absolute;inset:0;width:100%;height:100%}
+.ben .tx{padding:24px 24px 28px}.ben h3{font-size:25px;letter-spacing:-.015em;margin-bottom:8px}.ben p{color:var(--mut)}
+.a-s{fill:var(--surface);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}.a-l{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.a-r{fill:var(--rose)}.a-x{fill:var(--accent)}.a-g{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}
+
+/* familiars */
+.stage{--glow:#ef5a5a;position:relative;overflow:hidden;isolation:isolate;border-radius:28px;background:var(--wine);color:#fff3f2;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:44px;align-items:center;padding:44px;box-shadow:var(--shadow)}
+.stage::before{content:"";position:absolute;z-index:-1;left:-8%;top:-10%;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);opacity:.34;transition:opacity .5s}
+.medal{position:relative;width:min(100%,380px);margin:0 auto;z-index:3}
+.medal .fam{border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--wine),0 0 0 6px var(--glow);transition:box-shadow .5s}
+.medal .fam img{-webkit-mask:none;mask:none}
+.info{position:relative;z-index:3;min-width:0}
+.info h3{font-size:clamp(38px,5vw,58px);line-height:1;letter-spacing:-.03em}
+.info .kind{color:#e9b9bb;margin-top:8px}
+.info .what{font-size:19px;line-height:1.5;margin-top:18px;max-width:36ch;min-height:3em}
+.forms{display:inline-flex;margin-top:22px;border:1px solid #84333c;border-radius:99px;padding:4px;background:rgba(0,0,0,.22)}
+.forms button{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:none;color:#f3cfd0;font-size:15px;transition:background .25s,color .25s}
+.forms button[aria-pressed=true]{background:var(--rose);color:#2a1518;font-weight:600}
+.depth{margin-top:12px;font-size:15px;color:#e9b9bb;min-height:1.6em}
+.pick{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative;z-index:3}
+.pick button{display:grid;justify-items:center;gap:8px;padding:10px 4px;border:0;border-radius:14px;background:none;color:#f3cfd0;font-size:15px;transition:background .2s}
+.pick button:hover{background:rgba(255,255,255,.06)}.pick button[aria-pressed=true]{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.pick img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px #84333c;transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
+.pick button[aria-pressed=true] img{transform:scale(1.08);box-shadow:0 0 0 3px var(--rose)}
+.stage :focus-visible,.band :focus-visible{outline-color:#fff}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps h3{font-size:25px;letter-spacing:-.015em;margin:22px 0 6px}.steps h3::before{content:counter(s) ". ";color:var(--accent)}
+.steps p{color:var(--mut)}
+.ui{height:236px;border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:20px;display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:15px;position:relative;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.row div{flex:1;min-width:0}.row b{display:block;font-weight:600;line-height:1.3}.row small{color:var(--mut);font-size:13.5px}
+.bar{height:6px;border-radius:9px;background:var(--tint);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.ok{width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none}.ok svg{width:14px;fill:none;stroke:var(--surface);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.six{display:grid;grid-template-columns:repeat(3,64px);gap:14px;justify-content:center}.six img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+.six img:first-child{box-shadow:0 0 0 3px var(--accent)}
+.ui .b1{align-self:flex-end;background:var(--tint);border-radius:14px 14px 4px 14px;padding:10px 14px;max-width:88%}
+.ui .b2{display:flex;gap:10px;align-items:flex-start}.ui .b2 img{width:34px;height:34px;border-radius:50%;flex:none}.ui .b2 p{color:var(--ink);padding-top:4px}
+
+/* in the app */
+.inapp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:64px;align-items:center}
+.inapp .sec-head{margin-bottom:24px}
+.tabs{display:grid}
+.tabs button{display:block;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:18px 0 18px 20px;position:relative;color:var(--mut);transition:color .25s}
+.tabs button::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:4px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .35s}
+.tabs button[aria-pressed=true]{color:var(--ink)}.tabs button[aria-pressed=true]::before{transform:none}
+.tabs b{display:block;font-weight:600;font-size:19px;line-height:1.35}.tabs span{font-size:16px;color:var(--mut)}
+.phone{width:min(290px,78vw);margin:0 auto;border-radius:42px;background:#211b1c;padding:10px;box-shadow:var(--shadow);border:1px solid #4b3a3e}
+.screen{position:relative;aspect-ratio:9/20;border-radius:33px;overflow:hidden;background:#fff8f7}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:translateX(24px);transition:opacity .45s,transform .45s}
+.screen img.on{opacity:1;transform:none}
+
+/* faq */
+.faq{max-width:780px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);scroll-margin-top:80px}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:21px 0;font-weight:600;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:10px;height:10px;margin:6px 4px 0;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(5px) rotate(225deg)}
+.faq details p{color:var(--mut);max-width:62ch;margin-bottom:16px}.faq details p:last-child{margin-bottom:24px}
+
+.band{margin-top:112px;border-radius:28px;background:var(--wine);color:#fff3f2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:end;overflow:hidden;position:relative}
+.band .tx{padding:64px 0 64px 56px;align-self:center}
+.band h2{font-size:clamp(36px,5vw,60px);line-height:1.03;letter-spacing:-.03em;max-width:12ch}
+.band p{color:#f0c9ca;margin-top:16px;max-width:42ch}
+.band .btn.primary{background:var(--rose);border-color:var(--rose);color:#2a1518}.band .btn:not(.primary){background:none;border-color:#8f444c;color:#fff3f2}.band .btn:not(.primary):hover{background:rgba(255,255,255,.08)}
+.band .fam img{-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
+
+.foot{border-top:1px solid var(--line);margin-top:88px;padding:36px 0 44px;color:var(--mut);font-size:15px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+.foot a{color:var(--mut);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.foot a:hover{color:var(--ink);text-decoration:underline}
+.foot p{flex-basis:100%;font-size:14px;margin-top:10px}
+
+@media(max-width:960px){
+ .nav a:not(.btn){display:none}
+ .hero{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:32px}
+ .bens,.steps{grid-template-columns:minmax(0,1fr)}
+ .stage,.inapp{grid-template-columns:minmax(0,1fr)}
+ .stage{gap:30px;padding:34px 24px 24px}.medal{width:min(78%,320px)}
+ .inapp{gap:44px}
+}
+@media(max-width:620px){
+ .sec{padding-top:84px}.actions .btn{flex:1 1 100%}
+ .pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stage{margin-inline:-6px}.info{text-align:center}.info .what{margin-inline:auto}
+ .band{grid-template-columns:minmax(0,1fr);margin-top:84px}.band .tx{padding:44px 24px 8px}
+ .band .fam img{-webkit-mask:linear-gradient(transparent,#000 18%);mask:linear-gradient(transparent,#000 18%)}
+}
+
+/* motion */
+@media(prefers-reduced-motion:no-preference){
+ .fam .next{transition:opacity .5s}.fam.morph .next{opacity:1}
+ .fam{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}.fam.pop{transform:scale(1.035) translateY(-4px)}
+ .door .fam,.band .fam{animation:breathe 5.5s ease-in-out infinite;transform-origin:50% 100%}
+ .hero h1 span{display:inline-block;animation:ink 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.14s)}
+ .track .on button::after{animation:grow var(--dur,4s) linear both}
+ .caret{animation:blink 1s steps(2) infinite}
+ .scene.on .pop1,.scene.on .pop2{animation:rise .5s cubic-bezier(.3,1.4,.5,1) both .5s}.scene.on .pop2{animation-delay:1.5s}
+ .scene.on .go{animation:tap .5s ease 3s both}
+ .scene.on .sw{animation:swbg .3s ease .9s both}.scene.on .sw::after{animation:knob .3s ease .9s both}
+ .scene.on .send{animation:tap .4s ease 3.5s both}
+ .js .live .an-plane{animation:plane 4.5s ease-in-out infinite}.js .live .an-d{animation:dot 1.2s infinite}.js .live .an-d.d2{animation-delay:.2s}.js .live .an-d.d3{animation-delay:.4s}
+ .js .live .an-wave{animation:wave 4.5s infinite}.js .live .an-wave.w2{animation-delay:.15s}
+ .js .live .an-in{animation:tuck 4.5s cubic-bezier(.5,0,.2,1) infinite}.js .live .an-heart{animation:beat 4.5s infinite;transform-box:fill-box;transform-origin:center}
+ .js .live .an-scan{animation:scan 3.4s ease-in-out infinite alternate}.js .live .an-p1{animation:fan1 3.4s ease-in-out infinite alternate}.js .live .an-p3{animation:fan3 3.4s ease-in-out infinite alternate}.an-p1,.an-p3{transform-origin:150px 170px}
+ .js .live .bar i{animation:grow 3s ease-in-out both}.js .live .ok{animation:stamp .5s cubic-bezier(.3,1.7,.5,1) both 3s}
+ .js .live .six img{animation:stamp .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*.13s)}
+ .js .live .b1{animation:rise .5s ease both .4s}.js .live .b2{animation:rise .5s ease both 1.4s}
+ .phone{animation:float 7s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+@keyframes breathe{50%{transform:scale(1.014)}}
+@keyframes ink{from{opacity:0;filter:blur(10px);transform:translateY(.18em)}}
+@keyframes grow{from{width:0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes tap{50%{transform:scale(.9);filter:brightness(1.15)}}
+@keyframes swbg{from{background:#5a4a4d}}@keyframes knob{from{left:3px}}
+@keyframes plane{0%{transform:translate(-90px,40px);opacity:0}25%,75%{transform:none;opacity:1}100%{transform:translate(90px,-40px);opacity:0}}
+@keyframes dot{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes wave{0%,18%{opacity:1}30%,80%{opacity:.12}92%{opacity:1}}
+@keyframes tuck{0%{transform:translate(-118px,0);opacity:0}15%{transform:translate(-104px,0);opacity:1}45%,88%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes beat{0%,46%{transform:scale(1)}52%{transform:scale(1.35)}60%,100%{transform:scale(1)}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(92px)}}
+@keyframes fan1{from{transform:rotate(0)}to{transform:rotate(-13deg) translateX(-22px)}}@keyframes fan3{from{transform:rotate(0)}to{transform:rotate(13deg) translateX(22px)}}
+@keyframes stamp{from{opacity:0;transform:scale(.3)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="head"><div class="wrap">
+  <a class="brand" href="/Aster/"><img src="/Aster/assets/aster-icon.png" alt="" width="34" height="34">Aster</a>
+  <nav class="nav" aria-label="Main"><a href="#why">Why Aster</a><a href="#familiars">Familiars</a><a href="#how">How it works</a><a href="#faq">Questions</a><a class="btn primary small" data-join href="mailto:astercompanion@gmail.com">Get early access</a></nav>
+</div></header>
+
+<main id="main">
+<section class="wrap hero" aria-labelledby="t">
+  <div>
+    <h1 id="t"><span style="--i:0">Your</span> <span style="--i:1">diary</span> <span style="--i:2">is</span> <span style="--i:3">alive.</span></h1>
+    <p class="lead">Write what's on your mind, and a scarlet fox writes back. Aster is an Android diary with six AI familiars, and it can work with no internet at all.</p>
+    <div class="actions"><a class="btn primary" data-join href="mailto:astercompanion@gmail.com">Get early access</a><a class="btn" href="/Aster/chat/">Try it in your browser</a></div>
+    <p class="note">Free for everyone in the Android closed test. Email us the Google account you use on Play, and we'll send your invite.</p>
+  </div>
+  <div class="journey">
+    <div class="door">
+      <button class="fam" id="heroFam" data-key="vesper" data-form="light" aria-label="Vesper the fox. Tap to make her smile."><img src="/Aster/assets/f/vesper_light_idle.webp" alt="" width="640" height="640"></button>
+      <canvas class="fire" aria-hidden="true"></canvas>
+      <div class="scenes" aria-hidden="true">
+        <div class="scene on" data-dur="4600" data-form="light"><div class="card field"><p><span id="typed">I had a long day and I can't say why.</span><span class="caret"></span></p><span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1518" stroke-width="2" stroke-linejoin="round"><path d="M21 3 3 10l7 4 4 7z"/></svg></span></div></div>
+        <div class="scene" data-dur="4800" data-form="moderate"><div class="me pop1">I had a long day and I can't say why.</div><div class="say pop2">Then let's set it down here. Which part of today is still with you?</div></div>
+        <div class="scene" data-dur="4800" data-form="full"><div class="card pop1"><div class="ask"><img src="/Aster/assets/f/cinder_light_idle.webp" alt="" width="54" height="54"><span>That bug is keeping you up. Shall I bring in Cinder?</span></div><div class="pair"><span>Stay with Vesper</span><span class="go">Bring Cinder in</span></div></div></div>
+        <div class="scene" data-dur="4600" data-form="full"><div class="card air"><svg viewBox="0 0 24 24"><path d="M21 15.5 13.5 11V5a1.5 1.5 0 0 0-3 0v6L3 15.5v2l7.5-2.3V19L8 20.8V22l4-1 4 1v-1.2L13.5 19v-3.8l7.5 2.3z"/></svg>Airplane mode<span class="sw"></span></div><div class="say pop2">No signal up here. I'm still with you.</div></div>
+      </div>
+    </div>
+    <ol class="track"><li class="on"><button>You write</button></li><li><button>Vesper answers</button></li><li><button>Others join in</button></li><li><button>Works offline</button></li></ol>
+  </div>
+</section>
+
+<section class="wrap sec" id="why" aria-labelledby="why-t">
+  <div class="sec-head"><h2 id="why-t">A quiet place that answers back</h2></div>
+  <div class="bens">
+    <article class="ben"><div class="art loop" aria-hidden="true"><svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice">
+      <g class="an-wave"><path class="a-l" d="M222 52a22 22 0 0 1 32 0"/></g><g class="an-wave w2"><path class="a-l" d="M214 42a34 34 0 0 1 48 0"/></g><circle class="a-x" cx="238" cy="62" r="3.5"/>
+      <g class="an-plane"><path class="a-l" transform="translate(40 26) scale(1.9)" d="M21 15.5 13.5 11V5a1.5 1.5 0 0 0-3 0v6L3 15.5v2l7.5-2.3V19L8 20.8V22l4-1 4 1v-1.2L13.5 19v-3.8l7.5 2.3z"/></g>
+      <rect class="a-s" x="92" y="98" width="120" height="52" rx="18"/><circle class="a-x an-d" cx="132" cy="124" r="6"/><circle class="a-x an-d d2" cx="152" cy="124" r="6"/><circle class="a-x an-d d3" cx="172" cy="124" r="6"/></svg></div>
+      <div class="tx"><h3>No signal needed</h3><p>Download a model once. After that you can write and get replies on a plane, in the mountains or out of data.</p></div></article>
+    <article class="ben"><div class="art loop" aria-hidden="true"><svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice">
+      <rect class="a-s" x="112" y="22" width="84" height="150" rx="16"/><path class="a-l" d="M144 34h20"/>
+      <g class="an-in"><rect class="a-r" x="124" y="62" width="60" height="38" rx="11"/><path d="M134 76h40M134 86h26" stroke="#823943" stroke-width="3" stroke-linecap="round"/></g>
+      <path class="a-x an-heart" d="M154 145c-14-9-17-15-17-20a8.500 8.500 0 0 1 17-2 8.500 8.500 0 0 1 17 2c0 5-3 11-17 20z"/></svg></div>
+      <div class="tx"><h3>Kept on your phone</h3><p>With a downloaded model, your chats are processed and stored on your own device. You don't need an account.</p></div></article>
+    <article class="ben"><div class="art loop" aria-hidden="true"><svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice">
+      <g class="an-p1"><rect class="a-s" x="108" y="36" width="84" height="116" rx="9"/></g><g class="an-p3"><rect class="a-s" x="108" y="36" width="84" height="116" rx="9"/></g>
+      <rect class="a-s" x="108" y="36" width="84" height="116" rx="9"/><path class="a-g" d="M122 58h56M122 76h56M122 94h40M122 112h56M122 130h30"/><g class="an-scan"><rect x="98" y="44" width="104" height="5" rx="2.500" class="a-x"/></g></svg></div>
+      <div class="tx"><h3>Reads your files</h3><p>Hand over a PDF, Word, Excel, PowerPoint or EPUB file. Aster opens it on your phone and finds the parts you ask about.</p></div></article>
+  </div>
+</section>
+
+<section class="wrap sec" id="familiars" aria-labelledby="fam-t">
+  <div class="sec-head"><h2 id="fam-t">Six familiars, here to serve you</h2><p>Each has a gift, and three forms. Choose one, then change its form to set how deeply it thinks.</p></div>
+  <div class="stage" id="stage">
+    <canvas class="fire" aria-hidden="true"></canvas>
+    <div class="medal"><button class="fam" id="stageFam" data-key="vesper" data-form="light" aria-label="Tap to make them smile"><img src="/Aster/assets/f/vesper_light_idle.webp" alt="" width="640" height="640" loading="lazy"></button></div>
+    <div class="info"><div aria-live="polite"><h3 id="fName">Vesper</h3><p class="kind" id="fKind">Scarlet fox</p><p class="what" id="fWhat">Talk through your day, make a plan or sort out a feeling.</p></div>
+      <div class="forms" role="group" aria-label="Form"><button data-f="light" aria-pressed="true">Light</button><button data-f="moderate" aria-pressed="false">Moderate</button><button data-f="full" aria-pressed="false">Full</button></div>
+      <p class="depth" id="fDepth">Quick, short answers.</p></div>
+    <div class="pick" role="group" aria-label="Choose a familiar" id="pick"></div>
+  </div>
+</section>
+
+<section class="wrap sec" id="how" aria-labelledby="how-t">
+  <div class="sec-head"><h2 id="how-t">Three steps to your first page</h2></div>
+  <ol class="steps">
+    <li><div class="ui loop" aria-hidden="true"><div class="row"><div><b>A small model</b><small>Quicker, less storage</small><div class="bar"><i></i></div></div><span class="ok"><svg viewBox="0 0 16 16"><path d="m3 8.500 3.500 3.500L13 4.500"/></svg></span></div><div class="row" style="opacity:.55"><div><b>A larger model</b><small>Deeper answers, more storage</small></div></div></div><h3>Download a model</h3><p>This is the AI that runs on your phone. Aster lists ones to pick from.</p></li>
+    <li><div class="ui loop" aria-hidden="true"><div class="six"><img style="--i:0" src="/Aster/assets/f/vesper_light_smile.webp" alt="" loading="lazy"><img style="--i:1" src="/Aster/assets/f/cinder_light_idle.webp" alt="" loading="lazy"><img style="--i:2" src="/Aster/assets/f/orison_light_idle.webp" alt="" loading="lazy"><img style="--i:3" src="/Aster/assets/f/mirren_light_idle.webp" alt="" loading="lazy"><img style="--i:4" src="/Aster/assets/f/lyra_light_idle.webp" alt="" loading="lazy"><img style="--i:5" src="/Aster/assets/f/argus_light_idle.webp" alt="" loading="lazy"></div></div><h3>Choose a familiar</h3><p>Start with Vesper. She asks before she brings in anyone else.</p></li>
+    <li><div class="ui loop" aria-hidden="true"><div class="b1">I want to start drawing again.</div><div class="b2"><img src="/Aster/assets/f/vesper_light_smile.webp" alt="" loading="lazy"><p>I'd love that. What was the last thing you drew just for yourself?</p></div></div><h3>Write anything</h3><p>A feeling, a plan or half an idea. Type it, or say it out loud.</p></li>
+  </ol>
+</section>
+
+<section class="wrap sec" aria-labelledby="app-t">
+  <div class="inapp">
+    <div><div class="sec-head"><h2 id="app-t">Made for every day, not only the deep ones</h2></div>
+      <div class="tabs" id="tabs">
+        <button aria-pressed="true" data-s="offline"><b>Hear it read aloud</b><span>Dictate your thoughts and listen to the replies.</span></button>
+        <button aria-pressed="false" data-s="project"><b>Keep a project together</b><span>Group chats and pin the notes that matter.</span></button>
+        <button aria-pressed="false" data-s="familiars"><b>Shape your familiars</b><span>Edit the six, or make one of your own.</span></button>
+        <button aria-pressed="false" data-s="connect"><b>Connect more, if you want to</b><span>Early-access preview: your ChatGPT plan, a Claude key or your own server.</span></button>
+      </div></div>
+    <div class="phone"><div class="screen" id="screen"><img class="on" data-s="offline" src="/Aster/assets/s/offline.webp" alt="Aster in dark mode: a chat with Vesper and a Read aloud button" loading="lazy"><img data-s="project" src="/Aster/assets/s/project.webp" alt="A project called Garden plan, with pinned notes and two chats" loading="lazy"><img data-s="familiars" src="/Aster/assets/s/familiars.webp" alt="The Familiars page, showing Vesper the scarlet fox" loading="lazy"><img data-s="connect" src="/Aster/assets/s/connect.webp" alt="The Connections page, with models, ChatGPT plan and Claude" loading="lazy"></div></div>
+  </div>
+</section>
+
+<section class="wrap sec" id="faq" aria-labelledby="faq-t">
+  <div class="sec-head"><h2 id="faq-t">Questions</h2></div>
+  <div class="faq">
+    <details><summary>Is it free?</summary><p>Yes, for everyone who joins the closed test, with every downloadable model included. If you connect a paid online service, that service may still charge you.</p></details>
+    <details><summary>How do I get the Android app?</summary><p>Email <a data-join href="mailto:astercompanion@gmail.com">astercompanion@gmail.com</a> with the Google account you use on Google Play. We'll add you to the closed test and send you the link to install it.</p></details>
+    <details><summary>Will it run on my phone?</summary><p>You need a 64-bit Android phone with free storage. Models range from a few hundred megabytes to several gigabytes, and speed depends on your phone and the model you choose.</p></details>
+    <details><summary>Who can see what I write?</summary><p>With a downloaded model, your messages are processed on your phone and are not sent to us. If you connect an online model or use web search, that provider receives what it needs to answer. The <a href="/Aster/privacy-policy">privacy policy</a> lists each case.</p></details>
+    <details><summary>Can the familiars be wrong?</summary><p>Yes. They are AI, so check anything important. Aster is not a replacement for a doctor, a therapist or someone you trust. It's for people aged 18 and over.</p></details>
+    <details id="browser-privacy"><summary>How does the browser version handle my data?</summary><p>Chats and settings are stored in this browser on CastelMei. Use Aster's chat controls to delete chats, or clear site data for castelmei.com to remove browser storage and downloaded model files. Clearing site data can also reset other CastelMei tools.</p><p>If you connect an online model, Aster sends your prompt and relevant context to that provider. Optional sign-ins and model downloads connect to their respective services. If you use dictation, your browser controls how it processes speech.</p></details>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="end-t"><div class="band">
+  <div class="tx"><h2 id="end-t">Vesper is waiting for your first page.</h2><p>Early access is free while the Android app is in closed testing.</p><div class="actions"><a class="btn primary" data-join href="mailto:astercompanion@gmail.com">Get early access</a><a class="btn" href="/Aster/chat/">Try it in your browser</a></div></div>
+  <button class="fam" id="endFam" data-key="vesper" data-form="full" aria-label="Vesper in her full form. Tap to make her smile."><img src="/Aster/assets/f/vesper_full_idle.webp" alt="" width="640" height="640" loading="lazy"></button>
+</div></section>
 </main>
-<footer><div class="w">© 2026 Castel Noleal (CastelMei). <a href="/policies/">All app policies</a></div></footer>
-</body></html>
+
+<footer class="foot"><div class="wrap">
+  <a href="/Aster/privacy-policy">Privacy policy</a><a href="/Aster/terms">Terms of service</a><a href="/Aster/delete-data">Delete your data</a><a href="/policies/">All app policies</a><a href="mailto:astercompanion@gmail.com">astercompanion@gmail.com</a><a href="https://facebook.com/AsterAICompanion">Facebook</a>
+  <p>© <span data-year>2027</span> Castel Noleal (CastelMei). Android and Google Play are trademarks of Google LLC.</p>
+</div></footer>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.documentElement.classList.add("js");
+$("[data-year]").textContent=new Date().getFullYear();
+$$("[data-join]").forEach(a=>a.href="mailto:astercompanion@gmail.com?subject="+encodeURIComponent("Aster early access")+"&body="+encodeURIComponent("Hi! I'd like to join the Aster closed test.\n\nGoogle account I use on Google Play: \nMy phone: \n"));
+const head=$(".head"),sc=()=>head.classList.toggle("scrolled",scrollY>8);addEventListener("scroll",sc,{passive:true});sc();
+const openHash=()=>{const d=location.hash==="#browser-privacy"&&$("#browser-privacy");if(d){d.open=true;d.scrollIntoView()}};addEventListener("hashchange",openHash);openHash();
+
+/* Living portraits: blink, glance at the pointer, smile when tapped, change form */
+const src=(k,f,e)=>`/Aster/assets/f/${k}_${f}_${e}.webp`,cache={};
+const load=u=>cache[u]||(cache[u]=new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r(i);i.src=u}));
+const wait=t=>new Promise(r=>setTimeout(r,t));
+class Fam{
+  constructor(el){this.el=el;this.img=$("img",el);this.k=el.dataset.key;this.f=el.dataset.form;this.look="idle";this.busy=false;this.seen=false;this.turn=0;
+    el.addEventListener("click",()=>this.smile());
+    new IntersectionObserver(e=>{this.seen=e[0].isIntersecting;if(this.seen)this.warm()},{threshold:.1}).observe(el);
+    if(!calm)this.blink()}
+  warm(){return Promise.all(["idle","half","closed","smile","left","right"].map(e=>load(src(this.k,this.f,e))))}
+  face(e){this.img.src=src(this.k,this.f,e)}
+  async blink(){for(;;){await wait(2600+Math.random()*3200);if(!this.seen||this.busy||document.hidden)continue;
+    for(const[e,t]of[["half",60],["closed",110],["half",60]]){if(this.busy)break;this.face(e);await wait(t)}
+    if(!this.busy)this.face(this.look)}}
+  glance(x){const r=this.el.getBoundingClientRect(),d=(x-r.left-r.width/2)/r.width,n=d<-.35?"left":d>.35?"right":"idle";if(n!==this.look){this.look=n;if(!this.busy)this.face(n)}}
+  async smile(){if(this.busy)return;this.busy=true;const t=this.turn;this.el.classList.add("pop");this.face("smile");await wait(1300);this.el.classList.remove("pop");if(t===this.turn){this.busy=false;this.face(this.look)}}
+  async change(k,f){if(k===(this.tk||this.k)&&f===(this.tf||this.f))return;this.tk=k;this.tf=f;const t=++this.turn;this.busy=true;await load(src(k,f,"idle"));if(t!==this.turn)return;
+    $$(".next",this.el).forEach(n=>n.remove());
+    const n=new Image();n.alt="";n.className="next";n.src=src(k,f,"idle");this.el.append(n);void n.offsetWidth;this.el.classList.add("morph","pop");this.onchange&&this.onchange();
+    await wait(calm?0:520);if(t!==this.turn)return;
+    this.k=k;this.f=f;this.face("idle");try{await this.img.decode()}catch(e){}
+    if(t!==this.turn)return;n.remove();this.el.classList.remove("morph","pop");this.busy=false;this.warm()}
+}
+const hero=new Fam($("#heroFam")),stage=new Fam($("#stageFam")),end=new Fam($("#endFam")),fams=[hero,stage,end];
+if(!calm)addEventListener("pointermove",e=>fams.forEach(f=>f.seen&&f.glance(e.clientX)),{passive:true});
+
+/* Foxfire: embers that drift up, and flare when a familiar changes */
+class Fire{
+  constructor(c){this.c=c;this.x=c.getContext("2d");this.p=[];this.rgb="255,140,120";this.on=false;
+    new ResizeObserver(()=>{const d=Math.min(devicePixelRatio||1,2);this.w=c.clientWidth;this.h=c.clientHeight;c.width=this.w*d;c.height=this.h*d;this.x.setTransform(d,0,0,d,0,0)}).observe(c);
+    new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!this.on){this.on=true;requestAnimationFrame(()=>this.step())}else if(!v)this.on=false}).observe(c)}
+  add(x,y,b){this.p.push({x,y,vx:b?(Math.random()-.5)*5:0,vy:b?(Math.random()-.7)*4:-.25-Math.random()*.5,r:b?2+Math.random()*4:1.2+Math.random()*2.6,l:1,d:b?.014:.003+Math.random()*.003,s:Math.random()*6})}
+  flare(x,y){if(!calm)for(let i=0;i<46;i++)this.add(this.w*x+(Math.random()-.5)*90,this.h*y+(Math.random()-.5)*90,1)}
+  step(){if(!this.on)return;const g=this.x;g.clearRect(0,0,this.w,this.h);g.globalCompositeOperation="lighter";
+    if(this.p.length<34&&Math.random()<.16)this.add(Math.random()*this.w,this.h*(.55+Math.random()*.5),0);
+    this.p=this.p.filter(p=>{p.l-=p.d;p.s+=.03;p.vx*=.96;if(p.d>.01)p.vy=p.vy*.96-.03;p.x+=p.vx+Math.sin(p.s)*.25;p.y+=p.vy;if(p.l<=0)return false;
+      const a=Math.min(1,p.l*2)*.8,R=p.r*4,q=g.createRadialGradient(p.x,p.y,0,p.x,p.y,R);q.addColorStop(0,`rgba(255,236,220,${a})`);q.addColorStop(.25,`rgba(${this.rgb},${a*.6})`);q.addColorStop(1,`rgba(${this.rgb},0)`);g.fillStyle=q;g.fillRect(p.x-R,p.y-R,R*2,R*2);return true});
+    requestAnimationFrame(()=>this.step())}
+}
+if(!calm){const a=new Fire($(".door .fire")),b=new Fire($("#stage .fire"));hero.onchange=()=>a.flare(.5,.45);stage.onchange=()=>{b.rgb=stage.rgb||b.rgb;b.flare(innerWidth>960?.25:.5,innerWidth>960?.4:.25)}}
+
+/* Hero story */
+(function(){
+  const scenes=$$(".scene"),steps=$$(".track li"),typed=$("#typed"),line=typed.textContent;let i=0,timer,tt,vis=true,held=false;
+  function type(){clearInterval(tt);typed.textContent=line;if(calm)return;let n=0;typed.textContent="";tt=setInterval(()=>{typed.textContent=line.slice(0,++n);if(n>=line.length)clearInterval(tt)},75)}
+  function show(n){i=n;scenes.forEach((s,k)=>s.classList.toggle("on",k===n));steps.forEach((s,k)=>{s.classList.remove("on");s.classList.toggle("done",k<n);s.style.setProperty("--dur",scenes[n].dataset.dur+"ms");$("button",s).setAttribute("aria-pressed",k===n)});void steps[n].offsetWidth;steps[n].classList.add("on");
+    hero.change("vesper",scenes[n].dataset.form);if(n===0)type();
+    clearTimeout(timer);if(!calm&&vis&&!document.hidden)timer=setTimeout(()=>show((n+1)%scenes.length),+scenes[n].dataset.dur)}
+  steps.forEach((s,k)=>$("button",s).addEventListener("click",()=>show(k)));
+  ["moderate","full"].forEach(f=>load(src("vesper",f,"idle")));
+  new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v===held)return;held=v;vis=v;v?show(i):clearTimeout(timer)},{threshold:.2}).observe($(".journey"));
+  document.addEventListener("visibilitychange",()=>{clearTimeout(timer);if(!document.hidden&&vis)show(i)});
+})();
+
+/* Familiars */
+(function(){
+  const F={vesper:["Vesper","Scarlet fox","Talk through your day, make a plan or sort out a feeling.","#ef5a5a","255,130,120"],cinder:["Cinder","Forge drake","Understand code, hunt down a bug or build something new.","#ff8a2b","255,150,60"],orison:["Orison","Sphinx","Study a topic one clear idea at a time.","#e2b04a","240,195,100"],mirren:["Mirren","Shapeshifter","Play out a scene, or meet the character in your head.","#2fb7a4","80,220,200"],lyra:["Lyra","Star phoenix","Write stories, verse and dialogue together.","#b56be0","215,130,255"],argus:["Argus","Griffin","Describe what your camera sees, with a model that supports images.","#7d9be8","150,185,255"]};
+  const D={light:"Quick, short answers.",moderate:"Takes a little longer to consider.",full:"Thinks it through as deeply as your model allows."};
+  let k="vesper",f="light";const pick=$("#pick");
+  const draw=()=>{const a=F[k];$("#fName").textContent=a[0];$("#fKind").textContent=a[1];$("#fWhat").textContent=a[2];$("#fDepth").textContent=D[f];$("#stage").style.setProperty("--glow",a[3]);stage.rgb=a[4];
+    $$("button",pick).forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));$$(".forms button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));stage.change(k,f)};
+  for(const n in F){const b=document.createElement("button");b.dataset.k=n;b.innerHTML=`<img src="${src(n,"light","idle")}" alt="" width="64" height="64" loading="lazy">${F[n][0]}`;b.onclick=()=>{k=n;draw()};b.onpointerenter=()=>load(src(n,f,"idle"));pick.append(b)}
+  $$(".forms button").forEach(b=>b.onclick=()=>{f=b.dataset.f;draw()});draw();
+})();
+
+/* App screens */
+(function(){const t=$$("#tabs button"),s=$$("#screen img");let i=0,timer,vis=false,user=false;
+  const show=n=>{i=n;t.forEach((b,k)=>b.setAttribute("aria-pressed",k===n));s.forEach((m,k)=>m.classList.toggle("on",k===n))};
+  const go=()=>{clearTimeout(timer);if(!calm&&vis&&!user)timer=setTimeout(()=>{show((i+1)%t.length);go()},3800)};
+  t.forEach((b,k)=>b.onclick=()=>{user=true;clearTimeout(timer);show(k)});
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()},{threshold:.3}).observe($("#screen"))})();
+
+/* Small drawings play only while on screen */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("live",e.isIntersecting)),{threshold:.35});$$(".loop").forEach(e=>io.observe(e));
+})();
+</script>
+</body>
+</html>
